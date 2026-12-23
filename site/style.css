@@ -43,6 +43,8 @@ table.d{width:100%;border-collapse:collapse;margin:0 0 6px;background:#f7f9fc}
 .sort th{cursor:default}.js .sort th{cursor:pointer}.js .sort th:hover{color:var(--red)}
 .scroll{overflow-x:auto}
 .st td:first-child{width:112px;font-weight:bold}
+.two{display:flex;gap:6px;align-items:stretch}.two>.box{flex:1 1 50%;min-width:0}.th{float:right;width:64px;height:auto;margin:1px 0 1px 4px;border:1px solid #000}
+.kv td.note{text-align:left;color:#44587a}
 /* map */
 .map{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);margin-bottom:3px;shape-rendering:crispEdges}
 .map rect:hover{fill:#fff}.grid{stroke:#0a1630;stroke-opacity:.3;stroke-width:1;fill:none;pointer-events:none}
@@ -69,7 +71,7 @@ summary{font-size:11px;color:#17469c;cursor:pointer;margin-bottom:3px}.proof{col
  code,pre,.c,.n,dt,.d .n,.d th.n{font-size:12px;line-height:18px}h2,h3,h4{font-size:14px;line-height:19px}.q h4 em,.box>h2 small{font-size:12px;float:none;display:block;margin:0}
  #b{height:auto;padding:12px 8px 8px;background-position:-240px 0}#b .nm,#b .sub,#b table{position:static}#b .nm{max-width:100%;margin-bottom:6px}#b .sub{margin-bottom:6px}#b table{width:100%}
  #t{height:auto;flex-wrap:wrap;padding-top:4px}#t a{padding:5px 9px}#t a.on{padding:6px 10px}
- #m{flex-direction:column}#l,#c,#r{width:100%}#c{order:-1}
+ #m{flex-direction:column;gap:0;align-items:stretch}#l,#c,#r,.two{display:contents}#c .box{order:1}#c .status{order:2}.what{order:3}#c .late{order:4}#r .box{order:5}#l .box{order:6}#l .what{order:3}#l .contents{display:none}
  .btns{display:flex;flex-wrap:wrap;gap:6px}.btn{margin:0 0 5px}.pics figure{flex-basis:45%}.side{float:none;width:100%;margin:0 0 6px}
  .cap b{display:block}.cap{display:block}.legend td:nth-child(2),.legend th:nth-child(2){display:none}.legend td,.legend th{padding:1px 3px}.plain{font-size:14px;line-height:20px}#l li{padding:4px 0}
 }

@@ -4,7 +4,8 @@
 Every number on it is counted here, from the ledgers (docs/port-ledger*.md), the map snapshots (site/map-*.tsv: tools/site/snapshot.py), the recorded
 plays (tests/scenarios*/), the gate record (tools/ci/standalone_gate.json; Felghana's own when tools/ci/standalone_gate_ysf.json exists) and git.
 Texts: site/pages/*.html ({{name}} = a value or a block made here), site/plays.tsv, news.tsv, formats.tsv, areas.tsv, docs/findings/engine-quirks.md with
-site/quirks.tsv, docs/findings/hidden-content.md (site/hidden.md until that exists). site/data.json: links; felghana_exe = true once its exe is in the nightly.
+site/quirks.tsv, docs/findings/hidden-content.md (site/hidden.md until that exists). site/data.json: links, the front page's picks (a pick that is gone stops the build), Felghana's state until its own
+gate record exists (then the record decides: plays, standalone, download, the line in "What's new").
 A missing value stops the build. --check: links resolve, pictures within their limits, nothing private in the output. Standard library only."""
 import argparse
 import html
@@ -140,6 +141,11 @@ def program(g):
         for c in range((va - lo) // CELL, (va - lo + max(n, 1) - 1) // CELL + 1):
             if what and what not in names[c] and names[c].count(";") < 1:
                 names[c] += ("; " if names[c] else "") + what
+    rest = Counter()                                     # the game's functions that are not ours, by what they are
+    for l in t[2:]:
+        c = l.split("\t")
+        if len(c) > 2 and int(c[0], 16) not in led and c[2] != "l":
+            rest[c[2] if c[2] in "sd" else "x"] += int(c[1])
     byt = Counter(state)
     cells = []
     for o in range(0, size, CELL):
@@ -163,7 +169,7 @@ def program(g):
     grid = "".join(f"M{x * CW + .5} 0V{rows * CH}" for x in range(COLS + 1)) + "".join(f"M0 {y * CH + .5}H{COLS * CW}" for y in range(rows + 1))
     svg.append(f'<path class="grid" d="{grid}"/></svg>')
     game = [f for f in led.values() if f["kind"] == "game"]
-    return {"fn": len(game), "bytes": sum(f["bytes"] for f in game), "total_fn": total_fn, "total_b": total_b, "led": led, "svg": "".join(svg), "cells": {k: cc[i] for i, k in enumerate(key)},
+    return {"rest": rest, "fn": len(game), "bytes": sum(f["bytes"] for f in game), "total_fn": total_fn, "total_b": total_b, "led": led, "svg": "".join(svg), "cells": {k: cc[i] for i, k in enumerate(key)},
             "sbytes": {k: byt[i] for i, k in enumerate(key)}, "ncells": len(cells), "size": size, "measured": m[1], "mplays": int(m[4])}
 
 
@@ -304,6 +310,34 @@ def md(t, repo):
     return "\n".join(done)
 
 
+def picture(p, who):
+    p = os.path.basename(p)
+    if not os.path.exists(os.path.join(SITE, "img", p)):
+        sys.exit(f"build: {who}: no picture site/img/{p}")
+    return p
+
+
+def slug(t):
+    return "h-" + re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")
+
+
+def picks(data, Q, H):
+    """the front page's two small tables"""
+    by, ti = {n: q for q in Q for n in q["nos"]}, {e["title"]: e for e in H}
+    lost = [str(n) for n in data["pick_quirks"] if n not in by] + [t for t in data["pick_hidden"] if t not in ti]
+    if lost:
+        sys.exit("build: site/data.json picks what is no longer there: " + "; ".join(lost))
+    q = "".join(f'<tr><td class="nw">{NAME[by[n]["game"]]}<td>{esc(by[n]["plain"] or by[n]["title"])}<td class="n"><a href="quirks.html#q{by[n]["no"]}">{n}</a>' for n in data["pick_quirks"])
+    h = ""
+    for t in data["pick_hidden"]:
+        e = ti[t]
+        text = re.sub(r"[`*]", "", " ".join(e["text"].split()))
+        s = re.match(r".*?[.!?](?= [A-Z]|$)|.*", text)[0]
+        h += (f'<tr><td class="nw">{NAME[e["game"]]}<td>' + (f'<a href="hidden.html#{slug(t)}"><img class="th" src="img/{picture(e["pic"], t)}" alt="{esc(t)}"></a>' if e["pic"] else "")
+              + f'<a href="hidden.html#{slug(t)}">{esc(t)}</a><br>{esc(s)}')
+    return q, h
+
+
 def quirks(repo):
     t = re.split(r"^## (\d+)\. (.*)$", read("docs/findings/engine-quirks.md"), flags=re.M)[1:]
     info = {int(r["no"]): r for r in tsv("site/quirks.tsv")} if os.path.exists(os.path.join(SITE, "quirks.tsv")) else {}
@@ -314,7 +348,9 @@ def quirks(repo):
             sys.exit(f"build: site/quirks.tsv: quirk {n}: {r}")
         f = title.startswith("Felghana: ")
         title = re.sub(r"^Felghana: (\w)", lambda m: m[1].upper(), title)
-        Q.append({"no": int(n), "title": title.replace("`", ""), "body": body.strip(), "game": r.get("game") or ("f" if f else "vi"), **{k: r.get(k, "") for k in ("kind", "seen", "verified", "how", "plain")}})
+        Q.append({"no": int(n), "title": title.replace("`", ""), "body": body.strip(), "game": r.get("game") or ("f" if f else "vi"), **{k: r.get(k, "") for k in ("kind", "seen", "verified", "how", "plain", "pic")}})
+        if Q[-1]["pic"]:
+            picture(Q[-1]["pic"], f"quirk {n}")
     if not Q:
         sys.exit("build: no quirks")
     gone = [q for q in Q if q["title"].startswith("(withdrawn)")]
@@ -337,7 +373,8 @@ def quirks(repo):
         return '<i class="gem m-alt"></i>' + ("read again in part" if long else "in part") if q["how"] else '<i class="gem m-nev"></i>' + ("not checked again yet" if long else "not yet")
     nos = lambda q: ", ".join(map(str, q["nos"]))
     idx = ['<div class="scroll"><table class="d sort"><tr><th class="n">No.<th>Game<th>Kind<th>Seen in play<th>What<th>Checked']
-    for q in Q:
+    first = lambda q: (RANK[q["seen"]], q["no"])
+    for q in sorted(Q, key=first):
         s = SEEN.get(q["seen"])
         # for the player; the technical title where there is none
         what = re.match(r".*?[.](?= [A-Z]|$)|.*", q["plain"])[0] or q["title"]
@@ -353,11 +390,12 @@ def quirks(repo):
             continue
         name = KIND.get(k, k) or "not sorted yet"
         ent.append(f'<h3 id="k-{k or "none"}">{name[0].upper() + name[1:]} <b>{len(groups[k])}</b></h3>')
-        for q in sorted(groups[k], key=lambda q: (RANK[q["seen"]], q["no"])):
+        for q in sorted(groups[k], key=first):
             also = "".join(f'<i id="q{x}"></i>' for x in q["nos"][1:])
             seen = {"yes": "You can see it. ", "rare": "Rarely seen. ", "no": "Not visible. "}.get(q["seen"], "")
             head = f'<h4><span>{nos(q)}</span>{NAME[q["game"]] if q["game"] != "both" else "Both games"}<em>{seen}{mark(q, True)}</em></h4>'
-            ent.append(f'<div class="q" id="q{q["no"]}">{also}{head}' + (f'<p class="plain">{esc(q["plain"])}' if q["plain"] else "")
+            ent.append(f'<div class="q" id="q{q["no"]}">{also}{head}' + (f'<img class="side" src="img/{picture(q["pic"], "quirk")}" alt="{esc(q["plain"] or q["title"])}">' if q["pic"] else "")
+                       + (f'<p class="plain">{esc(q["plain"])}' if q["plain"] else "")
                        + f'<details open><summary>From our notes: {esc(q["title"])}</summary><div class="tech">{md(q["body"], repo)}</div></details></div>')
     for q in gone:
         why = re.split(r"\n\s*\n", re.sub(r"^Wrong: ", "", q["body"]))[0]
@@ -398,10 +436,8 @@ def hidden(repo):
             continue
         out.append(f'<h3>{title} <b>{len(sel)}</b></h3>')
         for e in sel:
-            pic = os.path.basename(e["pic"])
-            if pic and not os.path.exists(os.path.join(SITE, "img", pic)):
-                sys.exit(f"build: hidden content: {e['title']}: no picture site/img/{pic}")
-            out.append(f'<div class="q"><h4>{esc(e["title"])}<em>{"both games" if e["game"] == "both" else NAME[e["game"]]}</em></h4>' + (f'<img class="side" src="img/{pic}" alt="{esc(e["title"])}">' if pic else "") + md(e["text"], repo)
+            pic = picture(e["pic"], e["title"]) if e["pic"] else ""
+            out.append(f'<div class="q" id="{slug(e["title"])}"><h4>{esc(e["title"])}<em>{"both games" if e["game"] == "both" else NAME[e["game"]]}</em></h4>' + (f'<img class="side" src="img/{pic}" alt="{esc(e["title"])}">' if pic else "") + md(e["text"], repo)
                        + (f'<p class="proof">How we know: {inline(e["proof"], repo)}' if e["proof"] else "") + "</div>")
     return H, "\n".join(out)
 
@@ -477,8 +513,15 @@ def build(out):
     hy = data["felghana_hybrid"]
     ok = gate["result"] == "PASS" and gate["proof"] == "PROVEN"
     fok = bool(fgate and fgate["result"] == "PASS" and fgate["proof"] == "PROVEN")
-    if data["felghana_exe"] and not fok:
-        sys.exit("build: felghana_exe is true without a passed gate record tools/ci/standalone_gate_ysf.json")
+    fexe = fok if fgate else data["felghana_exe"]
+    pq, ph = picks(data, Q, H)
+    seen = Counter(q["seen"] for q in Q)
+    news = tsv("site/news.tsv")
+    if fok:
+        news.append({"date": fgate["date"][:10], "what": f"The Oath in Felghana passes its own check: all {fgate['scenarios']} plays end the same without the original's code. Its exe comes with the nightly build."})
+        news.sort(key=lambda r: r["date"], reverse=True)
+    vr, vt = P["vi"]["rest"], P["vi"]["total_b"]
+    share = lambda k: f"{100 * vr[k] / vt:.1f} %"
     new = fr["vi"] + fr["f"]
     v = {"repo": repo, "nightly": data["nightly"], "date": git("%cd"), "commit": git("%h"), "checked": gate["date"][:10], "map_date": max(P[g]["measured"] for g in GAMES),
          "n_all": num(len(ps)), "time_all": clock(new), "frames_all": num(new), "bosses_f_all": fb_all, "bosses_f": len(bosses["f"]), "bosses_vi": len(bosses["vi"]), "f_place": last["save"]["place"], "f_level": last["save"]["level"],
@@ -486,12 +529,18 @@ def build(out):
          "f_story_time": clock(sum(p["frames"] for p in story["f"])), "quirk_n": len(Q), "quirk_checked": sum(bool(q["verified"]) for q in Q) or "0", "quirk_part": sum(not q["verified"] for q in Q) or "0", "quirk_index": qidx, "quirk_entries": qent,
          "quirk_kinds": " ".join(f'<a href="#k-{k}">{KIND.get(k, k)}</a>' for k in KINDS if any(q["kind"] == k for q in Q)) or "they are being sorted", "hidden_n": len(H), "hidden_entries": hent,
          "story_vi": story_table(ps, "vi"), "story_f": story_table(ps, "f"), "boss_table": boss_table(ps), "themes": theme_tables(ps), "code_table": ctab, "shared": f"{shared:.0f}", "formats_table": formats_table(repo),
-         "vi_same": f'<i class="gem m-{"run" if ok else "red"}"></i> {gate["scenarios"]} of {n["vi"]}, {gate["date"][:10]}', "f_same": f'<i class="gem m-run"></i> {hy["plays"]} of {n["f"]}, {hy["date"]}',
+         "vi_same": f'<i class="gem m-{"run" if ok else "red"}"></i> {gate["scenarios"]} of {n["vi"]}, {gate["date"][:10]}', "f_same": f'<i class="gem m-{"run" if fok or not fgate else "red"}"></i> {fgate["scenarios"] if fgate else hy["plays"]} of {n["f"]}, {fgate["date"][:10] if fgate else hy["date"]}',
          "vi_alone": f'<i class="gem m-{"run" if ok else "red"}"></i> ' + (f'yes: all {gate["scenarios"]} plays, exe proven free of the original' if ok else "the last check failed"),
-         "f_alone": '<i class="gem m-run"></i> ' + f'yes: all {fgate["scenarios"]} plays, exe proven free of the original' if fok else '<i class="gem m-nev"></i> in work: it runs, its own full check is not passed yet',
-         "vi_build": f'<i class="gem m-run"></i> <a href="{data["nightly"]}">nightly</a>', "f_build": '<i class="gem m-run"></i> <a href="%s">nightly</a>' % data["nightly"] if data["felghana_exe"] else '<i class="gem m-red"></i> none yet',
-         "f_download": f'<a href="{data["nightly"]}">Felghana: in the same nightly</a>' if data["felghana_exe"] else "Felghana: not yet. Its exe joins this download as soon as it passes its own check.",
-         "news": "".join(f'<dt>{r["date"]}<dd>{esc(r["what"])}' for r in tsv("site/news.tsv")[:9])}
+         "f_alone": '<i class="gem m-run"></i> ' + f'yes: all {fgate["scenarios"]} plays, exe proven free of the original' if fok else '<i class="gem m-red"></i> its last check failed' if fgate else '<i class="gem m-nev"></i> in work: it runs, its own full check is not passed yet',
+         "vi_build": f'<i class="gem m-run"></i> <a href="{data["nightly"]}">nightly</a>', "f_build": '<i class="gem m-run"></i> <a href="%s">nightly</a>' % data["nightly"] if fexe else '<i class="gem m-red"></i> none yet',
+         "f_download": f'<a href="{data["nightly"]}">Felghana: in the same nightly</a>' if fexe else "Felghana: not yet. Its exe joins this download as soon as it passes its own check.",
+         "news": "".join(f'<dt>{r["date"]}<dd>{esc(r["what"])}' for r in news[:9]),
+         "pick_quirks": pq, "pick_hidden": ph, "seen_yes": seen["yes"], "seen_rare": seen["rare"], "seen_no": seen["no"] + seen[""],
+         "vi_rest": f"The rest is not missing: {share('d')} nothing ever calls, {share('s')} is for Steam and Galaxy, {share('x')} is error handling and helpers no play reaches.",
+         "vi_rest_pct": f"{100 - 100 * P['vi']['bytes'] / vt:.2f} %", "builds": "both games, nightly" if fexe else "Ys VI, nightly",
+         "f_missing": "The last bosses of the story are not played yet. " * (len(bosses["f"]) < fb_all) + ("Steam's achievements, leaderboards and cloud saves." if fexe else "A build to download. Steam's parts."),
+         "f_proof": "Felghana's plays reach only part of its story so far, so its later bosses are checked in the Time Attack alone." if fok else "Felghana's own program without the original's code runs, but has not passed the full check yet.",
+         "f_stand": f"Felghana: {fgate['scenarios']} plays, all equal, on {fgate['date'][:10]}." if fok else "Felghana is not through this check yet."}
     for g in GAMES:
         p, b = P[g], P[g]["sbytes"]
         our = b["run"] + b["alt"] + b["nev"]

@@ -1,4 +1,4 @@
-no	game	kind	seen	verified	how	plain
+no	game	kind	seen	verified	how	plain	pic
 1	both	startup	no	2026-12-23	read	On a Windows that is not set to Japanese the game cannot find a few of its own files with Japanese names. They are leftover test pictures that no map uses, so nothing is missing on screen.
 2	vi	startup	no	2026-12-23	data	One file in the Ys VI data archive is nothing but zeros. It belongs to a map that no other part of the game leads to.
 3	both	startup	no	2026-12-23	read	After every two megabytes read from its archives the game takes a tiny pause, so that loading does not hog the computer.

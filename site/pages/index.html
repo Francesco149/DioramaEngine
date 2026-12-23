@@ -6,18 +6,22 @@
 {{f_map}}
 <p>Each picture is one game's exe from its first byte of code to its last. Hold the pointer over a stretch for its address and what it does. State of the plays: {{map_date}}.
 <div class="scroll">{{legend}}</div></div></div>
-<div class="box"><h2>Status of the ports</h2><div class="in"><div class="scroll"><table class="d st">
+<div class="box status"><h2>Status of the ports</h2><div class="in"><div class="scroll"><table class="d st">
 <tr><th><th>Ys VI: The Ark of Napishtim<th>Ys: The Oath in Felghana
 <tr><td>Functions<td>{{vi_fn}} of {{vi_fn_all}} (the rest are mostly tiny)<td>{{f_fn}} of {{f_fn_all}}
-<tr><td>Bytes of code<td>{{vi_pct}} ours<td>{{f_pct}} ours
+<tr><td>Bytes of code<td>{{vi_pct}} ours. {{vi_rest}} The program runs without any of the original's code.<td>{{f_pct}} ours
 <tr><td>Of our code<td>{{vi_bar}}{{vi_run}} run, {{vi_alt}} altered states, {{vi_nev}} never run<td>{{f_bar}}{{f_run}} run, {{f_alt}} altered states, {{f_nev}} never run
 <tr><td>Plays that end the same<td>{{vi_same}}<td>{{f_same}}
 <tr><td>Runs without the original's code<td>{{vi_alone}}<td>{{f_alone}}
 <tr><td>Playable build<td>{{vi_build}}<td>{{f_build}}
 <tr><td>Story played<td>to the credits, {{vi_story_time}}, {{bosses_vi}} bosses<td>to {{f_boss}}, level {{f_level}}, {{f_story_time}}, {{bosses_f}} of {{bosses_f_all}} bosses
-<tr><td>What is missing<td>Steam achievements, leaderboards and cloud saves. Never tried by us: switching away from fullscreen on a real card in play.<td>The six last bosses of the story, a build to download, Steam's parts.
+<tr><td>What is missing<td>Steam achievements, leaderboards and cloud saves. Never tried by us: switching away from fullscreen on a real card in play.<td>{{f_missing}}
 </table></div></div></div>
-<div class="box"><h2>Download and run</h2><div class="in">
+<div class="two">
+<div class="box late"><h2>Quirks you can meet</h2><div class="in"><table class="d"><tr><th>Game<th>What happens<th class="n">No.{{pick_quirks}}</table><p><a href="quirks.html">All {{quirk_n}} quirks</a></div></div>
+<div class="box late"><h2>Cut and hidden</h2><div class="in"><table class="d"><tr><th>Game<th>What is there{{pick_hidden}}</table><p><a href="hidden.html">All {{hidden_n}} entries</a></div></div>
+</div>
+<div class="box late"><h2>Download and run</h2><div class="in">
 <ol style="margin:0 0 6px;padding-left:20px"><li>Get the <a href="{{nightly}}">nightly build</a> of Ys VI. You need the Steam version of the game.
 <li>Put <code>diorama-standalone.exe</code> into the game's folder, beside <code>ys6_win_dx9.exe</code>.
 <li>Start it. It uses your settings and your saves: copy the saves first.
