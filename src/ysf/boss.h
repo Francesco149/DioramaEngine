@@ -73,9 +73,13 @@ typedef struct yboss_refs {
     uint8_t *cam_on;                      /* 0x5c4078 */
     uint32_t *charge;                     /* 0x5c5ca8 [2] the player's */
     float *blur;                          /* 0x5c4258 [2] */
+    uint32_t *seq6, *seq7;                /* 0x606638 class 6's, 0x60663c class 7's */
+    const gobj_vt *vt5, *vt7;             /* 0x55cad0, 0x55cd9c */
+    const int32_t *map;                   /* 0x5c4238 */
+    const uint8_t *const *maps;           /* 0x59475c records of 0xE8 bytes, +4 the directory */
+    uint32_t *mirror_tex2;                /* 0x605a88 */
+    void (*cb_draw5)(drawrec *r, uint32_t arg);   /* 0x4a6ec0 */
     int32_t *no_draw;                     /* 0x6064f0 a draw of the fourth boss left out, cleared by it */
-    uint32_t *seq7;                       /* 0x60663c class 7's */
-    const gobj_vt *vt7;                   /* 0x55cd9c */
     const gobj_vt *vt4;                   /* 0x55c974 */
     const gobj_vt *vt1, *vt2, *vt3, *vt8;   /* 0x55c4f8, 0x55c64c, 0x55c834, 0x55ce08 */
     int32_t *cam_blend;                   /* 0x5c40b0 the camera's way back, */
@@ -97,6 +101,8 @@ typedef struct yboss_calls {              /* the unported callees */
     void (*ach_boss2)(void);
     void (*ach_boss3)(void);
     void (*ach_boss4)(void);
+    void (*ach_boss5)(void);
+    void (*parts7)(void *m);              /* → 0x4a7600 the seventh's members' constructor */
     void (*ach_boss1)(void);              /* → 0x502980 the platform's kill count */
     void (*rain3)(int32_t n, yboss3_fwd *o, const float *at);   /* → 0x4e7840 homing shots */
     void (*blood3a)(const float *at, int32_t a, uint32_t rgb, int32_t n, float b, float c, float d, int32_t e, int32_t f);   /* → 0x4ea160 */
@@ -433,6 +439,91 @@ float yboss4_cos(float a);                /* YSF_0049ea60 */
 float yboss4_sin(float a);                /* YSF_0049ea80 */
 void yboss4_update(yboss4 *o);            /* YSF_00499300: boss4u.c */
 void yboss4_draw(drawrec *r, yboss4 *o);  /* YSF_0049e870 */
+
+typedef struct yboss5 {                   /* GoBoss5: yboss's head to the HUD's HP, then 4 bytes more */
+    struct {
+        uint8_t unk_000[0x14];
+        int32_t id;                       /* +0x014 */
+        uint8_t unk_018[8];
+        D3DMATRIX xform, local;           /* +0x020 */
+        gcoll coll;                       /* +0x0A0 */
+        uint32_t ncontact;
+        gcontact *contacts;
+        pstats stats;                     /* +0x0D4 */
+        uint8_t unk_110[0x50];
+        rmesh_ctx *mdl[4];                /* +0x160 (two) */
+        ranim_ctl ctl;                    /* +0x170 */
+        float alpha, yaw, glow, hud_hp;   /* +0x210 */
+    } h;                                  /* the pieces of boss.c that go no further take it */
+    float pace;                           /* +0x220 its way's factor */
+    int32_t state;                        /* +0x224 the motion */
+    uint32_t atk_id;                      /* +0x228 */
+    wg_bqueue q;                          /* +0x22C */
+    int32_t prev;                         /* +0x274 */
+    uint32_t cue;                         /* +0x278 how often the motion / the act did something */
+    uint32_t clock;                       /* +0x27C calls of the fight */
+    uint32_t rain;                        /* +0x280 0 .. 400 above Normal: what falls beside the acts */
+    uint32_t t;                           /* +0x284 the act's calls, up to 1000 */
+    uint32_t rage;                        /* +0x288 110 a hit: over 400 / 500 it breaks off */
+    int32_t unk_28c;
+    uint32_t n;                           /* +0x290 0 .. 10000 */
+    int32_t hold;                         /* +0x294 1: the motion stands */
+    int32_t unk_298;                      /* 1: another order of the acts */
+    uint32_t act;                         /* +0x29C 0 .. 19 */
+    int32_t again;                        /* +0x2A0 the motion's repeats left */
+    int32_t next_state, next_act;         /* +0x2A4 after this motion (255: none) */
+    float ring;                           /* +0x2AC the second half's ring: its size, up to 7 */
+    uint32_t ring_wait;                   /* +0x2B0 */
+    uint8_t shield;                       /* +0x2B4 1: it can not be hurt, */
+    uint8_t half;                         /* +0x2B5 0 the start, 1, 2 below 50 % HP */
+    uint8_t arena;                        /* +0x2B6 1 on s_55\s_5699 */
+    uint8_t unk_2b7;
+    float kick[3];                        /* +0x2B8 pushes the player */
+    float cam_at[3], cam_eye[3];          /* +0x2C4 the camera's */
+    uint8_t unk_2dc[0xc];
+    float cam_to[3];                      /* +0x2E8 */
+    float cam_dist, cam_pitch, cam_fov;   /* +0x2F4 */
+    uint32_t cam_n;                       /* +0x300 up to 92 in motion 12 */
+    float ring_yaw;                       /* +0x304 */
+    uint32_t nvol;                        /* +0x308 */
+    gcoll *vols;                          /* +0x30C */
+    gcontact contact[10];                 /* +0x310 */
+    gxx *parts[4];                        /* +0x360 (one) */
+    uint8_t unk_370[4];
+    float face_to, face;                  /* +0x374 */
+    uint8_t unk_37c[0x64];
+    float flash;                          /* +0x3E0 */
+    uint8_t unk_3e4[8];
+    uint8_t ended;                        /* +0x3EC */
+    uint8_t unk_3ed[3];
+    void *unk_3f0[3];
+    void *fx_rage;                        /* +0x3FC 79 */
+    void *fx_void;                        /* +0x400 81 */
+    void *fx_ring;                        /* +0x404 276 */
+    void *fx_ring2;                       /* +0x408 282 */
+    void *fx_hand;                        /* +0x40C 231 */
+    uint8_t *mesh[8];                     /* +0x410 0, 3 the shield; 1, 2 its broken halves at the end */
+    gxx_mirror mirror;                    /* +0x430 */
+} yboss5;
+#define Y5(m, o) _Static_assert(__builtin_offsetof(yboss5, m) == (o), "yboss5 " #m)
+Y5(h.ctl, 0x170); Y5(pace, 0x220); Y5(q, 0x22c); Y5(prev, 0x274); Y5(rage, 0x288); Y5(act, 0x29c); Y5(ring, 0x2ac); Y5(shield, 0x2b4); Y5(kick, 0x2b8); Y5(cam_eye, 0x2d0);
+Y5(cam_to, 0x2e8); Y5(cam_dist, 0x2f4); Y5(cam_n, 0x300); Y5(vols, 0x30c); Y5(parts, 0x360); Y5(face_to, 0x374); Y5(flash, 0x3e0); Y5(ended, 0x3ec); Y5(fx_rage, 0x3fc); Y5(mesh, 0x410);
+Y5(mirror, 0x430);
+void *yboss5_new(void *o);                /* YSF_0049eaf0 */
+void yboss5_setup(yboss5 *o);             /* YSF_0049ef30 */
+void yboss5_dtor(yboss5 *o);              /* YSF_0049ec30 */
+gobj *yboss5_delete(gobj *o, int32_t f);  /* YSF_0049ec10 */
+void yboss5_think(yboss5 *o);             /* YSF_0049fc20 */
+void yboss5_face(yboss5 *o, float k);     /* YSF_004a6fd0 */
+void yboss5_mesh(yboss5 *o, int32_t i, const char *model, float x, float y, float z, float size);   /* YSF_004a7070 */
+void yboss5_mirror_free(yboss5 *o);       /* YSF_0049eab0 */
+void yboss5_meshes_free(yboss5 *o);       /* YSF_004a7250 */
+void yboss5_update(yboss5 *o);            /* YSF_004a0290: boss5u.c */
+void yboss5_draw(drawrec *r, yboss5 *o);  /* YSF_004a6ec0 */
+void yboss_shake(int32_t n, float x, float y, float z);   /* YSF_004a73d0 */
+void *yboss7_new(void *o);                /* YSF_004a7510 */
+void yboss7_mirrors(void *o);             /* YSF_004a7400 */
+void yboss7_mirrors_free(void *o);        /* YSF_004a74a0 */
 
 typedef struct yboss7 {                   /* GoBoss7: three bodies ([3]: itself, its two hands); its set-up 0x4a7940 names the rest */
     struct {

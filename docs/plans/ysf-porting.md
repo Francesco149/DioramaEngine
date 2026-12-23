@@ -344,6 +344,15 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
   images +0x8EC, two mirrors +0xA00 / +0xA50. Done: its end and the turns, motions (`boss7.c`). Left: the set-up 0x4a7940 (its parts' volumes: 1; 6 for 1, 2, 30, 33; 10 for 3, 29, 32; 3 for 5 .. 7, 15 .. 17, 23, 24,
   26, 27; 2 for 8 .. 14; 4 for 18 .. 22; `quiet` but 4, 28 and up; resistances 0x559b70; outside the rush (0x5c5664 != 5 and 0x5c570c <= 0) DEF 999 and no +0x13C, so not `yboss_part`; 28 sounds 0x559e44), 0x4a86f0,
   0x4a8970, 0x4a8b00, 0x4a8b30, the AI 0x4a8b90 (10 KB), the update 0x4ab440 (21 KB), the draws 0x4b08f0 / 0x4b0a10 / 0x4b0b60; in boss5's range its constructor 0x4a7510 and mirrors 0x4a7400 / 0x4a74a0.
+- **GoBoss5** (`yboss5`, `boss5.c` / `boss5u.c`; 0x200148c0 in `ta-bosses`, frames 49869 .. 53444): the 4 bytes more are a float at +0x220, its way's pace: the motion +0x224, the script's queue +0x22C, all
+  behind `hud_hp` later; `boss.c`'s pieces up to there take it (`HEAD(o)`). An act (+0x29C, clock `t` +0x284, count `cue` +0x278) beside each motion; what comes next +0x2A4 (motion) / +0x2A8 (act), 255: drawn. The play wins in
+  the first half: `half` 2 (HP < 50 %), the dark (act 19), the end only by probes. Poke `next_state`, `next_act`, `again` 0, `hold` 0 and the controller's flag (+0x200 = 1): it starts any act at that frame; HP to 0.5 only in half 2
+  (in half 1 its second half starts over it). GoBoss7's constructor and mirrors lie in its range (`yboss7_new`, `yboss7_mirrors`, `_free`).
+- `symdis.py`: a label **between** an addition and its store (`fstp` at 0x4a52a6) is entered from elsewhere with another value on the x87 stack: `pace = 0.3`, printed as `pace + 0.008`. A `goto` into the middle of a statement: read
+  what lies on the stack there. A `goto` into the tail of a call (0x4a4236) brings its own arguments along: the shot's kind was another. Both seen by a probe or the altered calls, not by the filed play.
+- **Shadow two functions, not a module**: `farm.py scen NAMES --ed ysf "--extra=--hook shadow:NAME@3,shadow:NAME2@3 --stall-wall 900000"`, then `DIVERGE` / `hook-result shadow` in each `rhost.log`: 100 s for eight plays; `pb shadow boss --every 1`
+  compares boss 4's rocks too (0.8 M calls) and does not end. `tools/job stop` leaves the farm's processes running: end your own there by PID (`farm.py sh`).
+- What the plays and probes together never enter: `farm.py scen .. --coverage FILE` takes any instruction's address, not only functions': every jump target of a big function in a file, `sort -u` over the runs.
 - `xx_dust` (Ys VI's C, image 458) is `yxx_dust`; 0x4e9d40 is `gxx17.c` `xx_scorch` and 0x4e95f0 `xx_floor_setup` (equal code): whoever ports xx1 brings them in, then `g_yboss_calls.mark2` goes.
 - `boss_script_cmd` keeps EDX = n and EAX = the boss, the queue and the command on the stack: `rows` prints the registers first.
 - **Sub 17's set-up (`ysf/xx2.c`)**: the block is Ys VI's `gxx_proj` and five dwords (`yxx_proj`: the side, the homing's target, the start height, the light). GoXx past its volume lies 8 bytes
