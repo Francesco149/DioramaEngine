@@ -39,6 +39,7 @@
 #define G g_ysvm
 #define K g_ysvm_calls
 #define F(T, o, off) (*(T *)(void *)((uint8_t *)(o) + (off)))
+uint32_t g_yscript_ran[512];                            /* calls per funcid: rhost writes them into its log (`script-ran`) */
 #define SRC ".\\object\\go_script.cpp"                 /* .rdata 0x55d13c */
 #define PI_F 0x1.921fb6p+1f
 ysvm_refs g_ysvm;
@@ -213,6 +214,7 @@ void yscript_run(gscr *s)
         }
         s->pc = pc + len;
         const uint32_t fn = (ins >> 12) & 0xfff;
+        g_yscript_ran[fn & 511]++;
         gobj *m;
         void *x;
         uint32_t *p, v;

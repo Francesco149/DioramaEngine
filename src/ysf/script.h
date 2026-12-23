@@ -88,3 +88,4 @@ void yscript_dtor(gscr *s);                                            /* YSF_00
 void yscript_setup(gscr *s, const char *path, const char *name, uint32_t n, const uint32_t *args);   /* YSF_004b61e0 */
 void yscript_update(gscr *s);                                          /* YSF_004b63a0 */
 void yscript_run(gscr *s);                                             /* YSF_004b63c0 */
+extern uint32_t g_yscript_ran[512];                                    /* calls per funcid (rhost logs them) */

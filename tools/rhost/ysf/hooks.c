@@ -515,6 +515,9 @@ void rh_hooks_report(void)
     }
     if (g_exact + g_loose) rh_log("hook-note gates: %ld at retail's ESP, %ld loose\n", g_exact, g_loose);
     for (int i = 0; i < G_N; i++) if (g_gate_n[i]) rh_log("hook-gate %s %ld\n", G[i].name, g_gate_n[i]);
+    static char l[8000]; int w = 0;
+    for (int i = 0; i < 512; i++) if (g_yscript_ran[i] && w < 7900) w += snprintf(l + w, sizeof l - (size_t)w, " %d:%u", i, g_yscript_ran[i]);
+    if (w) rh_log("script-ran%s\n", l);                                   /* tools/formats/ysf_script_funcs.py */
 }
 void rh_hooks_snapreg(void)   /* "hook_…": left alone by the shadow's own savestates (rh_snap_take_mem) */
 {
