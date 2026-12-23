@@ -1,8 +1,8 @@
 {
  "frame": "34590",
  "mt": "119",
- "state_sem": "6cb6c0fd6afdf9ca",
- "d3d": "f916d456c4cdec45",
+ "state_sem": "ca1f4a192f4cc265",
+ "d3d": "8d0e136865509ba7",
  "profile": {
   "ysf_00.nacci": "a29a86516ab9b722",
   "ysf_01.nacci": "62f777978f3ba3dd",
@@ -22,5 +22,7 @@
   "ysf_16.nacci": "344133fd8d3cc80f",
   "ysf_17.nacci": "44ccd078fe02cf5d",
   "ysf_win.ini": "c139c48d127b16ec"
- }
+ },
+ "screenshots": null,
+ "outbox": null
 }
