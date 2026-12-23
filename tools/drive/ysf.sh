@@ -187,6 +187,26 @@ kl1() {
     done
 }
 kl() { local r=$1 a; shift; for a in "$@"; do ((SECONDS > ${MOBT:-150})) && break; kl1 $r $a; done; }
+# mobs R: the addresses of the room's live hostile actors; kla R: kl on each (~2.5 min; call again while mobs lists any)
+mobs() { ./rd map "$1" actors | awk '{ for (i = 4; i <= NF; i++) if ($i == "hostile" && $(i + 1) != "off" && $(i - 1) + 0 > 0) print "0x" $2 }'; }
+kla() { local r=$1; SECONDS=0; kl $r $(mobs $r); ./rd eval $r map level exp hp gold | sed 's/.*= //;s/ .*//' | tr '\n' ' '; echo "<- map level exp hp gold; left: $(mobs $r | tr '\n' ' ')"; }
+# corr R LV [ROUNDS]: the castle's East Corridors 1 <-> 2 (maps 161 / 162) as a farm without damage: cross to the other room by
+# search (its spears), kl every foe, until level LV. ~1200 EXP a room at Lv 31; run it under tools/job (> 4 min a few rounds)
+corr() {
+    local r=$1 i j m bad=0
+    for ((i = 0; i < ${3:-20}; i++)); do
+        [ "$(./rd eval $r "level >= $2" | sed 's/.*= //;s/ .*//')" = 1 ] && break
+        m=$(mapof $r)
+        ./rd ck $r save corr >/dev/null
+        if [ -n "$(mobs $r)" ]; then
+            for j in 1 2; do [ -n "$(mobs $r)" ] && { MOBT=240; kla $r >/dev/null; }; done
+        fi
+        if [ $m = 161 ]; then cross $r 162 $(./rd eval $r hp | sed 's/.*= //;s/ .*//') 73 3 >/dev/null; else cross $r 161 $(./rd eval $r hp | sed 's/.*= //;s/ .*//') -3 0 >/dev/null; fi
+        ./rd play $r ".*16" >/dev/null
+        echo "round $i: $(./rd eval $r frame map level exp hp gold | sed 's/.*= //;s/ .*//' | tr '\n' ' ')"
+        [ "$(mapof $r)" != $m ] && bad=0 || { ((++bad < 4)) || { echo "corr: no way out of $m"; break; }; }
+    done
+}
 # leg R X Z [TOL]: onto the platform at (X, Z) over gaps (S_5009's trap floor), standing (py 1.075) after 30 idle frames,
 # no damage; take the waypoints of `rd go R exit N --plan` one by one (26 of them cross S_5009)
 leg() {
@@ -206,16 +226,24 @@ bosshp() {
     local r=$1 A=$2 B="f32($2+0xd8)" P="pad(f32($2+0x50) - px, pz - f32($2+0x58))" t0=$SECONDS m b h
     m=$(mapof $r)
     while ((SECONDS - t0 < 110)); do
-        b=$(./rd eval $r "$B" | sed 's/.*= //;s/ .*//'); h=$(./rd eval $r hp | sed 's/.*= //;s/ .*//')
+        b=$(./rd eval $r "$B" | tail -1 | sed 's/.*= //;s/ .*//'); h=$(./rd eval $r hp | tail -1 | sed 's/.*= //;s/ .*//')
         ((${b%.*} <= 0)) && break
-        timeout 100 ./rd search $r --goal "$B <= $((${b%.*} > 300 ? ${b%.*} - 300 : 0))" \
+        timeout 100 ./rd search $r --goal "$B <= $((${b%.*} > ${CHUNK:-300} ? ${b%.*} - ${CHUNK:-300} : 0))" \
             --avoid "hp < $((${h%.*} > ${3:-40} ? ${h%.*} - ${3:-40} : 1)) or map != $m" --cell "(px // 3, pz // 3, $B // 40, frame // 60)" \
             --score "-$B" --apply-best --time-limit ${4:-50} --shorten-time 8 \
             --actions "{$P}*12" "{$P}*4 C*3 .*20" "{$P}*4 C*30 .*20" "{$P|X}*12 {$P}*8 C*3 .*20" "(Z .*3)x5" "X*12 (Z .*3)x5" \
-                      "{$P|X}*8 (Z .*3)x6" "L*12" "R*12" "D*12" ".*30" >/dev/null 2>&1
-        echo "boss $b -> $(./rd eval $r "$B" | sed 's/.*= //;s/ .*//') hp $h -> $(./rd eval $r hp | sed 's/.*= //;s/ .*//')"
-        [ "$(./rd eval $r "$B >= $b" | sed 's/.*= //;s/ .*//')" = 1 ] && break
+                      "{$P|X}*8 (Z .*3)x6" "L*12" "R*12" "D*12" ".*30" ${BX[@]+"${BX[@]}"} >/dev/null 2>&1
+        echo "boss $b -> $(./rd eval $r "$B" | tail -1 | sed 's/.*= //;s/ .*//') hp $h -> $(./rd eval $r hp | tail -1 | sed 's/.*= //;s/ .*//')"
+        [ "$(./rd eval $r "$B >= $b" | tail -1 | sed 's/.*= //;s/ .*//')" = 1 ] && break
     done
+}
+# faleon R ADDR LOSS [S]: Death Faleon (kind 78, a colour = the one weapon that hurts him: 1 / 2 / 3 among the actions; V = boost
+# when the gauge f32(0x5c5d18) is at 30000) by bosshp's stretches
+faleon() {
+    local P="pad(f32($2+0x50) - px, pz - f32($2+0x58))"
+    BX=("1*2 .*2 {$P}*4 C*3 .*16" "2*2 .*2 {$P}*4 C*3 .*16" "3*2 .*2 {$P}*4 C*3 .*16" "1*2 .*2 {$P}*4 (Z .*3)x6" \
+        "2*2 .*2 {$P}*4 (Z .*3)x6" "3*2 .*2 {$P}*4 (Z .*3)x6" "V*3 .*3 {$P}*4 (Z .*3)x6" "{X}*12 .*2 {$P | X}*12 {$P}*10 (Z .*3)x4" \
+        "{X}*12 .*2 {X}*12 D*20" "U*12" "3*2 {$P}*4 C*60 .*10") bosshp "$@"
 }
 # bs R POOL DMG LOSS [S]: one stretch of a boss fight by search: the boss (object pool POOL) -DMG hp, losing at most LOSS;
 # macros: jump attacks at where it is now, moves, waits. Call it in its hover windows, again until it is dead
