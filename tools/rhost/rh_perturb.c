@@ -176,6 +176,8 @@ static int call_len(const fn_t *f, uint32_t va)
 static uint32_t reg_of(const CONTEXT *x, int r)
 { switch (r) { case 0: return x->Eax; case 1: return x->Ecx; case 2: return x->Edx; case 3: return x->Ebx; case 4: return x->Esp; case 5: return x->Ebp; case 6: return x->Esi; case 7: return x->Edi; } return 0; }
 static uint32_t g_ar[4096][2]; static int g_nar;                                    /* the arena's committed ranges at S */
+static uint32_t g_keep[4096]; static int g_nkeep;                                   /* fields a kind 'k' site read in this trace: never changed */
+static int kept(uint32_t ea) { for (int i = 0; i < g_nkeep; i++) if (g_keep[i] == ea) return 1; return 0; }
 static int in_state(uint32_t a, int sz)
 {
     if (a >= RT_DATA_LO && a + (uint32_t)sz <= RT_DATA_HI) return 1;
@@ -221,6 +223,7 @@ static void step(CONTEXT *x)                                                    
         if (q->kind == 'r') continue;
         uint32_t ea = (uint32_t)q->disp + (q->base < 8 ? reg_of(x, q->base) : 0) + (q->idx < 8 ? reg_of(x, q->idx) * q->scale : 0);
         if (!in_state(ea, q->sz) || constant(ea)) continue;
+        if (q->kind == 'k') { if (g_nkeep < 4096 && !kept(ea)) g_keep[g_nkeep++] = ea; continue; }
         if (q->nc && NW < MAXW) {
             int w = NW - 1; while (w >= 0 && W[w].parent == (int)(T.p - P) && W[w].site != i) w--;
             if (w < 0 || W[w].parent != (int)(T.p - P)) {
@@ -486,7 +489,7 @@ static void say(const fn_t *f, char kind, const mut_t *m, int nm, const char *tx
 static void trace(fn_t *f, parent_t *p)
 {
     res_t r;
-    p->nc = 0; memset(g_pc + (size_t)(p - P) * PCB, 0, PCB); g_long[p - P] = 0;
+    p->nc = 0; g_nkeep = 0; const int w0 = NW; memset(g_pc + (size_t)(p - P) * PCB, 0, PCB); g_long[p - P] = 0;
     put_back(); poke(p->m, p->nm);
     memset(&T, 0, sizeof T); T.on = 1; T.f = f; T.p = p; T.esp = g_cl->esp;
     /* the first step's trap: the flag goes in through popf */
@@ -495,6 +498,11 @@ static void trace(fn_t *f, parent_t *p)
     rh_pt_tf = to; c.retail = A32(rh_pt_tfgo); g_cl = &c;
     go(1, &r);
     g_cl = old; T.on = 0; tmp_off();
+    if (g_nkeep) {
+        int n = 0; for (int i = 0; i < p->nc; i++) if (!kept(p->c[i].ea)) p->c[n++] = p->c[i];
+        p->nc = n; n = w0; for (int i = w0; i < NW; i++) if (!kept(W[i].ea)) W[n++] = W[i];
+        NW = n;
+    }
     if (g_cl->in[0])                                                              /* the registers the call comes with */
         for (int i = f->s0; i < f->s0 + f->ns && S[i].va == f->va; i++)
             if (S[i].kind == 'r') {
@@ -648,6 +656,9 @@ void rh_pt_install(const char *file)
 {
     char p[MAX_PATH]; snprintf(p, sizeof p, "%s\\perturb.txt", O.rundir);
     if (!O.headless) rh_fatal("--perturb needs --headless");
+    /* a call through an altered table lands in the heap: it must fault there, not run data as code (the run then hung: 0x52aa40, 0x51a1b0) */
+    BOOL (WINAPI *dep)(DWORD) = (BOOL (WINAPI *)(DWORD))(void *)GetProcAddress(GetModuleHandleA("kernel32"), "SetProcessDEPPolicy");
+    rh_log("perturb: data never runs: %s\n", dep && dep(1) ? "yes" : "NO");
     g_out = fopen(p, "w"); if (!g_out) rh_fatal("--perturb: cannot write %s", p);
     load(file);
     /* guards behind the retail stack and the device region: a copy run wild there would reach the savestates' own memory */

@@ -28,7 +28,9 @@ FAM.update({s: r for r in ("si", "di", "bp", "sp") for s in ("e" + r, r)})
 FLOADS = {"fld", "fcom", "fcomp", "fadd", "fsub", "fsubr", "fmul", "fdiv", "fdivr"}
 VERDICTS = os.path.join(HERE, "perturb_verdicts.tsv")
 YIDA = os.path.join(EPHE, "decompiled-ida", "ysf")
-NEVER = {0x52aa40}                                              # Felghana: retail's own body never ends on an altered state and the watchdog cannot stop it
+# sites whose field is never changed: a draw record's length and kind say whether its words are a function to call; another record's data called
+# as one runs into a system DLL, whose state no savestate holds (leg-05 / -13 / -15 broke at the next actor's end, Ys VI's nightmare-leg-17a here)
+KEEP = {0x517E17, 0x517E70} if os.environ.get("DE_ED") == "ysf" else {0x4DDA23, 0x4DDA7C}
 PERTURBED = os.path.join(DATA, "perturbed.tsv")
 
 
@@ -222,6 +224,8 @@ class Dict:
                     base = REG.get(x.reg_name(m.base), 8) if m.base else 8
                     idx = REG.get(x.reg_name(m.index), 8) if m.index else 8
                     kind = "f" if isf and q.size == 4 else "d" if isf else "i"
+                    if x.address in KEEP:
+                        kind, cs = "k", set()
                     if kind == "d":
                         continue
                     w = (6 if near else 3 if near2 else 1) * (2 if cs else 1)
@@ -341,7 +345,7 @@ def dictionary(path, only=None, k=60, states=2, skip=(), check=False, mods=None)
     out, n = [], []
     for f in sorted(by):
         nm = g.led[f][1] or g.name(f)
-        if only and nm not in only and "%x" % f not in only or f in skip or ysf and f in NEVER or f not in g.ins or nm.startswith("z_"):   # z_: zlib
+        if only and nm not in only and "%x" % f not in only or f in skip or f not in g.ins or nm.startswith("z_"):   # z_: zlib
             continue
         S, C, pool = d.sites(f, sorted(by[f]))
         op = sum(b not in g.H for b in by[f])
