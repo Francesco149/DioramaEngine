@@ -145,6 +145,7 @@ f	leg-28	story	Soldiers in Redmont, the mayor's study, the road to Valestein Cas
 f	leg-29	story	The castle's hall and east corridors, the Battle Armor.	
 f	leg-30	story	Mirrors and amulets bought, one level more.	
 f	leg-31	story	The bird of the east tower, the Organ Pipe.	Death Faleon
+f	leg-32	story	Up the East Tower: Alice's Ivory Key.	
 vi	basedir	limits	The game's folder named in common.ini.	
 vi	cmdline-args	limits	Started the way Steam starts it.	
 vi	ini-alt	limits	Every switch of the settings file away from its default.	
