@@ -11,8 +11,6 @@ typedef struct yxx5_refs {
     const uint32_t *aim_late;             /* .rdata 0x5600bc [3] by the difficulty: behaviour 30 aims until 46 less this */
     const char *const *nodes;             /* .rdata 0x5600c8 [2] the seventh boss's: its own, its hands' */
     const float *orb_r, *orb_speed;       /* .rdata 0x5600d0, 0x5600dc [3] behaviour 36: the volume's radius over 2.25, the speed after a stroke */
-    int32_t *shake_t;                     /* 0x5c428c */
-    float *shake;                         /* 0x5c4274 [3] */
 } yxx5_refs;
 extern yxx5_refs g_yxx5;
 

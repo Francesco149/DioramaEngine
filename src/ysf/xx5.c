@@ -66,15 +66,6 @@ static void burst(gxx_proj *p, int32_t id, float f13, float f14)
 }
 static float yaw_back(float z, float x) { return xf32(-0x1.921fb6p+0 - (long double)yatan2(z, x)); }
 
-/* 0x4a73d0 (boss5.c's yboss_shake): the view shaken for n calls by (x, y, z) */
-static void shake(int32_t n, float x, float y, float z)
-{
-    *g_yxx5.shake_t = n;
-    g_yxx5.shake[0] = x;
-    g_yxx5.shake[1] = y;
-    g_yxx5.shake[2] = z;
-}
-
 /* gxx17.c's behaviour 1 calls these two */
 void lands73(gxx_proj *p)
 {
@@ -366,7 +357,7 @@ static void b_mine(gxx *o)                              /* 31: slows after 150, 
     if (0.0f == p->f22 && p->fx->check) {
         gs_play_at(281, p->at);
         p->f22 = 1.0f;
-        shake(20, 0.1f, 0.1f, 0.0f);
+        yboss_shake(20, 0.1f, 0.1f, 0.0f);
     }
 }
 static void b_drop(gxx *o)                              /* 32: from above, somewhere before the player, its shadow on the ground */
@@ -418,7 +409,7 @@ static void b_drop(gxx *o)                              /* 32: from above, somew
         setu(p->owner, 0x778, 1);
     }
     p->f22 = 1.0f;
-    shake(26, 0.075f, 0.075f, 0.0f);
+    yboss_shake(26, 0.075f, 0.075f, 0.0f);
 }
 /* a level shot of the boulders' kind (behaviour 2) towards `a` */
 static void splinter(gplayer *from, int32_t kind, const float *at, float a, float f13)
@@ -454,11 +445,11 @@ static void b_crash(gxx *o)                             /* 34: falls; what it le
                     splinter((gplayer *)(void *)b, 340, p->at, a, 0.0f);
                 }
                 setu(b, 0x49c, (uint32_t)(int64_t)(u2ld(getu(b, 0x49c)) + 45.0f));
-                shake(6, 0.15f, 0.15f, 0.15f);
+                yboss_shake(6, 0.15f, 0.15f, 0.15f);
             }
             gs_play_at(204, p->at);
         } else if (p->kind == 325) {
-            if (b) shake(80, 0.175f, 0.175f, 0.175f);
+            if (b) yboss_shake(80, 0.175f, 0.175f, 0.175f);
             gs_play_at(202, p->at);
         }
         burst(p, fx, p->f13, p->f14);
@@ -540,7 +531,7 @@ static int32_t b_orb(gxx *o)                            /* 36: the seventh boss'
                         yboss7_play(b, 13, 1, 0);
                         setu(b, 0x464, getu(b, 0x464) | 2u);
                         setf(b, 0x368, 1.65f);
-                        shake(20, 0.35f, 0.35f, 0.25f);
+                        yboss_shake(20, 0.35f, 0.35f, 0.25f);
                         geffect *held = (geffect *)(uintptr_t)getu(b, 0x9b0);
                         if (held) {
                             held->check = 1;

@@ -51,15 +51,10 @@
   "g_yxx5.aim_late": "0x5600bc",
   "g_yxx5.nodes": "0x5600c8",
   "g_yxx5.orb_r": "0x5600d0",
-  "g_yxx5.orb_speed": "0x5600dc",
-  "g_yxx5.shake_t": "0x5c428c",
-  "g_yxx5.shake": "0x5c4274"
+  "g_yxx5.orb_speed": "0x5600dc"
  },
  "tables": {"0x569a88": "0x590ef8", "0x569aac": "0x590f1c", "0x569b10": "0x590f80"},
  "calls": {
-  "0x4ff078": "the view shaken: a static of the C",
-  "0x4ff0d0": "the view shaken: a static of the C",
-  "0x4ff973": "the view shaken: a static of the C",
   "0x4f8947": "the CRT's _CIatan2",
   "0x4f9429": "the CRT's _CIatan2",
   "0x500c41": "the CRT's _CIatan2",
