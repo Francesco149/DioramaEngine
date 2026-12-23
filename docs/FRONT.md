@@ -9,35 +9,36 @@
 `docs/plans/rd-agent-play.md`)** — the siblings' autonomous-play method; agent-authored traces through the whole game
 become the corpus the hybrid (and later the standalone) is gated on.
 
-**State** (narrative: `PROGRESS.md`). **Ys VI:** the campaign is played to the ending by agents (legs 1–19). **Standalone**
-(`docs/plans/standalone.md`): ready, the product runs live; since 2026-12-22 every play runs under a normal installation's settings
-(`tools/rhost/ys6_win.ini`), re-recorded: `corpus --check` and `--check --standalone` **132/132 PASS** on the farm. The farm (ampere, wine) gives the
-Windows box's own hashes on every scenario (`docs/findings/headless-devices.md` §5), so the box is needed for real-device samples and new
-recordings only. Coverage counts game functions only: **88.78%** of game bytes.
-**Felghana** (`docs/plans/felghana.md`): F0–F1, F3 done, F4 under way: areas ported side by side (`docs/plans/ysf-porting.md`; count in STATUS),
-legs 1–7 (next: Chester 1) and the menu scenarios filed (`docs/game-ysf/README.md` §Handover), the farm = the box. After every merge: the hybrid of all
-ported functions on **all** filed scenarios; a new leg finds what the older ones cannot (quirk 92, leg-06).
-**Release gate:** the record in `tools/ci/standalone_gate.json` goes stale with every merge that touches `src/`, `tools/rhost/`, `tests/scenarios/`: record it once
-a day, just before the nightly is due (> 24 h after the last; `rhost.py corpus --check --standalone --target farm`, ~22 min), commit it alone.
+**State 2026-12-23** (narrative: `PROGRESS.md`; counts: `STATUS.md`).
+- **Ys VI:** campaign played to the ending by agents (legs 1–19). Standalone ready, the product runs live; `corpus --check` and `--check --standalone`
+  132/132 PASS on the farm (2026-12-22, `tools/rhost/ys6_win.ini` settings). Coverage 88.78 % of game bytes (`STATUS.md`). The farm (ampere, wine) gives
+  the box's hashes (`findings/headless-devices.md` §5): box = real-device samples and new recordings only.
+- **Felghana** (`plans/felghana.md`): F0, F1, F3–F5 done: 2021 / 2103 game functions, 98.45 % of bytes (`port-ledger-ysf.md`); hybrid = pure on all 51
+  plays filed then (8dd0901). Story at leg-31. Porting notes: `plans/ysf-porting.md` §7.
+**Release gate** (Ys VI): `tools/ci/standalone_gate.json` goes stale with every merge touching `src/`, `tools/rhost/`, `tests/scenarios/`: record it once a day,
+just before the nightly is due (> 24 h; `rhost.py corpus --check --standalone --target farm`, ~22 min), commit it alone.
 
-## Open, ranked
-1. Never-run ported game fns: 114 (14.1 KB), **none open**: each has its proof in `docs/findings/unreached.md` (data side: `tools/formats/reach.py --check`).
-   ★ Next level down, basic blocks (`tools/rhost/blocks.py`, `docs/findings/unrun-blocks.md`): 4,643 of 31,380 never run; 1,043 compared by altered
-   calls (`tools/rhost/perturb.py`), **1,668 open** (31 KB). Next: `perturb.py --open` on more plays; `nightmare-leg-17a` died in `rs_flush`; `anim_ctl_init` 0x4e8b10 unread.
-2. Box flakes: two one-off flakes on 2026-11-29 under heavy load (standalone menus-wide state only; hybrid
-   leg-06-quatera d3d only), cause unknown; the box's RAM is clean since 2026-11-30. A d3d flake keeps nothing yet:
-   next tool step = per-call hashes for a frame that differs from a reference stream.
-   Since 39d3404 one cause of d3d-only flakes is gone: a buffer offset equal to the run's window handle was hashed as "HWND"
-   (`boss-rush`, `galba-roa-hard-death` on the farm; perhaps the leg-06-quatera one).
-   A loss while fullscreen: Windows and wine give the 1280x720 window other client rectangles after a style change (`my_GetClientRect`).
-3. Live-only: D3D device loss under fullscreen alt-tab is untested; one live run wrote no screenshot (unreproduced).
-4. rhost: log the x87 CW at hooks (quirk #5); a port-side determinism mode so port and rhost runs align by frame number.
-5. Glyph recording: only the cell sizes in use (20, 30, 42, 45:18); another resolution with HighResoText = `glyph_miss`, record it then.
-6. rd: a server-side settle (tools/drive README request 5).
-7. Error paths not reached: a throw mid-game (only corrupt data), a std::bad_alloc, the config tool's open window
-   (0x407310's atom path), a rethrow through retail's STL catch (...) blocks.
-8. Legacy plain build (`build/diorama.exe`): placeholders only; plan if a non-rhost exe is ever wanted:
-   `docs/port-debt-notes.md`.
+## Open: Felghana
+1. ★ Standalone, under way in another worktree (`plans/standalone.md` §Felghana); then its own gate record and `prove_no_retail_code.py` for the second exe.
+2. Story after leg-31 to the ending (`game-ysf/README.md` §Handover, written after leg-29).
+3. Unproven: 346,263 of 1,139,164 function bytes never entered by the 51 filed plays, 251,206 left after altered calls (overstates: probe batches deleted);
+   never-entered functions 351 of 1850 (after leg-22) (`game-ysf/unrun.md`). One lead: `ymesh_setup` 0x4b3e40, one altered call differs.
+4. After every merge: the hybrid of all ported functions on **all** filed scenarios (a new leg finds what older ones cannot: quirk 92).
+
+## Open: Ys VI, ranked
+1. Basic blocks (`rhost/blocks.py`, `findings/unrun-blocks.md`): 4,643 of 31,380 never run, 1,043 compared by altered calls, **1,668 open** (31 KB). Next:
+   `perturb.py --open` on more plays; `nightmare-leg-17a` died in `rs_flush`; `anim_ctl_init` 0x4e8b10 unread. Never-run functions: 114 (14.1 KB), none open
+   (`findings/unreached.md`; `tools/formats/reach.py --check`).
+2. Box flakes, cause unknown: two on 2026-11-29 under load (standalone menus-wide state; hybrid leg-06-quatera d3d, perhaps since fixed); box RAM clean since
+   2026-11-30. A d3d flake keeps nothing: next tool step = per-call hashes against a reference stream. Also a loss while fullscreen: Windows and wine give
+   the 1280x720 window other client rectangles after a style change (`my_GetClientRect`).
+3. Live-only: D3D device loss under fullscreen alt-tab untested; one live run wrote no screenshot (unreproduced).
+4. rhost: log the x87 CW at hooks (quirk #5); port-side determinism mode (port / rhost runs align by frame).
+5. Glyphs recorded for cell sizes in use only (20, 30, 42, 45:18); another resolution with HighResoText = `glyph_miss`: record then.
+6. rd: server-side settle (`tools/drive` README request 5).
+7. Error paths not reached: a throw mid-game (corrupt data only), std::bad_alloc, the config tool's open window (0x407310's atom path), a rethrow through
+   retail's STL catch (...).
+8. Legacy plain build (`build/diorama.exe`): placeholders only (`port-debt-notes.md`).
 
 ## Unclear, check
 - rhost flake 2026-11-28 "sound pool reservation failed" (apphelp.dll mapped inside the pool): no recorded fix.

@@ -14,6 +14,8 @@ Reverse-chronological, dated narrative. Append-only; never source current status
 - Plays: leg-29 (72b9493), leg-30 (96cffe1), leg-31: Death Faleon beaten, save No.42 (7a5c196). `ysf.sh` helpers (3499957, f360dc1, 8bf6147).
 - Docs: what of the exe is not ours (aadc580); the porting manual split (`docs/ysf-port/`).
 - F4, F5 done: 2021 / 2103 game functions cited (98.45 % of bytes).
+- From FRONT: one cause of Ys VI d3d-only flakes gone since 39d3404 (a buffer offset equal to the run's window handle hashed as "HWND": `boss-rush`,
+  `galba-roa-hard-death` on the farm; perhaps the leg-06-quatera one).
 
 ## 2026-12-23 — altered calls on Felghana's fresh port: the walk (`docs/findings/unrun-blocks.md`)
 
