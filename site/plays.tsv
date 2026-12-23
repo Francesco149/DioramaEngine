@@ -186,6 +186,11 @@ vi	ta-monkey-h15	bosses	Time Attack on Hard, row 15: random key presses.
 vi	ta-monkey-n08	bosses	Time Attack on Nightmare, row 8: random key presses.	
 vi	ta-monkey-n16	bosses	Time Attack on Nightmare, row 16: random key presses.	
 vi	ta-monkey-n17	bosses	Time Attack on Nightmare, row 17: random key presses.	
+vi	res16x10-newgame-intro	screen	The opening on a 16:10 screen.	
+vi	res16x10-shop-mouse	screen	The shop by mouse on a 16:10 screen.	
+vi	res21x9-ark-core-beam	screen	The Ark's core on a 21:9 screen.	
+vi	bag-leg-15	menus	Kishgal with one of every item in the bag.	
+vi	bag-shop-mouse	menus	The shop with one of every item in the bag.	
 f	wide-leg-03	screen	The quarry at 1280 x 800. The play parts from the 4:3 one: the original's monsters sleep outside the picture.	
 f	wide-leg-08	screen	Chester at 1920 x 1080. He wins this time.	
 f	wide-menus	screen	The camp menu at 1920 x 1080.	
