@@ -89,3 +89,9 @@
 406180	0057e634:1@004065a4 	value-range	Felghana: the separator string 0x57e634 altered (a constant)
 4f7fd0	:4@004fd7db 0>ffffffff	value-range	Felghana: behaviour 23 at step -1 (written: 0, 1, 2): signed in the port
 47bc80	005c5648:4@0047c5cb \S+>[0-9a-f]{2,} 	retail-ub	Felghana: the difficulty (0..2) past its table
+4b3e40	20a218e0:1@004b3fdc a0>3 	host	Felghana: 0x20a218e0 is a free 0x1c0 block at the call: the byte is the low one of the link of rh_heap.c's free list (0x20a21aa0 made 0x20a21a03), the next block comes misaligned over a live one
+471bb0	:4@00471c(?:ea|f0) \S+>ffffffff	value-range	Felghana: the vector to the player (+0x6f0 / +0x6f8, a difference of two places) made a NaN: its length and the tests on it are unordered
+47bc80	005c5648:4@0047c45e \S+>(?!0 |1 |2 )[0-9a-f]+ 	retail-ub	Felghana: the difficulty (0..2) past its table 0x55a220
+466f40	005c5648:4@004(?:67640|6871e) \S+>(?!0 |1 |2 )[0-9a-f]+ 	retail-ub	Felghana: the difficulty (0..2) past its tables 0x55c1e0 / 0x55c20c
+4c3f80	:4@004c47bd \S+>fffffffe 	value-range	Felghana: the picked item -2 (written: -1 none, else a row): the list is read before its start
+52af00	00605b30:4@\S+ \S+>(?![0-4] )[0-9a-f]+ 	retail-ub	Felghana: the light count (0..4; Ys VI 0x5e6298) past the shader tables; the call through what lies there also changes a host table: last-boss dies 8,000 frames later at _f_Release + 1
