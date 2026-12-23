@@ -28,6 +28,8 @@ pad, users and code pages, variants, profiles. Recording and filing one: `README
                                              at that frame only (WM_MOUSEWHEEL posted + DIMOUSESTATE lZ). GetCursorPos and
                                              the DInput mouse (motion since the last read) follow it; no mouse line = the
                                              fixed mouse (0, 0; zero state) of every older trace. rd sessions don't drive it
+                                             Aiming at 640×480 (measured on the farm, pictures): the game's cursor lands near (1.15 x, 1.2 y) and hit tests take
+                                             cursor − 16: to hit the screen's (X, Y) write ((X+16)/1.15, (Y+16)/1.2). `farm.py scen N --real --shot-at F` shows it
 {"frame": 1500, "device_lost": 3}            after frame 1500's Present the device is lost: TestCooperativeLevel answers
                                              DEVICELOST 3 times, then DEVICENOTRESET until retail's Reset (0x40ae90 →
                                              0x40ae30 → 0x4d8560); real device and headless alike, no frame passes

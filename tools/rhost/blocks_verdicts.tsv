@@ -59,7 +59,7 @@ va:487e70	0x6c,1	read	boss 8's body with more than one point: compared with boss
 va:487e70	lea	dead	part 11..32 or 33: every other number was taken before 0x488426
 va:487e70	5a1330	dead	the orbs' effects are zeroed earlier in the same function
 va:4f1bd0	.	read	24-bit textures with 16-bit ones asked for (mode 6), a locked pitch other than the row, no levels, a pair of formats without a conversion: compared with mdl_dds_texture (mode 5, 24-bit to R5G6B5, is dead: 0x4f1bf2 only makes 21 or 25 of 20)
-va:4e3250	.	read	matrix keys; separate keys blended, with scale and rotation both: compared with anim_track_sample (key_search, pose_scale, pose_rot)
+va:4e3250	.	read	matrix keys (no shipped model has them: 0 of 3,638 tracks, tools/formats/ymo.py --check); separate keys blended or with scale (only EFFECT\EFT\BOS_X\BS02\BS02_00 / _01 have a separate track with scale, no play samples them): compared with anim_track_sample (key_search, pose_scale, pose_rot)
 va:4ca790	.	dead	_Insert_n: its one caller chain (0x4cad20 < 0x4caeb0) inserts one element, at the end, only when size = capacity; else 76 million elements
 va:4cbab0	.	dead	as above: 0x4cbe70 < 0x4cbf40
 va:461520	.	dead	nearer than 0.9 asked after 2.25 or more was found
@@ -126,7 +126,6 @@ va:4137c0	.	read	set at once: compared with rm_cgrid12_tint
 va:4144b0	.	read	set at once: compared with g36_tint
 va:415120	.	read	set at once: compared with g36_tint
 va:4201c0	.	read	set at once: compared with sh_qty_tint
-va:41f340	.	read	a knob dragged with the mouse: compared with rm_slider_update
 va:420520	.	read	compared with sh_qty_update
 va:421b20	.	read	more than 32 / 8 rows: compared with sh_list_reset
 va:422190	.	read	the arrows by mouse: compared with sh_list_update

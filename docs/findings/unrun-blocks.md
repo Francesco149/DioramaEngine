@@ -4,7 +4,7 @@
 + ~250 one-time sweeps. `python3 tools/rhost/blocks.py` prints the current numbers; the rules are its docstring, verdicts by reading
 `tools/rhost/blocks_verdicts.tsv`.
 
-**State 2026-12-23 night: not finished.** 697 blocks (9.1 KB) are `open`: neither run, compared nor explained
+**State 2026-12-23 night: not finished.** 693 blocks (9.0 KB) are `open`: neither run, compared nor explained
 (2,578 before the altered calls below, 1,668 before §Second part, 1,056 before §Third part). The table is the state of 2026-12-22; `blocks.py` prints today's.
 
 | class | before | after | meaning |
@@ -149,6 +149,48 @@ Reading only (disassembly against the C line, one line per function in `blocks_v
 - **Not looked at:** nine of the 11 functions `consts.py` now lists without code of their name (0x4ca790 and 0x4cbab0 are done; left: `wndproc`, `app_winmain`, `credits_tick`, `ds_enum_dev`, 0x4ef610 and the ini containers);
   `rs_select`, `particle_step`, 0x4a89f0, 0x4de6e0, `col_load`, the pools' and tables' one-block rows, start-up, devices, files.
 - **Better than reading, not done:** a mouse play that drags a volume knob, takes a warp target and uses the shop's arrows; the chain lightning on bosses 1, 2, 5 in a time attack (as `ta-lightning-*`).
+
+## Fourth part (2026-12-23 late): settings and plays nobody had run — one port error (Felghana), none in Ys VI
+
+One-time plays = a filed play's input under other settings; pure retail against hybrid and the standalone, state and D3D stream.
+
+**The error (fixed, `port:` commit):** `yboss7_setup` said boss 7's arena line `vo_11007_c` with the voices off. YSF_004a7940 inlines `yvoice_say`
+(VoiceVolume 0x57c7d0 not 0 and PlayVoice 0x57d4c0 set); the port called `yvoice_play` without the tests. With `PlayVoice=0` a player heard
+the line. Filed: `settings-voice-off`. No Ys VI twin (no voices there).
+
+| Ys VI: value no filed play had | runs |
+|---|---|
+| 16-bit textures (fullscreen, `BackBufferFormat32=0`), compressed / uncompressed | 4 / 3 |
+| `CompressedTexture=0` at 32 bits; `LowResoTexture=1`; `LowResoShadow=1`, each alone | 3; 2; 2 |
+| `PlayBgm=0` + `PlayEffect=0`; `UseWuVorbis=0`; `ForceSoftwareSoundBuffer=1` + `Reverb=1` | 3; 3; 2 |
+| `ForceSoftwareVP=1`; `MultiSampleType(dx9)=8`; `HighResoText=1` | 2; 2; 3 |
+| `GamePad=0`; `NoInitializeGameCtrl=1` (pad-play); `DisableMovies=1` (newgame-intro) | 1; 1; 1 |
+| `ClampInternalFrameRate` 30..120 at 144 / 20 fps, 5..60 at 144 | 3 |
+| three mixed combinations (most settings at once), six plays each | 18 |
+
+| Felghana | runs |
+|---|---|
+| everything low / everything high (no filed play had either) | 6 / 6 |
+| 16-bit compressed textures; 32-bit uncompressed; `ForceSoftwareVP=1` | 4; 2; 2 |
+| `BGMPack=1` / `2` | 4 / 3 |
+| `PlayBgm=0` + `PlayEffect=0`; soft buffers + reverb + `VoiceVolume=0`; `UseWuVorbis=0` | 3; 2; 2 |
+| `DashControl=0`, `AtkBtnMagic=1`, `AlwaysDashOK=1`, `GamePad=0` | 5 |
+| a mixed set; `PlayVoice=0`; all three of `PlayBgm` / `PlayEffect` / `PlayVoice` off | 4; 3; 3 |
+
+All equal (after the fix) but `UseWuVorbis=0`: end `state_sem` differs — **between two pure runs too**: vorbisfile.dll's own heap pointers sit in
+retail's state. Frame, mt, D3D stream equal; the dumps differ in `ext-ptr(both)` dwords only. Such a play cannot be filed.
+The voice-off plays ran hybrid; the standalone only `novoice-ta-bosses`.
+
+- **Filed (Ys VI, 9):** `ta-lightning-01` / `-03` / `-09` (chain lightning on bosses 1, 2, 5: the stage's loadout has none, poked in),
+  `mouse-options` / `-warp` / `-equip`, `settings-silent`, `settings-lowres`, `fps20-clamped`. 49 blocks ran for the first time.
+- **Models:** matrix keys: 0 of 3,638 tracks in the 424 models. Separate keys: 11 models (boss 1's and 2's effects, one of Adol's); boss 1's part
+  draws them (blend 0.0); a separate track with scale: only `BOS_X\BS02\BS02_00` / `_01`, which no play samples.
+- **Not reached:** boss 8's bomb thrown back (four seeded plays on Time Attack row 16 never had the bomb), `BS02_00`.
+
+| class | before | after |
+|---|---|---|
+| open | 697 | 693 |
+| read | 638 | 607 |
 
 ## Go on
 
