@@ -3,13 +3,16 @@
 Measured, not remembered: `DE_ED=ysf python3 tools/rhost/rhost.py coverage -j 3 --target farm` (~2 min), then `python3
 tools/xgame/unrun.py [UNION..] [--area A..] [--callers]`. Several unions merge.
 
-2026-12-23 (after leg-22): **351 of 1850** game functions never entered (140,667 of 1,180,745 bytes; crt, platform left out;
-190 of them ported). After leg-20: 358 (148,690). Before the time attack, title and Elderm scenarios: 464 (352,209 bytes).
+2026-12-24 (after leg-37 and the plays from the developers' menu): **261 of 1850** game functions never entered (72,656 of 1,180,745 bytes; crt, platform left out;
+231 of them ported). After leg-22: 351 (140,667). After leg-20: 358 (148,690). Before the time attack, title and Elderm scenarios: 464 (352,209 bytes).
 
 **Time attack = every boss from the title** (ini `[game] GameClearFlag=3`, + `GameClearFlagNightMare=1`,
 `GameClearFlagEasy=3`; scenarios `ta-ligaty`, `ta-bosses`, `title-difficulty`): no campaign needed for boss code.
 
 ## Monsters and bosses (by far the most bytes)
+
+Every row of the developers' event menu was run once (`docs/ysf-port/probes.md`), and five are filed. What they added: `boss8` (0x4b13a0 .. 0x4b2520) is the seal after Galbalan (`last-boss`; only 1 of its 10 left);
+monsters of kinds 39, 72, 83, the gears (`ysm_408`), `actor_gauge_draw`, `yen_trio_strike`. The table below is the state after leg-22 and overstates: regenerate with the command above.
 
 Placement = `CAST_Mxxx` in a map's `.SCT`; AI = state `rec+0x64` of the kind record (0x42e310's table); M100.. = state 3..
 

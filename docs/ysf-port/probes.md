@@ -37,6 +37,30 @@ Felghana. Index: `docs/plans/ysf-porting.md` §7.
   `probe.py cast s9 newgame-boot 7000 1500:20d9b9f4=34652164` turns `ysa_place` (130) into sub 9 (268) at frame 2961; + 4 is its first operand.
 - Two constraints at once in altered calls (a kind in EDX *and* a global): a copy of `perturb.Dict.sites` that returns only `S` lines of those sites (`S VA 4 r 2 8 1 0 12 e47 e48` = register EDX at the entry, `e` = that very value).
 
+## The developers' event menu, every row (2026-12-23 night)
+
+`tools/drive/evmenu.py list|gen|run|rm` (the menu: `docs/findings/hidden-content.md`): a new game with flag 108 held, the cursor to the row, Z every 30 frames with a walk now and then, 9,000 frames after the pick
+(the endings 45,000). **All 118 rows: hybrid = pure = standalone** (frame, mt, state, D3D stream; `evmenu.py run`, farm, 25 minutes with `-j 3`). Text and scenes only: a fight is not won by presses, so
+what stands behind a boss is met through its own row, or by `--poke` (Galbalan: `20017f88=0`, the boss object's HP, pool 7). `--pause F-L --hold F:DIK:N --post F:close` for the walk a scene waits for.
+Filed from it: `epilogue` (harbour, credits `im03a.dt`, the "Thank you for playing!" picture that waits for Z, title, close: `GameClearFlag=1`), `epilogue-cleared` (its files: Time Attack, **Inferno** offered
+only now), `last-boss` (Galbalan's end, the island, Redmont; the eighth boss module 0x4b13a0 .. 0x4b2520 is this seal: no play had run it), `tower-gears`, `escort`, `boss-test-ligaty`.
+The two rows that end in a game exit: the scene kills level-1 Adol (or ends), and the presses that follow pick Exit on the title.
+
+| page | frames | rows (number name) |
+|---|---|---|
+| (top menu) | 10,000 .. 10,182 | 00 Play from the beginning; 12 *Event Skip; 13 *Return to title screen |
+| 01 Prologue | 10,150 .. 10,192 | 00 Prologue; 01 Conversation On Road; 02 Elena Rescue (Before Fight); 03 Elena Rescue (After Fight) |
+| 02 Main 1 - Tigray Quarry | 10,164 .. 10,468 | 00 Redmont - Entrance; 01 Redmont - Front of Inn; 02 Inn - Margo; 03 Castle - McGuire Intro; 04 Inn - Dogi Leaving; 05 Elena's Conversation; 06 Conversations in Church; 07 Town Square - Ricardo; 08 Quarry Entrance - Paul; 09-00 Quarry - Dewey > Before receipt of Storehouse Key; 09-01 Quarry - Dewey > Speaking with Edgar first; 09-02 Quarry - Dewey > After receiving bracelet; 09-03 Quarry - Dewey > After receiving bracelet (2); 10-00 Midboss - Dularn > Before Dularn battle; 10-01 Midboss - Dularn > After Dularn battle; 11 Quarry - Edgar; 12 Main Boss - Ellefale; 13 Quarry - Chester |
+| 03 Main 2 - Illburns Ruins | 10,178 .. 10,346 | 00 At Mayor's House; 01 Consoling Elena; 02 Church - Nikolas; 03 Opening Ruins Gate; 04 Midboss - Chester; 05 After Chester Fight; 06 Illburns - Cliff; 07 Illburns - Below Cliff; 08 Acquiring Ventus Bracelet; 09 Midboss - Guilen; 10 Acquiring Brocia; 11 Main Boss - Gyalva; 12 Sibling Confrontation - Farewell |
+| 04 Main 3 - Abandoned Mine | 10,192 .. 10,248 | 00 Assembly at mayor's house; 01 Receiving wing charm; 02 Opening abandoned mine; 03 Abandoned mine - Mission Tablet; 04 Main Boss - Istersiva |
+| 05 Main 4 - Elderm Mountains | 2,175 .. 10,346 | 00 Mayor's house - Hear legend; 01 Midboss - Ligaty; 02 Speaking with Berhardt; 03 Dogi at the crevasse **(the game quits, pure too)**; 04 Main Boss - Gildias; 05 After Gildias battle; 06 Dogi the Wall-Crusher; 07 Afterward - Dogi's stabbing; 08 Truth of Genos Island incident; 09 Redmont - Under attack; 10 Elena's gone to the castle! |
+| 06 Main 5 - Valestein Castle | 10,220 .. 10,524 | 00 Valestein Castle - Entrance; 01 Meeting with Nikolas; 02 Meeting with count's family; 03 Midboss - Death Faleon; 04 Midboss - Z. Z. Schultiger; 05 Hidden door in chapel; 06 Midboss - Zirduros; 07 Saving Elena from prison; 08 Clock tower entrance; 09-00 Midboss - Chester > Pre-battle event; 09-01 Midboss - Chester > Battle; 10-00 Garland's revelation > Pre-battle event; 10-01 Garland's revelation > Garland's entrance; 10-02 Garland's revelation > Battle |
+| 07 Main 6 - Genos Island | 10,234 .. 46,388 | 00 Discussing final battle; 01 Chester's repentance; 02 Wharf - To Genos Island; 03 Arrival and Dogi's fainting; 04 Midboss - Dularn; 05-00 Main Boss - Garland > Pre-battle event; 05-01 Main Boss - Garland > Garland battle; 06 Seat of the Seal - Plate; 07 Seat of the Seal - Galbalan; 08 Last Boss - Galbalan; 09 After Galbalan fight; 10 Genos Island's destruction 1; 11 Genos Island's destruction 2 |
+| 08 Epilogue | 46,248 .. 46,454 | 00 Parting with Elena; 01 Parting with a dear friend; 02 Elena's decision; 03 Elena and Dogi; 04-00 The true parting > Parting as-is; 04-01 The true parting > Elena's confession |
+| 09 General Messaging | 10,262 .. 10,444 | 00 1: After start event; 01 2: Learning of events in quarry; 02 3: Going to the ruins; 03 a: Elena's discussion; 04 4: Going to abandoned mine; 05 b: Receiving wing charm; 06 5: After Istersiva battle; 07 c: Returning from mountains; 08 6: Going to castle; 09 7: Found Elena in dungeon; 10 8: Going to Genos Island; 11 d: Arrival; 12 e: Defeated Dularn; 13 9: Epilogue |
+| 10 Escort Event | 10,276 .. 10,290 | 00 Christof escort mission; 01 Elena escort mission |
+| 11 Boss Test | 10,290 .. 46,486 | 00 * Dularn 1; 01 * Ellefale; 02 * Chester 1; 03 * Guilen; 04 * Gyalva; 05 * Istersiva; 06 * Ligaty; 07 * Gildias; 08 * Death Faleon; 09 * Z. Z. Schultiger; 10 * Zirduros; 11 * Chester 2; 12 * Dularn 2; 13 * Garland 2; 14 * Galbalan |
+
 ## Speed
 
 - **Speed** (`leg-29`, alone on 1 of the farm's threads, headless, 24,257 frames): pure 1,330 frames a second (0.75 ms), hybrid 623 (1.6 ms). 63 % of the hybrid's time is the bench: `zero_dead` (`rh_scrub_gate`: the dead stack
