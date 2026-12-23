@@ -1,0 +1,13 @@
+{
+ "title": "the map change's helpers (game/g_save.cpp and its neighbours): so far the small ones",
+ "sources": ["gload"],
+ "headers": ["gload.h", "ysf/ysave.h"],
+ "functions": {
+  "map_dir": {"va": "0x421cc0", "args": ["edi", "eax"]},
+  "ystage_of": {"va": "0x421d10", "args": ["eax"], "pure": true},
+  "bgm_find": {"va": "0x4220a0", "args": ["esi"]}
+ },
+ "binds": {
+  "g_gbgm.music_on": "own", "g_gbgm.nbgm": "0x5945ec", "g_gbgm.bgms": "0x5945f4"
+ }
+}

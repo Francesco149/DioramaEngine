@@ -24,6 +24,7 @@
 #include "gscr_xx.h"
 #include "gplstate.h"
 #include "retail_data.h"
+#ifndef DE_GAME_YSF   /* Felghana: map_dir and bgm_find so far */
 
 static uint8_t s_live[GBLOCK_CKPT], s_ckpt[GBLOCK_CKPT];
 static uint8_t s_ta_sword, s_fade_bgm, s_loaded, s_5a1d40;
@@ -182,7 +183,8 @@ int32_t gload(void)
     return r;
 }
 
-/* FUN_0043d020: the path's last directory — after the last '\\' that has something behind it, up to the next '\\' */
+#endif
+/* FUN_0043d020 / YSF_00421cc0: the path's last directory — after the last '\\' that has something behind it, up to the next '\\' */
 void map_dir(char *dst, const char *path)
 {
     const char *s = path, *p = strchr(s, '\\');
@@ -191,6 +193,7 @@ void map_dir(char *dst, const char *path)
     char *q = strrchr(dst, '\\');
     if (q) *q = 0;
 }
+#ifndef DE_GAME_YSF
 
 #define GB(T, va) ((T *)(g_gload.live + ((va) - 0x579818u)))   /* a game-block field by its retail address */
 
@@ -337,7 +340,10 @@ static void no_bplay(const gbgm *b, int32_t a, int32_t c) {}
 static void no_bmissing(int32_t id) {}
 gbgm_calls g_gbgm_calls = { music_fade, no_bplay, no_bmissing };
 
-/* FUN_0043d1d0: the music record by id (0: none) */
+#else
+gbgm_refs g_gbgm;
+#endif
+/* FUN_0043d1d0 / YSF_004220a0: the music record by id (0: none) */
 gbgm *bgm_find(int32_t id)
 {
     for (uint32_t i = 0; i < *g_gbgm.nbgm; i++)
@@ -345,6 +351,7 @@ gbgm *bgm_find(int32_t id)
     return 0;
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_0043df10: none playing; the music faded out (3.5 s); then `id` (−1: the map's) started (1024, a) */
 void bgm_play(int32_t id, int32_t a)
 {
@@ -357,3 +364,4 @@ void bgm_play(int32_t id, int32_t a)
     if (*g_gbgm.music_on) g_gbgm_calls.play(b, 0x400, a);
     *g_gmapload.bgm = id;
 }
+#endif

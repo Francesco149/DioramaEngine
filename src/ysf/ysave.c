@@ -106,7 +106,7 @@ int32_t ymap_change(int32_t map, int32_t force)
         void *o = *(*g->steam_ctx)(g->steam_key);
         (*(void (__attribute__((thiscall)) *const **)(void *))o)[10](o);
         if (*g->board && map != 1 && map != 5 && map != 7 && map != 0x29) {
-            if (*g->attack == 1) g_ymapgo_calls.find(g_ymapgo_calls.stage(map));
+            if (*g->attack == 1) g_ymapgo_calls.find(ystage_of(map));
             else {
                 char text[128];
                 const int32_t d = *g->difficulty;
@@ -123,4 +123,13 @@ int32_t ymap_change(int32_t map, int32_t force)
     *g->next = map;
     *g->mode = 0;
     return 0;
+}
+
+/* YSF_00421d10 (EAX map id): the time attack's stage of a boss's map, else -1 */
+int32_t ystage_of(int32_t map)
+{
+    static const uint8_t at[15] = { 69, 67, 108, 128, 130, 83, 142, 159, 174, 188, 196, 206, 213, 226, 229 };
+    for (int32_t i = 0; i < 15; i++)
+        if (at[i] == map) return i + 1;
+    return -1;
 }
