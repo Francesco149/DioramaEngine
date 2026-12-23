@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1408 game functions / 585,629 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (48.03% of bytes); + 0 library functions; 1406 with a row.
+**1449 game functions / 616,474 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (50.56% of bytes); + 0 library functions; 1447 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -630,18 +630,32 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x44f2e0` | `Update_44F2E0` | 339 | game | `enemy`: `yenemy_37` | src/ysf/enemy.c |
 | `0x44f440` | `sub_44F440` | 824 | game | `enemy`: `yen_ai38` | src/ysf/enemy.h, src/ysf/enemy3.c |
 | `0x44f780` | `Update_44F780` | 282 | game | `enemy`: `yenemy_38` | src/ysf/enemy.c |
+| `0x44f8a0` | `sub_44F8A0` | 1146 | game | `enemy`: `yen_ai39` | src/ysf/enemy.h, src/ysf/enemy3.c |
+| `0x44fd20` | `Update_44FD20` | 282 | game | `enemy`: `yenemy_39` | src/ysf/enemy.c |
+| `0x44fe40` | `sub_44FE40` | 2754 | game | `enemy`: `yen_ai40` | src/ysf/enemy.h, src/ysf/enemy3.c |
+| `0x450910` | `Update_450910` | 282 | game | `enemy`: `yenemy_40` | src/ysf/enemy.c |
 | `0x450a30` | `sub_450A30` | 1380 | game | `enemy`: `yen_ai41` | src/ysf/enemy.h, src/ysf/enemy3.c |
 | `0x450fa0` | `state41_of_42E310_450FA0` | 282 | game | `enemy`: `yenemy_41` | src/ysf/enemy.c |
+| `0x4510c0` | `sub_4510C0` | 1349 | game | `enemy`: `yen_ai42` | src/ysf/enemy.h, src/ysf/enemy3.c |
+| `0x451610` | `state42_of_42E310_451610` | 1081 | game | `enemy`: `yenemy_42` | src/ysf/enemy.c |
+| `0x451a50` | `sub_451A50` | 1860 | game | `enemy`: `yen_ai43` | src/ysf/enemy.h, src/ysf/enemy3.c |
+| `0x4521b0` | `state43_of_42E310_4521B0` | 628 | game | `enemy`: `yenemy_43` | src/ysf/enemy.c |
+| `0x452430` | `sub_452430` | 2066 | game | `enemy`: `yen_ai44` | src/ysf/enemy.h, src/ysf/enemy3.c |
+| `0x452c60` | `state44_of_42E310_452C60` | 106 | game | `enemy`: `yenemy_44` | src/ysf/enemy.c |
 | `0x452f60` | `sub_452F60` | 1575 | game | `enemy`: `yen_ai45` | src/ysf/enemy.h, src/ysf/enemy3.c |
 | `0x453590` | `Update_453590` | 282 | game | `enemy`: `yenemy_45` | src/ysf/enemy.c |
 | `0x4536b0` | `sub_4536B0` | 1461 | game | `enemy`: `yen_ai46` | src/ysf/enemy.h, src/ysf/enemy3.c |
 | `0x453c70` | `Update_453C70` | 314 | game | `enemy`: `yenemy_46` | src/ysf/enemy.c |
 | `0x453db0` | `sub_453DB0` | 1179 | game | `enemy`: `yen_ai47` | src/ysf/enemy.h, src/ysf/enemy3.c |
 | `0x454250` | `Update_454250` | 294 | game | `enemy`: `yenemy_47` | src/ysf/enemy.c |
+| `0x454380` | `sub_454380` | 3261 | game | `enemy`: `yen_ai48` | src/ysf/enemy.h, src/ysf/enemy3.c |
+| `0x455040` | `Update_455040` | 282 | game | `enemy`: `yenemy_48` | src/ysf/enemy.c |
 | `0x455160` | `sub_455160` | 1030 | game | `enemy`: `yen_ai49` | src/ysf/enemy.h, src/ysf/enemy3.c |
 | `0x455570` | `Update_455570` | 282 | game | `enemy`: `yenemy_49` | src/ysf/enemy.c |
 | `0x455690` | `sub_455690` | 456 | game | `enemy`: `yen_ai50` | src/ysf/enemy.h, src/ysf/enemy3.c |
 | `0x455860` | `Update_455860` | 282 | game | `enemy`: `yenemy_50` | src/ysf/enemy.c |
+| `0x455980` | `sub_455980` | 1439 | game | `enemy`: `yen_ai51` | src/ysf/enemy.h, src/ysf/enemy3.c |
+| `0x455f40` | `Update_455F40` | 282 | game | `enemy`: `yenemy_51` | src/ysf/enemy.c |
 | `0x456060` | `enemy_ai20_456060` | 786 | game | `enemy`: `yen_ai52` | src/ysf/enemy.h, src/ysf/enemy3.c |
 | `0x456380` | `rdata_ref_004631c0_456380` | 282 | game | `enemy`: `yenemy_52` | src/ysf/enemy.c |
 | `0x4564a0` | `sub_4564A0` | 123 | game | `enemy`: `yen_ai53` | src/ysf/enemy.h, src/ysf/enemy3.c |
@@ -875,7 +889,34 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4c3c30` | `main2_delete_4C3C30` | 27 | game | `main2`: `ymain2_delete` | src/ysf/main2.h |
 | `0x4c3c50` | `sub_4C3C50` | 323 | game | `main2`: `ymain2_dtor` | src/ysf/main2.h |
 | `0x4c3ed0` | `GoWndMain2__vf8` | 164 | game | `main2`: `ymain2_update` | src/ysf/main2.h |
+| `0x4c48d0` | `sub_4C48D0` | 259 | game | `mendraw`: `ym_draw_all` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4c5950` | `sub_4C5950` | 130 | game | `main2`: `ym2_tabs_draw` | src/ysf/main2.h |
+| `0x4c72d0` | `sub_4C72D0` | 595 | game | `mendraw`: `ym_equip_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4c85f0` | `sub_4C85F0` | 670 | game | `mendraw`: `ym_items_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4cb060` | `sub_4CB060` | 365 | game | `mendraw`: `ym_flags_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4cc0a0` | `rm_infobar_draw_4CC0A0` | 894 | game | `mendraw`: `ym_info_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4cc6a0` | `sub_4CC6A0` | 3120 | game | `mendraw`: `ym_stats_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4cd2d0` | `sub_4CD2D0` | 416 | game | `mendraw`: `ym_stats_equip` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4cd470` | `sub_4CD470` | 236 | game | `mendraw`: `ym_stats_shop` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4cda40` | `sub_4CDA40` | 1459 | game | `mendraw`: `ym_saves_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4cf2b0` | `sub_4CF2B0` | 66 | game | `mendraw`: `ym_ask_c_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4cfb90` | `sub_4CFB90` | 66 | game | `mendraw`: `ym_ask_a_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4d0410` | `sub_4D0410` | 66 | game | `mendraw`: `ym_ask_b_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4d2320` | `sub_4D2320` | 302 | game | `mendraw`: `ym_config_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4d34c0` | `sub_4D34C0` | 49 | game | `mendraw`: `ym_extra_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4d38b0` | `sub_4D38B0` | 49 | game | `mendraw`: `ym_extra2_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4d4330` | `sub_4D4330` | 69 | game | `mendraw`: `ym_pics_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4d5130` | `sub_4D5130` | 47 | game | `mendraw`: `ym_pic_first` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4d5160` | `sub_4D5160` | 85 | game | `mendraw`: `ym_pic_rec` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4d5b40` | `sub_4D5B40` | 1862 | game | `mendraw`: `ym_book_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4d79b0` | `sub_4D79B0` | 91 | game | `mendraw`: `ym_help_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4d7ee0` | `rs_color_mul_4D7EE0` | 323 | game | `mendraw`: `rs_color_mul_m` | src/rsprite.c |
+| `0x4d9010` | `sub_4D9010` | 154 | game | `mendraw`: `ysh_draw` | src/ysf/menu.h, src/ysf/shpdraw.c |
+| `0x4d9920` | `sub_4D9920` | 59 | game | `mendraw`: `ysh_cmd_draw` | src/ysf/menu.h, src/ysf/shpdraw.c |
+| `0x4d9ef0` | `sh_list_4D9EF0` | 675 | game | `mendraw`: `sh_list` | src/rshop.c |
+| `0x4db6b0` | `sh_qty_4DB6B0` | 578 | game | `mendraw`: `sh_qty` | src/rshop.c |
+| `0x4dc550` | `sub_4DC550` | 1406 | game | `mendraw`: `ysh_up_draw` | src/ysf/menu.h, src/ysf/shpdraw.c |
+| `0x4dd430` | `sub_4DD430` | 66 | game | `mendraw`: `ysh_ask_draw` | src/ysf/menu.h, src/ysf/shpdraw.c |
 | `0x4dd480` | `wndtext_new_4DD480` | 269 | game | `title`: `wndtext_new` | src/gscr_wnd.c |
 | `0x4dd590` | `shop2_delete_4DD590` | 27 | game | `title`: `wndtext_delete` | src/gdtor.c |
 | `0x4dd5b0` | `sub_4DD5B0` | 227 | game | `title`: `wndtext_dtor` | src/gdtor.c |

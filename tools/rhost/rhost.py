@@ -555,7 +555,7 @@ GLYPH_SCALES = {"dx9": "0.7,0.8,0.9,1.2,1.4,1.5,2.0", "ysf": "0.8,0.9,1.1,1.2,1.
 # Left out (the box's other mode heights, ~700 MB more): 576, 600, 664, 768, 800, 864, 900, 960, 1050 — and above 1080
 # (not in the box's mode list). Another size = glyph_miss: add it (--fonts) and record again
 # Felghana's one CreateFontW (0x42a870) has the same rule: 20, or 20 × height / 480 with HighResoText
-GLYPH_FONTS = {"dx9": "30:0,42:0,45:18", "ysf": "30:0,42:0"}
+GLYPH_FONTS = {"dx9": "30:0,42:0,45:18", "ysf": "30:0,42:0,45:18,33:14"}
 
 
 def glyph_file(ed):
