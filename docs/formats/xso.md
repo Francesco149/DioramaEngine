@@ -1,11 +1,14 @@
 # Event scripts (`.xso`) and the script VM
 
-> **Status:** the container and VM as the port reads / runs them (`src/gactnew.c` `aso_open` `FUN_004017b0`,
-> `src/gmisc.c` `script_setup` `FUN_00490bf0`, `src/gscript.c` `script_start` `FUN_0043e070`, `src/gscript_vm.c`
-> `script_run` `FUN_00491660`; all rhost-verified, `docs/port-ledger.md`). The funcid table (§3) is **generated** from
-> the port source by `python3 tools/formats/xso_ops.py --write` (`--check` fails when it is stale).  \
-> **Last verified:** 2026-11-29 over all 1,182 `.xso` (`python3 tools/formats/xso.py --check`, §5).  \
-> **Lead:** `tools/drive/walkmap.py` `xso_calls` (container and opcode lengths: agree).
+Checked 2026-12-23: `tools/formats/xso.py --check` over all 1,182 `.xso` of Ys VI and 1,767 of Felghana; `xso_ops.py --check`
+(table in step with the port); container and variable lookup against `0x4017b0` / `0x490af0`. Open: the opcode and funcid
+behaviour rests on the port (rhost-verified), not re-read here; Felghana's extra funcids.
+
+An event script: what a map builds when entered, and what characters, chests, doors and cutscenes do. Bytecode plus a
+string table (dialogue included). One per map (`<dir>.xso`) and more beside it, run by the engine's GoScript objects.
+
+Code: `aso_open` `FUN_004017b0` (`src/gactnew.c`), `script_setup` `FUN_00490bf0`, `script_start` `FUN_0043e070`,
+`script_run` `FUN_00491660` (`src/gscript_vm.c`). The funcid table (§3) is **generated**: `tools/formats/xso_ops.py --write`.
 
 ## 1. Container
 
@@ -321,16 +324,20 @@ player's check of a `.sob` object whose talk script (+0x188) names it ([`sob.md`
 So a chest's contents and its "opened" flag live only in its script; the `.sob` object supplies the model (lid motion)
 and the name the script animates.
 
-## 5. Results over the shipped data (2026-11-29, `python3 tools/formats/xso.py --check`)
+## 5. Results over the shipped data (`python3 tools/formats/xso.py --check`)
 
 - 1,182 files, 0 structural failures; all `XSR\0`, version 0x10, one entry (id 0, priority 2); 7,121 strings, every
   string operand within its table; no jump outside its code; no undefined opcode, no funcid without a case.
 - Opcodes in a linear walk: call 34,252, jeq 1,996, end 1,404, jmp 1,375, jne 144 — nothing else is used.
 - 154 of the 241 funcids with a case are used; 87 never (`xso.py --check` lists them). Funcid 149 is the only one
   called with varying operand counts (2, 3, 4, 6: `sb_cmd` takes `len`).
-- Outliers: funcid 48 with one operand (28 scripts, all `s_55\…`, the lantern) — its handler's `fq(d + 1)` reads the
+- Outliers: funcid 48 with one operand (24 calls, all `s_55\…`, the lantern) — its handler's `fq(d + 1)` reads the
   next instruction's dword as a float, which `lantern_set` then ignores; 5 × funcid 235 with 4 operands — fine (d[4]
   is read only for 262, which shares the case).
+
+**Felghana:** same container and encoding (1,767 files, one entry each). Script arguments start at variable 0x200 (not
+0x180). Opcode 14 occurs (31 times). 999 calls use funcids Ys VI has no case for: 38, 39, 78, 280, 284, 285, 289,
+291..298.
 
 ## 6. Map scripts
 
