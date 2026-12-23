@@ -616,7 +616,7 @@ void yboss7_update(yboss7 *o)
         for (int32_t i = 0; i < 3; i++) {
             if (o->alpha > 0.8f) anim_step(&o->ctl[i], STEP);
             const wg_bqueue *q = &o->q[i];
-            if (!q->on) {
+            if (!o->q[0].on) {                                         /* 0x4ab4c0: the first's for all three */
                 if (i == 0) yboss7_think(o);
             } else if (o->state[i] != q->act) {
                 anim_set(&o->ctl[i], q->act, q->blend, q->ofs, q->stop);
