@@ -376,7 +376,7 @@ void yboss_cmd(const int32_t *d, uint32_t n)
         case 0: yboss1_setup((yboss1 *)(void *)(b = o ? yobj2_new(o) : 0)); break;
         case 1: b = o ? yboss2_new(o) : 0; yboss2_setup((yboss2 *)(void *)b); break;
         case 2: b = o ? yboss3_new(o) : 0; yboss3_setup((yboss3 *)(void *)b); break;
-        case 3: K.b4_init(b = o ? K.b4_new(o) : 0); break;
+        case 3: b = o ? yboss4_new(o) : 0; yboss4_setup((yboss4 *)(void *)b); break;
         case 4: K.b5_init(b = o ? K.b5_new(o) : 0); break;
         case 5:
             if (again) K.b7_init2(b = o ? K.b7_new2(o) : 0);

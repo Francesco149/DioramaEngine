@@ -12,6 +12,7 @@
 #include "gxx.h"
 #include "pstats.h"
 #include "ranimstep.h"
+#include "rfx.h"
 #include "rmesh.h"
 
 typedef struct yboss {                    /* bosses 1, 2, 4 and 8; the third and the last but one have more models, the fifth + 4 */
@@ -66,6 +67,14 @@ typedef struct yboss_refs {
     const float *routes[2];               /* 0x5900c8 (Very Easy) / 0x5902a8 */
     const float *up3;                     /* 0x590f1c */
     float *light_dir;                     /* 0x6065b0 [4] the models' light, turned for the third's draw */
+    uint32_t *seq5;                       /* 0x606634 class 5's */
+    rflash *fade;                         /* 0x5c3f28 */
+    uint8_t *const *cam;                  /* 0x5c4008 the cameras' state */
+    uint8_t *cam_on;                      /* 0x5c4078 */
+    uint32_t *charge;                     /* 0x5c5ca8 [2] the player's */
+    float *blur;                          /* 0x5c4258 [2] */
+    int32_t *no_draw;                     /* 0x6064f0 a draw of the fourth boss left out, cleared by it */
+    const gobj_vt *vt4;                   /* 0x55c974 */
     const gobj_vt *vt1, *vt2, *vt3, *vt8;   /* 0x55c4f8, 0x55c64c, 0x55c834, 0x55ce08 */
     int32_t *cam_blend;                   /* 0x5c40b0 the camera's way back, */
     float *cam_rate;                      /* 0x5c40b4 */
@@ -84,6 +93,7 @@ typedef struct yboss_calls {              /* the unported callees */
     void (*mark2)(const float *at, int32_t n, float r);   /* → 0x4e9d40 a mark on the ground where a ball is to fall */
     void (*ach_boss2)(void);
     void (*ach_boss3)(void);
+    void (*ach_boss4)(void);
     void (*ach_boss1)(void);              /* → 0x502980 the platform's kill count */
     void (*rain3)(int32_t n, yboss3_fwd *o, const float *at);   /* → 0x4e7840 homing shots */
     void (*blood3a)(const float *at, int32_t a, uint32_t rgb, int32_t n, float b, float c, float d, int32_t e, int32_t f);   /* → 0x4ea160 */
@@ -332,6 +342,90 @@ void yboss3_cam(float rate);              /* YSF_00486fe0 */
 void yboss3_think(yboss3 *o);             /* YSF_00488400: boss3a.c */
 void yboss3_update(yboss3 *o);            /* YSF_00490d80: boss3u.c */
 void yboss3_draw(drawrec *r, yboss3 *o);  /* YSF_00495460 */
+
+typedef struct yboss4 {                   /* GoBoss4: stone columns grow under the player (rock) */
+    yboss b;
+    int32_t cue;                          /* +0x274 */
+    int32_t unk_278;
+    uint32_t nvol;                        /* +0x27C */
+    gcoll *vols;                          /* +0x280 */
+    gcontact contact[10];                 /* +0x284 */
+    gxx *parts[9];                        /* +0x2D4 */
+    uint8_t unk_2f8[4];
+    float face_to, face;                  /* +0x2FC */
+    float unk_304, unk_308;
+    uint8_t unk_30c[0x64];
+    float flash;                          /* +0x370 */
+    uint8_t unk_374[8];
+    float unk_37c, unk_380;
+    uint8_t unk_384[4];
+    uint8_t ended;                        /* +0x388 */
+    uint8_t unk_389[7];
+    gobj *rock[512];                      /* +0x390 */
+    uint8_t unk_b90[0x30];
+    float ring_at[3];                     /* +0xBC0 */
+    uint8_t unk_bcc[4];
+    int32_t close;                        /* +0xBD0 the player close: motion 11 */
+    int32_t wish;                         /* +0xBD4 1: motion 13, 2: motion 20 (-1 / -2 under way) */
+    uint8_t unk_bd8, unk_bd9;
+    uint8_t unk_bda[2];
+    int32_t unk_bdc, unk_be0;
+    uint8_t unk_be4[0xc];
+    uint8_t mirror[0x50];                 /* +0xBF0 a gxx_mirror up to its `clear` */
+    void *fx;                             /* +0xC40 */
+    uint8_t unk_c44[0xc];
+    int32_t rock_st[512];                 /* +0xC50 0 grown, 1 falls, 10 broken */
+    uint8_t rock_kind[512];               /* +0x1450 */
+    float rock_v[512];                    /* +0x1650 its turn while it falls */
+    uint8_t unk_1e50[4];
+    uint8_t rock_hard[512];               /* +0x1E54 a stamp does not break it */
+    uint8_t unk_2054[0xc];
+    float rock_m[512][16];                /* +0x2060 */
+    float rock_r[512][16];                /* +0xA060 its first turn */
+    uint8_t unk_12060[0x1000];
+    float late_at[64][4];                 /* +0x13060 rocks to come: x, y, z, size */
+    uint8_t unk_13460[0xc];
+    int32_t nlate;                        /* +0x1346C */
+    uint32_t late_t[64];                  /* +0x13470 */
+    uint8_t unk_13570[4];
+    uint32_t clock;                       /* +0x13574 */
+    int32_t unk_13578, was_idle;          /* +0x1357C */
+    int32_t dead_n;                       /* +0x13580 */
+    int32_t drip;                         /* +0x13584 */
+    float unk_13588, shown;               /* +0x1358C the alpha's factor */
+    uint8_t unk_13590[4];
+    float unk_13594;
+    int32_t wish_wait, wish_n;            /* +0x13598 */
+    uint32_t turns;                       /* +0x135A0 */
+    int32_t diff;                         /* +0x135A4 */
+    int32_t unk_135a8;
+    void *arm_fx[12];                     /* +0x135AC the shaft's hands: */
+    int32_t arm_i[12];                    /* +0x135DC */
+    float arm_y[12];                      /* +0x1360C */
+    int32_t arm_side[12];                 /* +0x1363C */
+    int32_t shaft;                        /* +0x1366C the fall in the shaft: 1 .. 4 */
+    int32_t climbs;                       /* +0x13670 */
+    uint32_t climb_t;                     /* +0x13674 */
+    int32_t arms, narm;                   /* +0x13678 */
+    int32_t dive;                         /* +0x13680 after motion 16 the climb */
+} yboss4;
+#define Y4(m, o) _Static_assert(__builtin_offsetof(yboss4, m) == (o), "yboss4 " #m)
+Y4(parts, 0x2d4); Y4(face_to, 0x2fc); Y4(flash, 0x370); Y4(unk_37c, 0x37c); Y4(ended, 0x388); Y4(rock, 0x390); Y4(ring_at, 0xbc0); Y4(close, 0xbd0); Y4(unk_bd8, 0xbd8);
+Y4(mirror, 0xbf0); Y4(fx, 0xc40); Y4(rock_st, 0xc50); Y4(rock_kind, 0x1450); Y4(rock_v, 0x1650); Y4(rock_hard, 0x1e54); Y4(rock_m, 0x2060); Y4(rock_r, 0xa060);
+Y4(late_at, 0x13060); Y4(nlate, 0x1346c); Y4(clock, 0x13574); Y4(shown, 0x1358c); Y4(turns, 0x135a0); Y4(arm_fx, 0x135ac); Y4(arm_side, 0x1363c); Y4(dive, 0x13680);
+void *yboss4_new(void *o);                /* YSF_004957e0 */
+void yboss4_setup(yboss4 *o);             /* YSF_00495c10 */
+void yboss4_parts_dtor(void *m);          /* YSF_004958f0 */
+void yboss4_dtor(yboss4 *o);              /* YSF_00495940 */
+gobj *yboss4_delete(gobj *o, int32_t f);  /* YSF_004958d0 */
+int32_t yboss4_room(float x, float z);    /* YSF_004964d0 */
+int32_t yboss4_grow(yboss4 *o, float x, float y, float z, float s, int32_t late, int32_t hard);   /* YSF_004965f0 */
+void yboss4_topple(yboss4 *o);            /* YSF_00496d00 */
+int32_t yboss4_rocks(const yboss4 *o);    /* YSF_00496df0 */
+void yboss4_smash(yboss4 *o, float x, float y, float z, float r);   /* YSF_00496e30 */
+void yboss4_rocks_step(yboss4 *o);        /* YSF_00496f30 */
+void yboss4_think(yboss4 *o);             /* YSF_00497590 */
+void yboss4_draw(drawrec *r, yboss4 *o);  /* YSF_0049e870 */
 
 typedef struct yboss8 {                   /* GoBoss8 (its map: s_62\s_6298) */
     yboss b;

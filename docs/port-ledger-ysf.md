@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1691 game functions / 953,219 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (78.17% of bytes); + 0 library functions; 1688 with a row.
+**1704 game functions / 968,584 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (79.43% of bytes); + 0 library functions; 1701 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -792,6 +792,19 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x490d80` | `GoBoss3__vf8` | 18130 | game | `boss`: `yboss3_update` | src/ysf/boss.h, src/ysf/boss3u.c |
 | `0x495460` | `sub_495460` | 682 | game | `boss`: `yboss3_draw` | src/ysf/boss.h, src/ysf/boss3.c |
 | `0x495710` | `sub_495710` | 118 | game | `boss`: `boss3_free` | src/ysf/boss3.c |
+| `0x4957e0` | `boss1_new_4957E0` | 229 | game | `boss`: `yboss4_new` | src/ysf/boss.h |
+| `0x4958d0` | `boss2_delete_4958D0` | 27 | game | `boss`: `yboss4_delete` | src/ysf/boss.h |
+| `0x4958f0` | `GoBossCtor_4958F0` | 72 | game | `boss`: `yboss4_parts_dtor` | src/ysf/boss.h |
+| `0x495940` | `sub_495940` | 706 | game | `boss`: `yboss4_dtor` | src/ysf/boss.h |
+| `0x495c10` | `sub_495C10` | 2231 | game | `boss`: `yboss4_setup` | src/ysf/boss.h |
+| `0x4964d0` | `sub_4964D0` | 273 | game | `boss`: `yboss4_room` | src/ysf/boss.h |
+| `0x4965f0` | `sub_4965F0` | 1796 | game | `boss`: `yboss4_grow` | src/ysf/boss.h |
+| `0x496d00` | `sub_496D00` | 229 | game | `boss`: `yboss4_topple` | src/ysf/boss.h |
+| `0x496df0` | `sub_496DF0` | 52 | game | `boss`: `yboss4_rocks` | src/ysf/boss.h |
+| `0x496e30` | `sub_496E30` | 253 | game | `boss`: `yboss4_smash` | src/ysf/boss.h |
+| `0x496f30` | `sub_496F30` | 1617 | game | `boss`: `yboss4_rocks_step` | src/ysf/boss.h |
+| `0x497590` | `sub_497590` | 7522 | game | `boss`: `yboss4_think` | src/ysf/boss.h |
+| `0x49e870` | `sub_49E870` | 358 | game | `boss`: `yboss4_draw` | src/ysf/boss.h |
 | `0x4a73b0` | `Math_Sin_4A73B0` | 9 | game | `input`: `input_fcos` | src/rinput.c |
 | `0x4b1450` | `boss5_delete_4B1450` | 27 | game | `boss`: `yboss8_delete` | src/ysf/boss.c, src/ysf/boss.h |
 | `0x4b1470` | `boss5_parts_new_4B1470` | 100 | game | `boss`: `yboss_parts_new` | src/ysf/boss.c, src/ysf/boss.h |

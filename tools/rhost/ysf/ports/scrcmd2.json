@@ -84,8 +84,6 @@
   "g_ycmd_calls.img_fmt": {"site": "0x4bc084", "in": "0x4bc050", "off": "0x118", "to": "0x4eb750", "args": ["edi"]},
   "g_ycmd_calls.sub9_setup": {"site": "0x4bc1a7", "in": "0x4bc130", "off": "0x28", "to": "0x4ed060", "args": ["eax", "ecx"]},
   "g_ycmd_calls.pickups": {"site": "0x4bc683", "in": "0x4bc630", "off": "0xc", "to": "0x4e56e0", "args": ["s0", "edx", "s1", "ecx", "s2", "s3", "s4"]},
-  "g_ycmd_calls.b4_new": {"site": "0x4bcbdf", "in": "0x4bca00", "off": "0x18", "to": "0x4957e0", "args": ["s0"]},
-  "g_ycmd_calls.b4_init": {"site": "0x4bcbf3", "in": "0x4bca00", "off": "0x18", "to": "0x495c10", "args": ["s0"]},
   "g_ycmd_calls.b7_new": {"site": "0x4bcc69", "in": "0x4bca00", "off": "0x18", "to": "0x4a7510", "args": ["s0"]},
   "g_ycmd_calls.b7_init": {"site": "0x4bcc7d", "in": "0x4bca00", "off": "0x18", "to": "0x4a7940", "args": ["s0"]},
   "g_ycmd_calls.b7_new2": {"site": "0x4bcd3f", "in": "0x4bca00", "off": "0x18", "to": "0x4a7510", "args": ["s0"]},
