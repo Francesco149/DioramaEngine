@@ -3,7 +3,7 @@
 An agent authors verified traces on its own: it steps retail live, reads state by name, searches for inputs on
 in-process savestates, looks at frames (real-device replays), and files the result as a scenario that retail and the
 hybrid are then gated against. Human recordings (`rhost.py record`) cover what a player did; this covers what nobody
-played. Plan: `docs/plans/rd-agent-play.md` (R6). Method = openrecet's (`/opt/src/openrecet/tools/drive/README.md`),
+played. Policy for a campaign: `docs/plans/rd-agent-play.md`. Method = openrecet's (`/opt/src/openrecet/tools/drive/README.md`),
 ported from OpenSummoners' `tools/drive/drive.py`. Agent card: **`DRIVER.md`**. Devices: `docs/findings/headless-devices.md`.
 
 ## What the target provides (measured 2026-11-18, binary 807908ebc565)

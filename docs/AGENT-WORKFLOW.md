@@ -1,8 +1,8 @@
 # Agent workflow — reasoning tiers, delegation, and verification
 
 > **Status:** authoritative orchestration policy  \
-> **Last verified:** 2026-10-14 (adopted from openrecet's policy of the same name)  \
-> **Methodology context:** `plans/phase0-foundation.md`
+> **Checked 2026-12-23:** paths, commands, commit practice (adopted 2026-10-14 from openrecet's policy of the same name)  \
+> **Methodology context:** `CLAUDE.md` §Methodology
 
 DioramaEngine's exact-parity work benefits from delegation, but only after judgment has
 reduced a problem to a bounded contract. This document names roles by required reasoning,
@@ -194,14 +194,13 @@ delegate unless the active orchestration environment explicitly supports and req
 ## 8. File and repository discipline
 
 - Preserve unrelated user changes; never sweep with `git add -A`.
-- Workers never commit or push; the orchestrator commits.
-- Never modify or commit `vendor/`, local game assets, saves, retail frames/audio, or
+- Workers commit in their own worktree when the brief gives them one, else not at all; never push. The orchestrator cherry-picks.
+- Never commit local game assets, saves, retail frames/audio, or
   generated licensed artifacts.
 - Do not modify `C:\de-ida\*.i64` by hand; regenerate through `tools/ida/ida.py`.
-- Use `apply_patch`/structured edits for source and docs.
-- Put reusable analysis scripts under `tools/analyze/` or the owning tool package.
+- Put reusable analysis scripts into the owning tool package (`tools/port/`, `tools/xgame/`, `tools/formats/`, …).
 - Put durable conclusions under `docs/`; do not depend on private auto-memory names.
-- Archive superseded plans/workflows under `docs/archive/` or `docs/plans/archive/`.
+- A finished plan: what is still in force stays, short; its story goes to `PROGRESS.md`.
 - Current truth, derived status, and historical snapshots follow `DOCUMENTATION.md`.
 
 ## 9. Build and runtime rules
@@ -213,7 +212,7 @@ nix develop --command make -C src
 nix develop --command make -C tests run
 ```
 
-- Run retail only through rhost (`tools/rhost/`, once Phase 0 lands) — never the user's
+- Run retail only through rhost (`tools/rhost/`; the farm first, `tools/farm/farm.py`) — never the user's
   real install with the user's real saves.
 - Static reading: the IDA export under `$DIORAMA_EPHE/decompiled-ida/<edition>/`.
 - Retail run failures are investigated and cleaned up in `finally`; never touch the

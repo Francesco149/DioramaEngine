@@ -3,6 +3,14 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-12-23 — two finished plans closed
+- **Phase 0** (adopted 2026-10-14): identity, IDA export, archives, rhost, the first shadow / replace proof, CI done 2026-10-14; first
+  recorded scenarios 2026-10-15. Its port skeleton (`build/diorama.exe`, P0-5) was overtaken by the retail-exact boot chain
+  (`src/gapp.c`) in the product. Dropped with it: the list of expected nondeterminism sources (measured since: `tools/rhost/README.md`).
+- **rd** (adopted 2026-11-18): R0–R6 done that day (census, headless devices, Present coroutine, savestates, command server, `./rd`);
+  R7's wine host became the farm (hashes = the box, 2026-12-22); R8 `rd accept` never ported, the steps are run by hand; R9:
+  Ys VI played to its ending (legs 1–19), then Felghana by the same rules.
+
 ## 2026-12-23 — Felghana: the rest of the functions, the standalone's start, legs 29 .. 31
 
 - Bosses: the fifth (4a1648b, f470ebf) and seventh (aa6b63a, c18ffe0) whole; the fourth earlier (33d0a75, 3586d7d).
@@ -245,7 +253,7 @@ Text as it stood in FRONT.md; not current status. Open work: `FRONT.md`.
 - ☐ Systemic: gcc folds constant FP ops in full precision where retail runs them under cw 007f (the 2π/9 bug). Audit candidates:
   divisions / products of a `fild`ed count that inlining or a branch can make constant (or build with `-frounding-math`).
 
-### rd — agents drive retail (active, `docs/plans/rd-agent-play.md`)
+### rd — agents drive retail (`docs/plans/rd-agent-play.md`)
 
 - ✅ Host pinned (2026-11-18, `docs/findings/headless-devices.md` §1): CPUID answers, `GetProcAddress` thunks, the TLS index
   masked, `wuvorbis.dll` mapped on rhost's platform (`rh_dll.c`) — pure retail had drifted from the October corpus on the

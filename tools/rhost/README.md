@@ -1,4 +1,6 @@
-# tools/rhost — in-process retail host (Ys VI)
+# tools/rhost — in-process retail host (Ys VI; Felghana: §Editions)
+
+> Checked 2026-12-23: subcommands and flags named here occur in the code (by name, not run), all but 3 addresses lie in code; open: the hook tables' evidence, the numbers.
 
 Runs the user's own `ys6_win_dx9.exe` **inside our process**, deterministically, so the retail
 side of every comparison is a reproducible function of (save, input trace). Ported from
@@ -6,7 +8,7 @@ OpenSummoners' / openrecet's `tools/rhost` (their 2026-10-13/14 methodology) to 
 Direct3D 9, DirectInput8, DirectSound8 (+ Ogg Vorbis streaming), a sound thread, DirectShow
 movies, QueryPerformanceCounter pacing. Findings: `docs/findings/in-process-retail-host.md`.
 
-## Quick use (from maximus; runs on the Windows box)
+## Quick use (from maximus; default host = the Windows box, `--target farm` or `RHOST_TARGET=farm` = the farm, preferred)
 
 ```sh
 python3 tools/rhost/rhost.py setup                       # one-time: build, stage, runner task, game copy
@@ -663,10 +665,10 @@ A refusal means stop and have space freed, not retry or switch hosts. ssh / scp 
 
 ## Not yet
 
-- The movie graph itself still runs (real decode threads; an audio stream, when retail adds one
+- With a real device the movie graph itself still runs (headless: a fake, `rh_dev_movie.c`; real decode threads; an audio stream, when retail adds one
   — flag `0x5676aa` — goes to DirectShow's own audio renderer, not rhost's fake DirectSound); only
   its clock is gone.
 - `--audible` (real DirectSound output) for human recording sessions.
 - DirectShow/DirectDraw COM calls still run on retail's stack (only scrubbed after the movie
   class's entry points): wrap their vtables if another uninitialized read ever shows up.
-- the port-side runner (port vs rhost by frame number), wine target.
+- the port-side runner (port vs rhost by frame number).

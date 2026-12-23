@@ -5,7 +5,7 @@
 -->
 <!-- FRONT:BEGIN -->
 **Methodology:** in-process retail host (rhost), sibling-proven
-(`docs/plans/phase0-foundation.md`). Project started 2026-10-14. **Since 2026-11-18: agents drive retail (`rd`,
+(`CLAUDE.md` §Methodology). Project started 2026-10-14. **Since 2026-11-18: agents drive retail (`rd`,
 `docs/plans/rd-agent-play.md`)** — the siblings' autonomous-play method; agent-authored traces through the whole game
 become the corpus the hybrid (and later the standalone) is gated on.
 
