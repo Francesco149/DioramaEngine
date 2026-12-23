@@ -1,0 +1,61 @@
+no	game	kind	seen	verified	how	plain
+1	both	startup	no	2026-12-23	read	On a Windows that is not set to Japanese the game cannot find a few of its own files with Japanese names. They are leftover test pictures that no map uses, so nothing is missing on screen.
+2	vi	startup	no	2026-12-23	data	One file in the Ys VI data archive is nothing but zeros. It belongs to a map that no other part of the game leads to.
+3	both	startup	no	2026-12-23	read	After every two megabytes read from its archives the game takes a tiny pause, so that loading does not hog the computer.
+4	vi	startup	rare	2026-12-23	read	Writing "Windowed=1" into the settings file by hand is not enough: without a chosen graphics device the game drops all display settings and starts in full screen.
+5	both	math	no	2026-12-23	read	During play the game calculates with short, less exact decimal numbers. It switches to them at the first map change.
+6	both	startup	rare	2026-12-23	read	In the settings file a blank before the equals sign makes a setting count for nothing: "Windowed = 1" is ignored, "Windowed=1" works.
+7	both	startup	rare	2026-12-23	read	A text setting written by hand without quotation marks loses its first letter: Adol becomes dol.
+8	both	text	no	2026-12-23	read	When copying Japanese text the game checks for the digit 0 where it should check for the end of the text. Proper text never runs into it.
+9	vi	graphics	no	2026-12-23	read	Particles at the same distance are drawn in an order that depends on where the graphics driver happened to put their pictures in memory, so it can differ from one start to the next.
+10	both	graphics	no	2026-12-23	read	One small drawing step of every frame sends four corner points for a triangle that has three. The fourth is random leftover data and is never drawn.
+11	both	startup	rare	2026-12-23	read	The logo and opening films skip pictures on a slow computer, so the number of game frames they last depends on the machine.
+12	both	graphics	no	2026-12-23	read	The game remembers one graphics setting in a slot that belongs to another. Nothing else uses that slot, so it does no harm.
+13	both	graphics	no	2026-12-23	read	The texture filter setting is not checked: a number above 2 typed into the settings file makes the game use unrelated data as the filter.
+14	both	memory	no	2026-12-23	read	While unpacking files the game stores a few bytes of leftover memory in its tables. They are never used.
+15	vi	memory	no	2026-12-23	read	The game's list of loaded pictures and models carries some leftover bytes with every entry. They are never used.
+16	vi	graphics	rare	2026-12-23	read	On a screen taller than 4:3, such as 1280 by 1024, two corners of the area name banner are swapped, so it should be drawn slanted.
+17	vi	text	rare	2026-12-23	read	The drop shadow behind the text is not placed evenly: some text sits a hair further left and down than other text, depending on how it is lined up on the screen.
+18	both	text	no	2026-12-23	read	The reader for formatting marks in the dialogue text clears only every other number it did not find. The rest keeps the value of the mark before.
+19	both	text	no	2026-12-23	read	If Windows fails to draw a letter while the game's store of letters is full, two letters can end up sharing one picture.
+20	both	ai	rare	2026-12-23	read	Characters outside the picture freeze their animation and make no footsteps. A wider screen shows more of them, so the same play can turn out differently on another screen shape.
+21	both	text	no	2026-12-23	read	For its small built-in font the game counts a line break as extra width instead of extra height.
+22	both	graphics	rare	2026-12-23	read	When the game tints a colour, part of one colour channel spills into the next. The yellow used for prices comes out stronger than intended.
+23	vi	graphics	rare	2026-12-23	read	One event picture of Ernst fills the whole width of a wide screen and is cut off at the bottom, while the other event pictures keep their 4:3 size.
+24	both	math	no	2026-12-23	read	The game does not calculate most square roots: it looks them up in a table, which is quick and very slightly off.
+25	both	graphics	rare	2026-12-23	read	The low resolution texture setting does nothing for the characters. The small versions are in the game's archives, but it looks for them only as loose files, which are not there.
+26	both	startup	no	2026-12-23	read	At the start the game examines every graphics device to choose the best one, but the mark it looks for is never set. It always ends up with the first.
+27	both	memory	no	2026-12-23	read	When a scene is cleared, one window is checked in place of another, so that other window is removed a frame later.
+28	both	input	rare	2026-12-23	read	If the game loses the gamepad while you play, it reads the pad as if the direction pad were held up.
+29	both	input	rare	2026-12-23	read	The arrow that shows the way when you steer with the mouse draws its picture turned over compared with the normal pointer.
+30	vi	menus	rare	2026-12-23	read	Where a scene allows it, the text window can be hidden with a button. The press that brings it back does only that and does not move the text on.
+31	vi	menus	no	2026-12-23	read	A choice window swallows all input while it is open, and it fades at a fixed speed while the normal text window follows the game's speed.
+32	vi	effects	rare	2026-12-23	read	One kind of dust puff counts its age in one place, but its picture looks in another, so it does not fade with its age.
+33	vi	combat	no	2026-12-23	read	When characters push each other apart, the game notes down the pusher itself instead of the one it touched. Some later pushes are skipped because of that.
+34	vi	combat	no	2026-12-23	read	Where a round body touches the top edge of an upright one, the hit area is worked out with a wrong formula and is not quite as large as it should be.
+35	vi	graphics	rare	2026-12-23	read	The faint copies drawn over a character are darkened once more after they have been handed over for drawing, so the next frame can start from a copy that is too dark.
+36	vi	effects	rare	2026-12-23	read	While the footprints left by certain glowing floors last, everybody leaves the same green ones.
+37	vi	combat	no	2026-12-23	read	Even with a critical rate of zero, about two hits out of a hundred are critical.
+38	vi	ai	rare	2026-12-23	read	Enemies that float over water add their bobbing on top of the last frame's bobbing, so it builds up. Hovering enemies on land take the old bobbing out first.
+39	vi	math	no	2026-12-23	read	The quick test for whether a line crosses a part of the map looks at a mirrored point, so now and then it skips a part it should have checked.
+40	both	math	no	2026-12-23	read	When a character turns, the angle can be wound round once too often. The next step puts it right, so it cannot be seen.
+41	both	scripts	no	2026-12-23	read	When the game looks ahead in an animation script, it guards against dividing by zero by checking the number of the variable instead of what is in it.
+42	vi	math	rare	2026-12-23	read	The collision test looks only at where a movement starts and ends. A very fast movement can pass through a piece of the map without being stopped.
+43	vi	ai	rare	2026-12-23	read	A chasing enemy remembers up to four corners you went round and follows them. At the fifth it forgets them all and loses you.
+44	vi	ai	no	2026-12-23	read	Flying enemies were meant to hover at slightly different heights. A rounding slip makes the difference zero every time.
+45	vi	ai	no	2026-12-23	read	A random starting angle for some enemies always comes out as zero, although a random number is drawn for it.
+46	vi	combat	rare	2026-12-23	read	Some defeated bosses run their ending again on every frame they lie there, and two kinds stop fading out almost at once.
+47	vi	combat	yes	2026-12-23	read	Each of the three floating heads cannot be hurt by one of Adol's three swords. It checks the sword you are holding all the time, so switching swords is enough.
+48	vi	ai	rare	2026-12-23	read	One enemy's homing bomb does not aim at Adol: it flies to a fixed point of the map.
+49	vi	effects	no	2026-12-23	read	Rings of particles are drawn about 1.4 times as wide as their size says, because of the way the circle is worked out.
+50	vi	combat	rare	2026-12-23	read	The gamepad's rumble is started twice if another rumble was still running.
+51	vi	items	no		read	Dropped items look for the ground in a fixed way when they land late, whatever their own setting says.
+52	vi	ai	no	2026-12-23	read	The cone in which enemies can see you gets wider with distance, because the game takes one square root too many.
+53	vi	items	no	2026-12-23	read	The shuffle that should mix the items an enemy drops only ever swaps with the first item.
+54	vi	math	no		read	The maths library the game was built with gives a slightly different result for a few extreme numbers, depending on the precision the game runs at.
+55	vi	graphics	no		read	If there is no room left for a normal shadow, a simple round one should be drawn instead. It needs even more room, so it never appears.
+56	vi	input	no		read	When Adol turns, he does so at a fixed speed, while other characters use their own turning speed.
+57	vi	effects	rare	2026-12-23	read	One kind of shot starts two effects but keeps hold of only the second. The first is left to itself.
+58	vi	combat	rare	2026-12-23	read	If an attack brings two ailments at once and you already have one of them, the new one gets no glow and no sound.
+59	both	ai	rare	2026-12-23	read	The game rolls dice for the point where a patrolling character starts, then ignores the result and takes the first point every time.
+60	both	graphics	no	2026-12-23	read	When one model animation leads straight into the next, the blend still uses the speed of the old one.
