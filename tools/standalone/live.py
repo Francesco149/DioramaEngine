@@ -2,16 +2,18 @@
 """live.py — the product played live on the farm: wine, a real clock, real key presses, real (virtual) sound, pictures.
 
   tools/standalone/live.py setup                    once: xdotool, ImageMagick, pulseaudio, a wine that decodes movies; a wine prefix of its own
-  tools/standalone/live.py start [--fresh] [--no-ini] [--ini K=V ..] [--hide F] [--arg A ..]   build/…/product started in a game folder of its own
+  tools/standalone/live.py start [--fresh] [--no-ini] [--saves DIR] [--ini K=V ..] [--hide F] [--arg A ..]   build/…/product started in a game folder of its own
   tools/standalone/live.py keys "wait:2000 z z:80 Up:1500 z*20/600"   key[:hold ms][*times/every ms]; a+b together; wait:ms
   tools/standalone/live.py shot [NAME]              the screen → $DIORAMA_EPHE/standalone/live-<ed>/NAME.png
   tools/standalone/live.py log [N]                  the log's last lines, the process, the saves
   tools/standalone/live.py stop                     the product, its display and its sound server ended (the folder stays: start again = the user's second start)
-  tools/standalone/live.py clean                    + the game folder and the prefix removed
+  tools/standalone/live.py clean                    + everything of it there removed (both games' folders, the prefix, the packages' links)
 
 --ed ysf (default $DE_ED, else dx9). The folder <farm>/live/<ed>/game holds the user's exe, common.ini with UserProfileHere=1 (saves and settings in
 user\\, no real profile), release\\ as links to the farm's copy (the game writes release\\im02.fot: a real folder), the product beside the exe. The
 display (:92, 1280x960) and the null-sink sound server are this tool's own; nothing is audible. The run is one systemd unit under a memory cap.
+No window manager runs there: after another window took the focus nothing gives it back (retail waits, paused); Print Screen waits for
+config_dx9.exe, which the farm's copy lacks (retail's own endless wait).
 Not a parity check (that is `corpus --check --standalone`): it shows that a user's start, play, save, quit and second start work."""
 import argparse
 import os
@@ -71,12 +73,14 @@ cp "$R/d3dx9_43.dll" "$G/d3dx9_43.dll"'''), "game folder")
     if not a.no_ini:
         text = open(os.path.join(ROOT, "tools", "rhost", ini)).read()
         farm.rc(remote(a, f'f="$G/user/root/{ini}"; if [ -e "$f" ]; then cat > /dev/null; else cat > "$f"; fi', input=text.encode()), "ini")
+    if a.saves:
+        farm.rsync([a.saves.rstrip("/") + "/", f"{farm.HOST}:{farm.R}/live/{a.ed}/game/user/root/"], "saves")
     for kv in a.ini:
         k, _ = kv.split("=", 1)
         farm.rc(remote(a, f'sed -i {shlex.quote(f"s/^{k}=.*/{kv}/")} "$G/user/root/{ini}"; grep -a "^{k}=" "$G/user/root/{ini}"'), "ini key")
     for h in a.hide:
         farm.rc(remote(a, f'mv "$G/{h}" "$G/{h}.hidden"'), "hide")
-    farm.rc(remote(a, f'display; cd "$G"; unit $U 4G "${{envs[@]}}" --working-directory="$G" "$P/wine/bin/wine" {shlex.quote(name)} {shlex.join(a.arg)}; sleep 8; systemctl is-active $U'), "start")
+    farm.rc(remote(a, f'display; cd "$G"; unit $U 4G -p TimeoutStopSec=3 "${{envs[@]}}" --working-directory="$G" "$P/wine/bin/wine" {shlex.quote(name)} {shlex.join(a.arg)}; sleep 8; systemctl is-active $U'), "start")
 
 
 def keys(a):
@@ -114,7 +118,7 @@ def stop(a):
 
 def clean(a):
     stop(a)
-    remote(a, 'rm -rf "$L" "$WINEPREFIX" "$HOME"; ls "$R/live"')
+    remote(a, 'rm -rf "$R/live"')
 
 
 def main():
@@ -125,6 +129,7 @@ def main():
     p = s.add_parser("start"); p.set_defaults(f=start)
     p.add_argument("--fresh", action="store_true", help="a new folder: no saves, no settings")
     p.add_argument("--no-ini", action="store_true", help="no settings file: what a user who never ran the config tool has (full screen)")
+    p.add_argument("--saves", help="a profile folder's files put in first (saves, settings: $DIORAMA_EPHE/profiles-ysf/leg-03)")
     p.add_argument("--ini", action="append", default=[], help="K=V: a key of the settings file changed")
     p.add_argument("--hide", action="append", default=[], help="a file of the game folder renamed F.hidden first")
     p.add_argument("--arg", action="append", default=[], help="an argument of the product (--arg=--shot-every --arg=600)")

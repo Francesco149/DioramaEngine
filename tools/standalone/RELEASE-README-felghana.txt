@@ -37,4 +37,6 @@ Not done yet
 ------------
 - Steam / GOG Galaxy integration (achievements, leaderboards, cloud saves, Steam's language setting): the product hides
   steam_api.dll / Galaxy.dll from the game and runs the original's own no-Steam path. Saves are the local files only.
-- The port is verified scenario by scenario (the test corpus); content beyond it may stop as above.
+- The port is verified play by play (the test corpus): the story up to and including Death Faleon, the menus, shops, time
+  attack. The rest of the story is ported but not yet played through; it may stop as above, or differ.
+- Tried live only under Wine so far, not on Windows.
