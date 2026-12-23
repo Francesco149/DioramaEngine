@@ -56,7 +56,7 @@ typedef struct yboss_refs {
     int32_t *won;                         /* 0x5c577c, */
     uint8_t *won_b;                       /* 0x5c4460: 1 at a boss's end (the first [0], the second [10] / [0x18]) */
     uint32_t *atk_seq;                    /* 0x593268 */
-    uint32_t *seq2, *seq3, *seq8;         /* 0x606628 / 0x60662c / 0x606640 class 2's, 3's and 8's numbers, their attacks' too */
+    uint32_t *seq2, *seq3, *seq4, *seq8;  /* 0x606628 / 0x60662c / 0x606630 / 0x606640 class 2's, 3's, 4's and 8's numbers, their attacks' too */
     uint32_t *light_set;                  /* 0x606b80 bit 0: … */
     uint8_t *light_rec;                   /* 0x5914c8 … the first boss's light record's end filled */
     uint32_t *light_set2;                 /* 0x606b68, */
@@ -65,7 +65,8 @@ typedef struct yboss_refs {
     float *route;                         /* 0x58fee8 [40][3] eight ways of five points, from */
     const float *routes[2];               /* 0x5900c8 (Very Easy) / 0x5902a8 */
     const float *up3;                     /* 0x590f1c */
-    const gobj_vt *vt1, *vt2, *vt8;       /* 0x55c4f8, 0x55c64c, 0x55ce08 */
+    float *light_dir;                     /* 0x6065b0 [4] the models' light, turned for the third's draw */
+    const gobj_vt *vt1, *vt2, *vt3, *vt8;   /* 0x55c4f8, 0x55c64c, 0x55c834, 0x55ce08 */
     void (*cb_draw1)(drawrec *r, uint32_t arg);   /* 0x4806e0 */
     void (*cb_draw2)(drawrec *r, uint32_t arg);   /* 0x486e20 */
     void (*cb_draw8)(drawrec *r, uint32_t arg);   /* 0x4b2410 */
@@ -220,6 +221,81 @@ void yboss2_balls(yboss2 *o);             /* YSF_00484b00 */
 void yboss2_floor(yboss2 *o);             /* YSF_00483b40 */
 void yboss2_update(yboss2 *o);            /* YSF_00484e70 */
 void yboss2_draw(drawrec *r, yboss2 *o);  /* YSF_00486e20 */
+
+typedef struct yboss3 {                   /* GoBoss3: two bodies ([2]: the first, the second) */
+    struct {
+        uint8_t unk_000[0x20];
+        D3DMATRIX xform, local;           /* +0x020 */
+        gcoll coll;                       /* +0x0A0 its chain: body[0] .., body[1] .. */
+        uint32_t ncontact;
+        gcontact *contacts;
+        pstats stats;                     /* +0x0D4 */
+        uint8_t unk_110[0x50];
+    } h;                                  /* yboss's head */
+    float pace;                           /* +0x160 */
+    float unk_164;
+    rmesh_ctx *mdl[4];                    /* +0x168 the bodies, their mirrors' */
+    uint8_t unk_178[8];
+    ranim_ctl ctl[2];                     /* +0x180 */
+    float alpha[2];                       /* +0x2C0 */
+    float glow_a, glow_b;                 /* +0x2C8 of the first body's materials */
+    float unk_2d0;
+    float yaw2;                           /* +0x2D4 where the second body looks */
+    float glow;                           /* +0x2D8 a hit's flash */
+    float hud_hp;                         /* +0x2DC */
+    int32_t state[2];                     /* +0x2E0 the motions */
+    uint32_t atk_id;                      /* +0x2E8 */
+    wg_bqueue q[2];                       /* +0x2EC the script's */
+    int32_t prev[2];                      /* +0x37C */
+    uint8_t unk_384[4];
+    int32_t unk_388;
+    float unk_38c;
+    uint8_t unk_390[0x34];
+    int32_t unk_3c4;
+    float unk_3c8[3];
+    int32_t unk_3d4;
+    float unk_3d8;
+    int32_t unk_3dc, unk_3e0;
+    uint8_t unk_3e4[0x2c];
+    float xform2[16], local2[16];         /* +0x410 the second body's place and yaw */
+    int32_t unk_490[2];
+    float unk_498;
+    gcoll body[2];                        /* +0x49C each body's first volume */
+    uint32_t nvol[2];                     /* +0x4F4 */
+    gcoll *vols[2];                       /* +0x4FC */
+    gcontact contact[10];                 /* +0x504 */
+    gxx *parts[6];                        /* +0x554 */
+    int32_t part_n[6];                    /* +0x56C a part's volumes beside its own */
+    uint8_t unk_584[4];
+    float unk_588, unk_58c;
+    uint8_t unk_590[0x64];
+    float flash;                          /* +0x5F4 */
+    int32_t unk_5f8[2];
+    uint8_t unk_600[0x28];
+    float unk_628[10];
+    uint8_t unk_650[0x4b0];
+    uint8_t unk_b00[0x168];
+    uint8_t unk_c68[0x448];
+    gxx_mirror mirror;                    /* +0x10B0 */
+} yboss3;
+_Static_assert(__builtin_offsetof(yboss3, h.stats) == 0xd4 && __builtin_offsetof(yboss3, pace) == 0x160 && __builtin_offsetof(yboss3, ctl) == 0x180 &&
+               __builtin_offsetof(yboss3, alpha) == 0x2c0 && __builtin_offsetof(yboss3, q) == 0x2ec && __builtin_offsetof(yboss3, unk_388) == 0x388 &&
+               __builtin_offsetof(yboss3, unk_3d4) == 0x3d4 && __builtin_offsetof(yboss3, xform2) == 0x410 && __builtin_offsetof(yboss3, body) == 0x49c &&
+               __builtin_offsetof(yboss3, contact) == 0x504 && __builtin_offsetof(yboss3, parts) == 0x554 && __builtin_offsetof(yboss3, unk_588) == 0x588 &&
+               __builtin_offsetof(yboss3, flash) == 0x5f4 && __builtin_offsetof(yboss3, unk_628) == 0x628 && __builtin_offsetof(yboss3, unk_b00) == 0xb00 &&
+               __builtin_offsetof(yboss3, mirror) == 0x10b0, "yboss3");
+void yboss3_parts_new(void *m);           /* YSF_00487160 */
+void yboss3_parts_dtor(void *m);          /* YSF_004871c0 */
+void *yboss3_new(void *o);                /* YSF_00487090 */
+uint32_t yboss3_seq(void);                /* YSF_00487010 */
+float yboss3_paced(const yboss3 *o, float v);   /* YSF_00487030 */
+yboss3 *yboss3_setup(yboss3 *o);          /* YSF_00487420 */
+void yboss3_dtor(yboss3 *o);              /* YSF_00487220 */
+gobj *yboss3_delete(gobj *o, int32_t f);  /* YSF_00487140 */
+void yboss3_cmd(const int32_t *d, yboss3 *o, uint32_t n);   /* YSF_00488050 */
+void yboss3_touch(yboss3 *o, uint8_t one);   /* YSF_00488210 */
+uint8_t yboss3_ahead(const yboss3 *o);    /* YSF_00488310 */
+void yboss3_draw(drawrec *r, yboss3 *o);  /* YSF_00495460 */
 
 typedef struct yboss8 {                   /* GoBoss8 (its map: s_62\s_6298) */
     yboss b;

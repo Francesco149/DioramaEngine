@@ -366,7 +366,7 @@ void yboss_cmd(const int32_t *d, uint32_t n)
     if (d[0]) {
         if (!b) return;
         if (k == 1) yboss2_cmd(d, (yboss2 *)b, n);
-        else if (k == 2) K.b3_cmd(d, b, n);
+        else if (k == 2) yboss3_cmd(d, (yboss3 *)b, n);
         else boss_script_cmd((wg_bqueue *)(void *)(b + queue[k]), d, n, (gobj *)(void *)b);
         return;
     }
@@ -375,7 +375,7 @@ void yboss_cmd(const int32_t *d, uint32_t n)
         switch (k) {
         case 0: yboss1_setup((yboss1 *)(void *)(b = o ? yobj2_new(o) : 0)); break;
         case 1: b = o ? yboss2_new(o) : 0; yboss2_setup((yboss2 *)(void *)b); break;
-        case 2: b = o ? K.b3_new(o) : 0; K.b3_init(b, b); break;
+        case 2: b = o ? yboss3_new(o) : 0; yboss3_setup((yboss3 *)(void *)b); break;
         case 3: K.b4_init(b = o ? K.b4_new(o) : 0); break;
         case 4: K.b5_init(b = o ? K.b5_new(o) : 0); break;
         case 5:

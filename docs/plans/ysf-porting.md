@@ -293,11 +293,17 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
 - `rs_fit_x`'s row (0x513440) took its value as a float; retail loads a qword (`fld QWORD PTR [esp+8]`): a whole number's low half is 0, the event pictures' left and right were 0 off 4:3. No 4:3 run and no
   shadow of them calls it. A D3D-only difference in a `wide-*` play: `--hook replace:MODULE.*` for each module, then each function (10 s a run) names it.
 - **A boss, end to end** (`ysf/boss.h`): the head to +0x274 is one for bosses 1, 2, 4, 8 (3 and 7: another 0x10 of models before the controller; 5: + 4); the set-up, the end and
-  most of the update are its pieces (`yboss_models`, `_volumes`, `_part`, `_mirror`, `_free`, `_script`, `_ease`, `_glow`, `_points`, `_debris`, `_seen`, `_queue`, `_reflect`): retail has
+  most of the update are its pieces (`yboss_models`, `_volumes`, `_part`, `_mirror`, `_free`, `_script`, `_ease`, `_glow`, `_points`, `_debris` (its chance: 1 in 32, the second boss 1 in 50), `_face`, `_light`, `_seen`, `_queue`, `_reflect`): retail has
   them inlined in each. Own: the parts' tables, the AI, what a motion does at a frame, the draw. Which play: boss 1 `leg-03`, 2 `leg-15`, 3 `leg-19`, 4 / 5 / 7 `ta-bosses`; GoBoss8
   (s_62\s_6298, 0x5c5838 set) none.
 - `symdis.py`'s field names are GoActor's: for another class clear `F` and put its own in; a call's arguments are printed in stack order, already right where the listing's pushes
   mislead (the first boss's head turns by (0, y, y), Ys VI's by (y, 0, 0)).
+- What the second boss's first build had wrong, all in the reading: `D3DXMatrixRotationZ` for `Y` (the import thunks 0x544ec2 / 0x544ece lie side by side: `objdump -p` names the slot),
+  a slot rewritten between two inlined `fx_spawn`s (`&L3c` printed without its values = look at the stores before it), `0.020000001f` typed as 0.02f (copy `symdis`'s literals as they are),
+  `% 50` for `% 32`. `phi st0: A | B` is in the order the paths arrive, not `? :`: read the jump (the second boss's 0.9 / 0). The draws skip a body at alpha <= 0.12 (boss 2), < 0.01 (boss 3).
+- **GoBoss3** (`yboss3`): two bodies: two controllers (+0x180, +0x220), alphas, motions (+0x2E0), script queues (+0x2EC, +0x334), chains (+0x49C); the second's place +0x410, its yaw matrix
+  +0x450, angle +0x2D4. Its helpers have rows (`_seq`, `_paced`, `_touch`, `_ahead`); left: the AI 0x488400 (`leg-19`), the update 0x490d80, `0x486fe0` (writes 0x5c40b0 / 0x5c40b4).
+- `xx_dust` (Ys VI's C, image 458) is `yxx_dust`; 0x4e9d40 is `gxx17.c` `xx_scorch` and 0x4e95f0 `xx_floor_setup` (equal code): whoever ports xx1 brings them in, then `g_yboss_calls.mark2` goes.
 - `boss_script_cmd` keeps EDX = n and EAX = the boss, the queue and the command on the stack: `rows` prints the registers first.
 - **Sub 17's set-up (`ysf/xx2.c`)**: the block is Ys VI's `gxx_proj` and five dwords (`yxx_proj`: the side, the homing's target, the start height, the light). GoXx past its volume lies 8 bytes
   later than `gxx.h` says (`hit_next` +0x138, `atk_add` +0x13C; DEF +0xE8): go through `gplayer`'s fields. Boss parts by pool: BOSS1 +0x2D8 x 4, BOSS2 +0x31C x 2, BOSS3 +0x554 x 6, BOSS4 +0x2D4 x 4,

@@ -40,9 +40,6 @@ typedef struct ycmd_calls {               /* the unported callees */
     int32_t (*img_fmt)(const char *path);                                          /* 0x4eb750 */
     void (*sub9_setup)(void *xx, const uint32_t *spec);                            /* 0x4ed060 */
     void (*pickups)(const int32_t *ids, int32_t n, int32_t count, const float *at, int32_t spin, int32_t c, int32_t d);   /* 0x4e56e0 */
-    void *(*b3_new)(void *o);                                                      /* 0x487090 */
-    void (*b3_init)(void *o, void *o2);                                                 /* 0x487420 */
-    void (*b3_cmd)(const int32_t *d, void *o, uint32_t n);                         /* 0x488050 */
     void *(*b4_new)(void *o);                                                      /* 0x4957e0 */
     void (*b4_init)(void *o);                                                      /* 0x495c10 */
     void *(*b5_new)(void *o);                                                      /* 0x49eaf0 */
