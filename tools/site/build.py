@@ -38,7 +38,8 @@ KIND = {"ai": "monsters", "startup": "start-up"}
 PRIVATE = re.compile(r"/home/|/mnt/|/opt/|/data/|C:\\de-|\b(maximus|ampere|ojou|cutestation|bunker|wslop|headpats)\b|\b(?!127\.0\.0\.1\b)\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b|[\w.]+@[\w-]+\.\w+|\bssh\b|\bsk-\w{8}", re.I)
 # our words for things a reader has not met, in the technical texts
 PLAIN = ((r"\brhost's\b", "the test host's"), (r"\brhost\b", "the test host"), (r"\bon the farm\b", "under wine"), (r"\bthe Windows (box|desktop)\b", "a Windows PC"), (r"\bon the (box|desktop)\b", "on Windows"),
-         (r"\bscenarios\b", "recorded plays"), (r"\bscenario\b", "recorded play"), (r"\b(the )?corpus\b", "the recorded plays"), (r"\bagent drivers?\b", "the driver"))
+         (r"\bscenarios\b", "recorded plays"), (r"\bscenario\b", "recorded play"), (r"\b(the )?corpus\b", "the recorded plays"), (r"\bagent drivers?\b", "the driver"),
+         (r"\b[Hh]ybrid\b", "mixed program"), (r"\b[Ff]arm\b", "test PC"))
 esc = html.escape
 
 
