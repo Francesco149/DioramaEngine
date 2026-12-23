@@ -393,15 +393,76 @@ static void fades(gplayer *a, int32_t v)
     a->alpha = xf32((long double)v * 0x1.010102p-8f);
 }
 
-/* struck: the third time 1 */
-static uint8_t third_hit(gplayer *a)
+/* struck: the n-th time 1 */
+uint8_t yen_struck(gplayer *a, uint32_t n)
 {
     if (!(a->touch & 2u)) return 0;
     if (*g_yen.hp > 0.0f) {
-        const int32_t n = yen_rnd(3);
-        yvoice_say(n <= 0 ? "vo_07078" : n == 1 ? "vo_07079" : "vo_07080", 0x400);
+        const int32_t k = yen_rnd(3);
+        yvoice_say(k <= 0 ? "vo_07078" : k == 1 ? "vo_07079" : "vo_07080", 0x400);
     }
-    return (uint32_t)++a->ai.hits >= 3;
+    return (uint32_t)++a->ai.hits >= n;
+}
+
+/* closed: one of its three attacks (above part of its HP in turn, else by the dice) */
+uint8_t yen_shell_strikes(gplayer *a, float part)
+{
+    if (!(a->ai.unk_6bc < 50.0f) || a->spr.id == 7 || !yen_ready(a) || yen_rnd(1000) >= 100 || !yen_faces(a, QUARTER)) return 0;
+    gai *x = &a->ai;
+    const int32_t k = above(a, part) ? x->timer : yen_rnd(3);
+    if (k >= 0 && k <= 2) {
+        x->unk_690 = 2;
+        chan_motion(&a->spr, k == 0 ? 8 : k == 1 ? 300 : 301, 0);
+        if (*g_yen.hp > 0.0f) yvoice_say(k == 0 ? "vo_07073" : k == 1 ? "vo_07072" : yen_rnd(2) > 0 ? "vo_07074" : "vo_07071", 0x400);
+    }
+    return 1;
+}
+
+/* the calls it takes, at full HP n more; the third 40 */
+void yen_shell_rests(gplayer *a, int32_t n, int32_t m)
+{
+    gai *x = &a->ai;
+    const int32_t full = hp_part(a);
+    x->unk_694 = full * n + m;
+    x->timer++;
+    x->unk_680 = x->unk_694 + full * 12 + 20;
+    if ((uint32_t)x->timer < 3) return;
+    x->unk_694 = 40;
+    x->unk_680 = (hp_part(a) + 5) * 12;
+}
+
+/* the phases 2 (it goes, back to where it came from), 3 (it comes, closed), 5 (it comes, open) */
+void yen_shell_fades(gplayer *a)
+{
+    gai *x = &a->ai;
+    const int32_t t = x->timer3;
+    x->aim = x->phase == 2;
+    x->unk_690 = x->phase == 2 ? 1 : 2;
+    x->unk_694 = 1;
+    if (x->phase == 2) {
+        if (85 - t >= 0) fades(a, (85 - t) * 3);
+        else {
+            x->timer3 = 0;
+            x->phase = 3;
+            memcpy(a->pos, a->spawn, 12);
+            yen_shock(a);
+        }
+    } else if (x->phase == 3) {
+        if (t * 3 <= 255) fades(a, t * 3);
+        else {
+            x->timer3 = 0;
+            x->phase = 0;
+            a->alpha = 1.0f;
+            yen_shell(a);
+        }
+    } else if (t * 6 <= 255) fades(a, t * 6);
+    else {
+        x->timer3 = 0;
+        x->phase = 6;
+        a->alpha = 1.0f;
+        a->coll.flags |= 0x80u;
+        a->unk_470 = 0;
+    }
 }
 
 /* closed: three attacks, then open (180 calls), below half its HP gone */
@@ -432,20 +493,7 @@ static void shell_closed(gplayer *a)
             x->unk_694 = 1;
         }
     }
-    if (!(x->unk_6bc < 50.0f) || a->spr.id == 7 || !yen_ready(a) || yen_rnd(1000) >= 100 || !yen_faces(a, QUARTER)) return;
-    const int32_t k = above(a, 0.75f) ? x->timer : yen_rnd(3);
-    if (k >= 0 && k <= 2) {
-        x->unk_690 = 2;
-        chan_motion(&a->spr, k == 0 ? 8 : k == 1 ? 300 : 301, 0);
-        if (*g_yen.hp > 0.0f) yvoice_say(k == 0 ? "vo_07073" : k == 1 ? "vo_07072" : yen_rnd(2) > 0 ? "vo_07074" : "vo_07071", 0x400);
-    }
-    const int32_t full = hp_part(a);
-    x->unk_694 = full * 100 + 50;
-    x->timer++;
-    x->unk_680 = x->unk_694 + full * 12 + 20;
-    if ((uint32_t)x->timer < 3) return;
-    x->unk_694 = 40;
-    x->unk_680 = (hp_part(a) + 5) * 12;
+    if (yen_shell_strikes(a, 0.75f)) yen_shell_rests(a, 100, 50);
 }
 
 /* YSF_00461de0: state 63 */
@@ -471,7 +519,7 @@ void yen_ai63(gplayer *a)
     else if (x->state == 2 && x->phase == 1) {                       /* open */
         x->unk_690 = 2;
         x->unk_694 = yen_rnd(30) + 30;
-        uint8_t over = third_hit(a);
+        uint8_t over = yen_struck(a, 3);
         if (over) {
             if (!above(a, 0.5f)) cries("vo_07081");
             x->timer2 = 0;
@@ -488,28 +536,13 @@ void yen_ai63(gplayer *a)
             a->coll.flags ^= 0x80u;
             yen_shock(a);
         }
-    } else if (x->state == 2 && x->phase >= 2 && x->phase <= 6) {
+    } else if (x->state == 2 && (x->phase == 2 || x->phase == 3 || x->phase == 5)) yen_shell_fades(a);
+    else if (x->state == 2 && (x->phase == 4 || x->phase == 6)) {
         const int32_t t = x->timer3;
-        x->aim = x->phase == 2;
-        x->unk_690 = x->phase == 2 ? 1 : 2;
+        x->aim = 0;
+        x->unk_690 = 2;
         x->unk_694 = 1;
-        if (x->phase == 2) {                                         /* it goes: back to where it came from */
-            if (85 - t >= 0) fades(a, (85 - t) * 3);
-            else {
-                x->timer3 = 0;
-                x->phase = 3;
-                memcpy(a->pos, a->spawn, 12);
-                yen_shock(a);
-            }
-        } else if (x->phase == 3) {
-            if (t * 3 <= 255) fades(a, t * 3);
-            else {
-                x->timer3 = 0;
-                x->phase = 0;
-                a->alpha = 1.0f;
-                yen_shell(a);
-            }
-        } else if (x->phase == 4) {                                  /* 7.5 away, one of six ways */
+        if (x->phase == 4) { /* 7.5 away, one of six ways */
             static const int32_t way[6] = { 30, 90, 150, 210, 270, 330 };
             if (255 - t * 6 >= 0) fades(a, 255 - t * 6);
             else {
@@ -520,17 +553,8 @@ void yen_ai63(gplayer *a)
                 a->pos[2] = xf32(input_fsin(an) * 7.5 + a->pos[2]);
                 yen_shock(a);
             }
-        } else if (x->phase == 5) {
-            if (t * 6 <= 255) fades(a, t * 6);
-            else {
-                x->timer3 = 0;
-                x->phase = 6;
-                a->alpha = 1.0f;
-                a->coll.flags |= 0x80u;
-                a->unk_470 = 0;
-            }
         } else {
-            uint8_t over = third_hit(a);
+            uint8_t over = yen_struck(a, 3);
             if (over) x->timer2 = 0;
             else if (++x->cnt3 == 10) {
                 const uint8_t odd = yen_rnd(2) != 0;

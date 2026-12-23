@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1600 game functions / 808,556 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (66.31% of bytes); + 0 library functions; 1598 with a row.
+**1610 game functions / 827,260 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (67.84% of bytes); + 0 library functions; 1608 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -704,6 +704,16 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x474ec0` | `Update_474EC0` | 282 | game | `enemy`: `yenemy_78` | src/ysf/enemy.c |
 | `0x474fe0` | `sub_474FE0` | 615 | game | `enemy`: `yen_ai79` | src/ysf/enemy.h, src/ysf/enemy6.c |
 | `0x475250` | `Update_475250` | 282 | game | `enemy`: `yenemy_79` | src/ysf/enemy.c |
+| `0x475370` | `sub_475370` | 2589 | game | `enemy`: `yen_ai80` | src/ysf/enemy.h, src/ysf/enemy7.c |
+| `0x475d90` | `Update_475D90` | 282 | game | `enemy`: `yenemy_80` | src/ysf/enemy.c |
+| `0x475eb0` | `sub_475EB0` | 3920 | game | `enemy`: `yen_ai81` | src/ysf/enemy.h, src/ysf/enemy7.c |
+| `0x476e10` | `Update_476E10` | 282 | game | `enemy`: `yenemy_81` | src/ysf/enemy.c |
+| `0x476f30` | `sub_476F30` | 1304 | game | `enemy`: `yen_ai82` | src/ysf/enemy.h, src/ysf/enemy7.c |
+| `0x477450` | `rdata_ref_0046adf0_477450` | 282 | game | `enemy`: `yenemy_82` | src/ysf/enemy.c |
+| `0x477570` | `sub_477570` | 5866 | game | `enemy`: `yen_ai83` | src/ysf/enemy.h, src/ysf/enemy7.c |
+| `0x478c60` | `state83_of_42E310_478C60` | 983 | game | `enemy`: `yenemy_83` | src/ysf/enemy.c, src/ysf/enemy7.c |
+| `0x479040` | `sub_479040` | 2914 | game | `enemy`: `yen_ai84` | src/ysf/enemy.h, src/ysf/enemy7.c |
+| `0x479bc0` | `Update_479BC0` | 282 | game | `enemy`: `yenemy_84` | src/ysf/enemy.c |
 | `0x479ce0` | `sub_479CE0` | 313 | game | `damage`: `view_sees` | src/ysf/damage.c |
 | `0x479e20` | `gobase_init_479E20` | 165 | game | `textsub`: `gobase_init` | src/geffect.c |
 | `0x479ed0` | `coll_test_479ED0` | 775 | game | `damage`: `coll_test` | src/gactpush.c |

@@ -138,7 +138,7 @@ void yen_hop_up(gplayer *a, float v)
 }
 
 /* ---- the template ---- */
-enum { YF_STD, YF_STEP, YF_FALL, YF_CHILD, YF_NOSHADOW, YF_EGG, YF_CLAMPZ, YF_ZMIN, YF_YAW, YF_BURST, YF_RISE, YF_RISE2, YF_TRIO, YF_SHELL };              /* what a state has beside it (enemy.h) */
+enum { YF_STD, YF_STEP, YF_FALL, YF_CHILD, YF_NOSHADOW, YF_EGG, YF_CLAMPZ, YF_ZMIN, YF_YAW, YF_BURST, YF_RISE, YF_RISE2, YF_TRIO, YF_SHELL, YF_SHELL2, YF_PARTNER, YF_RAIN, YF_LANDS };              /* what a state has beside it (enemy.h) */
 typedef struct yen_row { uint8_t form; yen_ai_fn *ai; } yen_row;
 static const yen_row s_rows[85] = {
     [3] = { YF_STD, yai_hop },            /* YSF_0043d4e0 */
@@ -202,6 +202,20 @@ static const yen_row s_rows[85] = {
     [61] = { YF_TRIO, yen_ai61 },         /* YSF_0045fad0 */
     [62] = { YF_TRIO, yen_ai62 },         /* YSF_00461720 */
     [63] = { YF_SHELL, yen_ai63 },        /* YSF_00462750 */
+    [71] = { YF_SHELL2, yen_ai71 },       /* YSF_00470540 */
+    [72] = { YF_PARTNER, yen_ai72 },      /* YSF_004709b0 */
+    [73] = { YF_STD, yen_ai73 },          /* YSF_00471a90 */
+    [74] = { YF_STD, yen_ai74 },          /* YSF_00472bb0 */
+    [75] = { YF_STD, yen_ai75 },          /* YSF_00473610 */
+    [76] = { YF_RAIN, yen_ai76 },         /* YSF_00473b10 */
+    [77] = { YF_STD, yen_ai77 },          /* YSF_00474600 */
+    [78] = { YF_STD, yen_ai78 },          /* YSF_00474ec0 */
+    [79] = { YF_STD, yen_ai79 },          /* YSF_00475250 */
+    [80] = { YF_STD, yen_ai80 },          /* YSF_00475d90 */
+    [81] = { YF_STD, yen_ai81 },          /* YSF_00476e10 */
+    [82] = { YF_STD, yen_ai82 },          /* YSF_00477450 */
+    [83] = { YF_LANDS, yen_ai83 },        /* YSF_00478c60 */
+    [84] = { YF_STD, yen_ai84 },          /* YSF_00479bc0 */
 };
 
 /* state 13 below 1 HP: struck down out of the air. The first call the death and a throw (rnd in -2.5 .. 2.5, 0.1 up), 179 calls it slides on, dark from
@@ -246,11 +260,19 @@ static void fall(gplayer *a)
     a->ai.timer++;
 }
 
+/* a partner who is not along */
+static uint8_t stays(const gplayer *a)
+{
+    const int32_t *p = g_yaistep.party;
+    return (a->kind == 0x56 && !p[1]) || (a->kind == 0x57 && !p[0]) || (a->kind == 0x81 && !p[2]);
+}
+
 /* an enemy's update (Ys VI: gactor.c actor_shell): out of view it idles only in the AI's states 0, 1; frozen by 0x59373a, the cameras by 0x59373b */
 void yenemy_update(gplayer *a, int32_t state)
 {
     const yen_row *r = &s_rows[state];
-    if (r->form == YF_SHELL && !*g_yen.boss_on) {
+    const uint8_t still = r->form == YF_SHELL ? !*g_yen.boss_on : r->form == YF_SHELL2 ? !*g_yen.boss_on && !a->ai.parent : r->form == YF_PARTNER && stays(a);
+    if (still) {
         yactor_state1(a);
         return;
     }
@@ -270,6 +292,7 @@ void yenemy_update(gplayer *a, int32_t state)
                     mot_step(&a->spr, a);
                     if (rises) yen_rise_after(a, r->form == YF_RISE2);
                     else if (r->form == YF_BURST) yen_burst(a);
+                    else if (r->form == YF_RAIN && a->ai.timer3 && a->death_t > 253) a->death_t = 253;      /* until its cast is over */
                 }
                 if (r->form == YF_CHILD && (a->touch & 0x1200u) && !a->ai.timer2) {      /* its shell breaks off */
                     a->ai.timer2 = 1;
@@ -292,6 +315,7 @@ void yenemy_update(gplayer *a, int32_t state)
             hit_test(1, a, a->pos, a->yaw);
             act_tick(a);
             if (r->form == YF_EGG) yen_egg(a);
+            else if (r->form == YF_RAIN) yen_rain(a);
         } else actor_move(a);
         if (r->form == YF_CLAMPZ && *g_yen.ring) {
             if (a->pos[2] > 7.325f) a->pos[2] = 7.325f;
@@ -307,7 +331,14 @@ void yenemy_update(gplayer *a, int32_t state)
             if (-3.825f > p->pos[2]) p->pos[2] = -3.825f;
             if (9.325f < a->pos[0]) a->pos[0] = 9.325f;
             if (a->pos[2] < -3.825f) a->pos[2] = -3.825f;
-        } else if (r->form == YF_YAW) a->ai.turn0 = a->yaw;
+        } else if (r->form == YF_SHELL2 && *g_yen.ring) {
+            gplayer *p = g_ydmg.players[0];
+            if (79.3f < p->pos[2]) p->pos[2] = 79.3f;
+            if (56.925f > p->pos[2]) p->pos[2] = 56.925f;
+            if (79.3f < a->pos[2]) a->pos[2] = 79.3f;
+            if (a->pos[2] < 56.925f) a->pos[2] = 56.925f;
+        } else if (r->form == YF_LANDS) yen_lands(a);
+        else if (r->form == YF_YAW) a->ai.turn0 = a->yaw;
     }
     if (a == *g_yai.subject && !*g_yai.paused) {
         if (*g_yai.whole) {
