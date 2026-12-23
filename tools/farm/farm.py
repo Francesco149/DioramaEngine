@@ -133,11 +133,23 @@ def sync(a=None):
         rc(ssh(f"cd {wt()} && xargs -0 rm -f --", input=b"\0".join(sorted(gone))), "prune")
 
 
+def shell_env():
+    """flake.nix + flake.lock alone in a directory by content, the devshell kept from garbage collection by its profile there: `nix develop
+    path:TREE` copies the whole tree into /nix/store at every build (590 copies of ~50 MB filled the farm's system disk)"""
+    fs = {n: open(os.path.join(ROOT, n), "rb").read() for n in ("flake.nix", "flake.lock")}
+    d = f"{R}/flake/{hashlib.sha256(b''.join(fs.values())).hexdigest()[:12]}"
+    if ssh(f"test -e {d}/src/flake.lock").returncode:
+        rc(ssh(f"mkdir -p {d}/src"), "mkdir")
+        for n, data in fs.items():
+            stage_file(data, f"{d}/src/{n}")
+    return f"--profile {d}/profile path:{d}/src"
+
+
 def build(a):
     sync()
     ed = "ED=ysf " if os.environ.get("DE_ED") == "ysf" else ""
     cmd = shlex.join(a.cmd) if a.cmd else ed + "bash tools/rhost/build.sh"
-    rc(ssh(cap(12, f"cd {wt()} && nix develop path:{wt()} --command bash -c {shlex.quote(cmd)}")), "build")
+    rc(ssh(cap(12, f"cd {wt()} && nix develop {shell_env()} --command bash -c {shlex.quote(cmd)}")), "build")
     subprocess.run(["rsync", "-a", "-m", "--no-owner", "--no-group", "-e", " ".join(SSH), "--include=rhost*/", "--include=*.exe", "--include=*.map",
                     "--exclude=*", f"{HOST}:{wt()}/build/", os.path.join(ROOT, "build") + "/"])
 

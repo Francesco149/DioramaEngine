@@ -10,6 +10,7 @@ ROOT=${DE_FARM_ROOT:-/data/diorama}
 export WINEPREFIX=$ROOT/prefix-1080 WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=;d3dx9_43=n" HOME=$ROOT/home DISPLAY=:91 DE_FARM_ROOT=$ROOT
 export PATH=$ROOT/wine/bin:$ROOT/xorg/bin:$PATH LIBGL_ALWAYS_SOFTWARE=1
 SLOTS=${DE_FARM_SLOTS:-10}
+ulimit -c 0   # no core dumps: a crashed run says what it has to in rhost.log (16 of them took 0.7 GB of the system disk)
 display() {
     [ -e /tmp/.X11-unix/X91 ] && return 0
     ( flock 9; [ -e /tmp/.X11-unix/X91 ] || { systemd-run --quiet --unit=de-xvfb-1080 --collect "$ROOT/xorg/bin/Xvfb" :91 -screen 0 1920x1080x24 -nolisten tcp
