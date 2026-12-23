@@ -272,6 +272,13 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
   update or map load: shadow clean, D3D hash different in all 25 hybrids.
 - **All 25 scenarios run at 640 x 480**: every branch behind `rs_aspect_x(0) != 1.0` is unseen, also with the hybrid SAME on all. Twenty seconds: a `tmp-` scenario = `quit-title`'s trace + a line
   `{"ini": {"renderer": {"BackBufferWidth": "1280", "BackBufferHeight": "720"}}}` (800: the narrow strips). It found the title's side sprites at Ys VI's indices (0x26 / 0x27; Felghana 0x38 / 0x39).
+- **An enemy, end to end** (enemy1's 14 took one build and three fixes): its line in `docs/findings/ysf-enemy-states.tsv`; `tools/cap python3 tools/port/symdis.py VA` (the AI as statements;
+  check its `phi` lines and out-parameters in the listing); the pieces of `ysf/enemy.h` (`yen_start`, `yen_keep_out`, `yen_pick`, `yen_wants` + `yen_strike`, `yen_turn_away`, `yen_hop_up`,
+  `yen_fx` + `yen_rides`): most AIs are these with other numbers; its line in `s_rows` (`ysf/enemy.c`), a form of its own for what the update has beside the template; two rows in
+  `enemy.json`. `symdis.py` prints a float's own literal for a double of the same value: write `0.15f`; hex where no float has it.
+- Two errors the first build had, both of reading: `d > 10.56` taken for `<` in the second of two equal-looking tests, and `fsin` / `fcos` rounded to a float before the product (they give 64 bits
+  whatever the control word; retail multiplies st0 as it is: keep them `long double`).
+- A Python script beside `capstone` must not be called `dis.py`; `tools/cap` expands `$1` in an awk program (systemd-run): put it in a file.
 
 ## 8. Not yours
 
