@@ -8,6 +8,11 @@
 #include <stdint.h>
 #include <d3d9.h>
 #include "drawlist.h"
+#ifdef DE_GAME_YSF
+#define IMGTEX_FLARE 38                   /* .data 0x593b30 */
+#else
+#define IMGTEX_FLARE 37                   /* .data 0x5780f4 (g_imgtex[37]): the flare sprites' sheet */
+#endif
 
 typedef struct goxx_trail {               /* the GoXx object (0x260 bytes) in state 3 */
     uint8_t unk_000[0x50];

@@ -18,8 +18,8 @@
 #include "sysapi.h"
 
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
-#ifndef DE_GAME_YSF   /* Felghana: only anim_seek so far (the rest with scrcmd) */
 #define AF(T, a, off) (*(T *)((uint8_t *)(a) + (off)))   /* a field by its retail offset */
+#ifndef DE_GAME_YSF   /* Felghana: only anim_seek so far (the rest with scrcmd) */
 
 const struct scr_img scr_img[SCR_IMG_N] = {   /* .rdata 0x534590: (name, the texture's format kind) */
     { "t200a", 25 }, { "t210a", 25 }, { "t220a", 25 }, { "t220b", 25 }, { "t220c", 25 }, { "t220d", 25 }, { "t230a", 25 },
@@ -252,7 +252,8 @@ void sx_sub9(int32_t id, const float *at)
     xx_sub9_setup(x, spec);
 }
 
-/* FUN_004a18b0 (thiscall, retn 4): sub 9 (the live count 0x5b8fcc up); the spec's four dwords to +0x160; flag 0: +0x17C
+#endif
+/* FUN_004a18b0 / YSF_004ed060 (thiscall, retn 4): sub 9 (the live count 0x5b8fcc up); the spec's four dwords to +0x160; flag 0: +0x17C
  * 1.25, +0x180 0.125, +0x174 90, +0x188 1, +0x18C image texture 371, the four −1; flag 1: 0.85, 0.09, 112, 0.75, texture 482,
  * −96 (another flag: the spec's address — unreached); then +0x1C4 +0x1DC +0x1F8 +0x1FC 1 with the dwords +0x1F0 +0x1D4 +0x1B8
  * +0x19C; +0x170 the sub's live count & 3. EAX 9 */
@@ -291,7 +292,7 @@ uint32_t xx_sub9_setup(gxx *x, const uint32_t *spec)
     return x->sub;
 }
 
-/* FUN_004a1f30 (thiscall): sub 23 (the live count 0x5b9004 up); the 82 wakes' cool-downs cleared; the ripples' alpha 160, 96
+/* FUN_004a1f30 / YSF_004eede0 (thiscall): sub 23 (the live count 0x5b9004 up); the 82 wakes' cool-downs cleared; the ripples' alpha 160, 96
  * on the map "s_05\s_0551\" (0x440b30 — its record dereferenced unchecked, as retail). EAX the record */
 const uint8_t *xx_wakes_setup(gxx *x)
 {
@@ -305,6 +306,7 @@ const uint8_t *xx_wakes_setup(gxx *x)
     if ((int32_t)m == g_gload.visit->map) x->u.wakes.alpha = 96;
     return r;
 }
+#ifndef DE_GAME_YSF
 
 /* the bosses by pool (GP_BOSS1 .. GP_BOSS8, no sixth) and the arena maps each answers to (.rdata 0x5337d0; 0x5337c0,
  * 0x5337b0; 0x530f24; 0x5337a0; 0x533790, 0x533780; 0x533770, 0x533760; 0x533750, 0x533740) */

@@ -3,9 +3,15 @@
 #include "gxx.h"
 #include "fild.h"
 #ifdef DE_GAME_YSF   /* Felghana: only the two ripples and rs_rt_restore so far (the rest with the xx areas) */
+#include "crandom.h"
 #include "crt.h"
+#include "gcast.h"
+#include "gframe.h"
 #include "gmath.h"
 #include "gobj.h"
+#include "pacer.h"
+#include "rfx.h"
+#include "rgoxx.h"
 #include "rdevice.h"
 #include "rflush.h"
 #include "rparticles.h"
@@ -13,7 +19,6 @@
 #include "rtext.h"
 #include "rview.h"
 #include <string.h>
-static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 gxx_refs g_gxx;
 #else
 #include "retail_data.h"
@@ -108,6 +113,7 @@ gxx_calls g_gxx_calls = { hit_test, hit_test, gs_play, fx_spawn_v, status_cure, 
                           fx_attach_v, xx_sparkle, xx_drip, xx_sparkle, item_use, no_v, fx_spawn_v, no_v, no_v, no_mirror, shadow_decal,
                           shadow_blob };
 
+#endif
 static inline float xf32(long double x) { volatile float v = (float)x; return v; }
 static inline uint32_t fbits(float x) { uint32_t u; memcpy(&u, &x, 4); return u; }
 
@@ -153,7 +159,7 @@ static void drift_move(gxx *o, float drag)
     }
 }
 
-/* FUN_004a7bf0 (sub 0): a delay counts down on whole unfrozen sub-steps; then unfrozen it ages by the step — dead once
+/* FUN_004a7bf0 / YSF_004e2b80 (sub 0): a delay counts down on whole unfrozen sub-steps; then unfrozen it ages by the step — dead once
  * end ≤ t (NaN: alive) — and drifts; drawing, its record on its layer (the texture's key, the halved depth key) */
 void xx_drift_update(gxx *o)
 {
@@ -177,7 +183,7 @@ void xx_drift_update(gxx *o)
     r->arg = (uint32_t)(uintptr_t)o;
 }
 
-/* FUN_004a7250 (sub 19): sub 0 at other offsets, on layer 11 with the plain depth key */
+/* FUN_004a7250 / YSF_004edb80 (sub 19): sub 0 at other offsets, on layer 11 with the plain depth key */
 void xx_puff_update(gxx *o)
 {
     gxx_puff *d = &o->u.puff;
@@ -208,6 +214,9 @@ static void floor_hit(gxx *o, gplayer *p)
     const float dy = xf32((long double)p->ground_y - o->pos[1]);
     if (!((long double)f->end - 50.0 > f->t)) return;
     const float ady = xf32(__builtin_fabsl(dy));
+#ifdef DE_GAME_YSF
+    if (!p->on_ground) return;
+#endif
     if (!(ady < 0x1.99999ap-5)) return;                                 /* .rdata 0x52fea0: (double)0.05f */
     const float dx = xf32((long double)p->pos[0] - o->pos[0]);
     const float dz = xf32((long double)p->pos[2] - o->pos[2]);
@@ -222,7 +231,7 @@ static void floor_hit(gxx *o, gplayer *p)
     }
 }
 
-/* FUN_004a32a0 (sub 4): a delay counts down on whole unfrozen sub-steps; then unfrozen it ages by the step — dead once
+/* FUN_004a32a0 / YSF_004e9940 (sub 4): a delay counts down on whole unfrozen sub-steps; then unfrozen it ages by the step — dead once
  * end ≤ t unless kept — and, hitting, on a whole sub-step each player standing on it is marked (white: every actor leaves
  * white footprints for 55 frames; else the footprints take its colour and the player leaves 45 of them); drawing, its triangles go to the scene's list (as many as the
  * list has room for: dead at none), each vertex's alpha its weight × the alpha (faded in over the first 6, out over the last
@@ -239,7 +248,11 @@ void xx_floor_update(gxx *o)
         f->t = t;
         if (f->end <= t && !f->keep) { xx_dies(o); return; }           /* fcompp end, t: jp (NaN: alive) */
         if (f->hits && *g_gxx.whole)
+#ifdef DE_GAME_YSF
+            for (int k = 0; k < 1; k++)
+#else
             for (int k = 0; k < 3; k++)
+#endif
                 if (g_gxx.players[k]) floor_hit(o, g_gxx.players[k]);
     }
     if (!*g_gxx.follow) return;
@@ -266,6 +279,7 @@ void xx_floor_update(gxx *o)
     memcpy(dst, f->verts, 72u * n);
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004b7d00 (sub 14): on whole unfrozen sub-steps its count goes down (held at 45 while hold; dead at 0); drawing, its
  * record on layer 13 (key 0x06800000, 0) */
 void xx_banner_update(gxx *o)
@@ -342,13 +356,17 @@ void xx_attack_update(gxx *o)
     g_gxx_calls.hit_attack(1, o, NULL, 0.0f);
 }
 
-/* FUN_004a3eb0 (sub 20): on whole sub-steps (frozen or not) its count goes up — reaching end[0] the second phase, end[1]
+#endif
+/* FUN_004a3eb0 / YSF_004edfa0 (sub 20): on whole sub-steps (frozen or not) its count goes up — reaching end[0] the second phase, end[1]
  * back to the start when looping, else dead —; drawing, the light's colour, terms a and b at s = (n − start) / dur of the
  * phase (unsigned) from key k to k + 1 (0x436240) */
 void xx_light_update(gxx *o)
 {
     gxx_light *l = &o->u.light;
     if (*g_gxx.whole) {
+#ifdef DE_GAME_YSF
+        if (l->follow) memcpy(o->pos, g_gxx.players[0]->pos, 12);
+#endif
         const uint32_t n = ++l->n;
         if (n >= l->end[0]) {
             l->phase = 1;
@@ -373,6 +391,7 @@ void xx_light_update(gxx *o)
     rs_light_set((int32_t)l->light, o->pos, c, ta, tb);
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004a19d0 (sub 18: a healing spring; a C++ EH frame for its function-static, a /GS cookie): on whole unfrozen
  * sub-steps, cooling down (+0x160) it counts down; else with the player within 1.4 of it in xz (dx² + dz² < (double)1.96f,
  * NaN: out — out, the inside flag 0x579ce8 cleared) and |dy + 1| < 0.5 (a float): entering, the flag set and sound 18; the
@@ -436,6 +455,7 @@ void xx_spring_update(gxx *o)
     }
 }
 
+#endif
 /* subs 3 and 5's motion: pos += vel × step (each product a float) */
 static void vel_move(gxx *o)
 {
@@ -475,7 +495,7 @@ static void trail_bounce(gxx *o, const gray *ray)
     o->vel[1] = xf32((long double)b * o->vel[1]);
 }
 
-/* FUN_004a9a20 (sub 3): a delay counts down on whole unfrozen sub-steps; then unfrozen it ages by the step — dead once
+/* FUN_004a9a20 / YSF_004e80c0 (sub 3): a delay counts down on whole unfrozen sub-steps; then unfrozen it ages by the step — dead once
  * end ≤ t (NaN: alive) —, on a whole sub-step (unless skipped: more than 12 live sub-3 objects skip 1, more than 20 skip 2)
  * a ray from hist[0] to it (0x429160, cast 0x437bd0) bounces it off what it hits and hist[0] takes its position, the
  * history shifts (hist[1] its position); it moves and falls (vy −= 0.0075 × the step); drawing, its record on layer 11
@@ -526,7 +546,7 @@ void xx_trail_update(gxx *o)
     r->arg = (uint32_t)(uintptr_t)o;
 }
 
-/* FUN_004aaf70 (sub 5): unfrozen — it copies the followed object's position (dropping it once dead); on a whole sub-step its
+/* FUN_004aaf70 / YSF_004ea670 (sub 5): unfrozen — it copies the followed object's position (dropping it once dead); on a whole sub-step its
  * count goes up (dead at frames), the peak ± 0.05 over the first / last 20, and with the test each 4th the eye → follow_pos
  * ray (0x429160 from the eye itself, cast 0x437bd0) sets occluded; over the first 20 the peak + 0.05 × the step (to 1); the
  * intensity ± 0.075 × the step (up on screen and not occluded) within [0, peak]; it moves —; drawing, its record on layer
@@ -577,13 +597,13 @@ void xx_flare_update(gxx *o)
     if (!*g_gxx.follow) return;
     drawrec_cb *r = draw_alloc(11, 0, 36);
     if (!r) return;
-    r->h.key0 = (int32_t)(uintptr_t)g_imgtex[37];                       /* .data 0x5780f4 (rgoxx.c IMGTEX_FLARE) */
+    r->h.key0 = (int32_t)(uintptr_t)g_imgtex[IMGTEX_FLARE];                       /* .data 0x5780f4 (rgoxx.c IMGTEX_FLARE) */
     r->h.key1 = 0;
     r->fn = g_gxx.cb_flare;
     r->arg = (uint32_t)(uintptr_t)o;
 }
 
-/* FUN_004ab220 (sub 8): the draw flag read first; unfrozen — with a rate (NaN too) it moves: at s ≥ 1 (x, y) = to and the
+/* FUN_004ab220 / YSF_004eb920 (sub 8): the draw flag read first; unfrozen — with a rate (NaN too) it moves: at s ≥ 1 (x, y) = to and the
  * rate, s are 0, else (x, y) from → to by s (eased unless linear: ease01) and s += rate × step —; then it fades in (alpha
  * + fade_speed × 0.02 × step, to 1) or out (dead at alpha ≤ 0: no record); drawing, its record on layer 13 (key the
  * order's low 24 bits + 0x0A000000, 0) */
@@ -630,7 +650,7 @@ void xx_pic_update(gxx *o)
     r->arg = (uint32_t)(uintptr_t)o;
 }
 
-/* FUN_004a4100 (sub 22): unfrozen, with a player 0 — busy (0x5a1d38 + 0x5a1d3c): it lets go (flags16c bit 18 off, +0x925
+/* FUN_004a4100 / YSF_004eea00 (sub 22): unfrozen, with a player 0 — busy (0x5a1d38 + 0x5a1d3c): it lets go (flags16c bit 18 off, +0x925
  * set, k 0); else d = |0x4e5b90(the stick's angle, angle)|; off (k = 0: NaN is on), a player on the foot (|Δy| < 0.2 of its
  * ground height, Δx² + Δz² < 0.0625) holding the stick within π/4 starts it (k 0.01, bit 18 on, +0x925 clear); on (bit 18
  * on, +0x925 clear), the stick held moves k (within π/4 up to 1, else down: at ≤ 0.1 off, bits 18 and 12 off), and while k
@@ -715,6 +735,7 @@ void xx_climb_update(gxx *o)
     p->vel[2] = 0.0f;
 }
 
+#ifndef DE_GAME_YSF
 /* ---- subs 1, 23, 26 and their leaves ---- */
 #endif
 
@@ -1195,7 +1216,8 @@ draw:
     }
 }
 
-/* FUN_004ac700 (sub 23: wakes along a river; `and esp, ~7`): unfrozen, with the first live GoMesh's model holding at least
+#endif
+/* FUN_004ac700 / YSF_004eee40 (sub 23: wakes along a river; `and esp, ~7`): unfrozen, with the first live GoMesh's model holding at least
  * 24 materials (unsigned), each of the 82 path points: cooling it counts down; else when materials 22 / 23's phase gives
  * frac(phase + 0.525 − z / 10 − x / 200) (fmod 1, + 1 below 0) under 0.075 for either — a turned ripple at (x, −1.25, z),
  * toward the next point by random_range(0, 0.25) (not the last), z − d (d 0 when calm, else (1 − 10 × the last such frac)
@@ -1256,6 +1278,7 @@ void xx_wakes_update(gxx *o)
     }
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004a20d0 (sub 26: a mirror): drawing, with the mesh "kagami123" (else "kagami0") live and colliding — the height taken
  * from the mesh at the first draw (h below 0; NaN kept), placed at the mesh 0.25 lower; its target bound (0x4b9f70; failing:
  * nothing more), every material of the mesh's model reset (m4 −1, m8 0x5076, mc 1), the reflection drawn into it (0x4ba010,

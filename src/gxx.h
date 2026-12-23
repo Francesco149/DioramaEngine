@@ -154,6 +154,9 @@ typedef struct gxx_light {                /* sub 20: the scene's point light `li
     uint32_t phase;                       /* +0x1B0 0 (key 0 → 1) until n reaches end[0], then 1 (key 1 → 2) */
     uint32_t end[2];                      /* +0x1B4 */
     uint32_t start[2];                    /* +0x1BC … from start[k] */
+#ifdef DE_GAME_YSF
+    uint8_t follow;                       /* +0x1C4 at the player */
+#endif
 } gxx_light;
 
 typedef struct gxx_trail {                /* sub 3 (rgoxx.h goxx_trail: its draw's view) */

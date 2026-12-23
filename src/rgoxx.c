@@ -17,7 +17,6 @@
 #include "retail_data.h"
 
 #define DEV (g_rd->dev)
-#define IMGTEX_FLARE 37                   /* .data 0x5780f4 (g_imgtex[37]): the flare sprites' sheet */
 
 /* .rdata 0x535f68..0x537368, one block: [0, 256) the root's exponent by the input's exponent (the sign bit
  * included: a negative input indexes on into the next table), [256, 768) the root's mantissa base by the
@@ -268,7 +267,7 @@ static void set_tex0(IDirect3DBaseTexture9 *t)
     IDirect3DDevice9_SetTexture(DEV, 0, t);
 }
 
-/* FUN_004a5410: state 3's trail — a strip of three vertex pairs, at hist[1], hist[3] and hist[9], each ± width ×
+/* FUN_004a5410 / YSF_004e8650: state 3's trail — a strip of three vertex pairs, at hist[1], hist[3] and hist[9], each ± width ×
  * the unit of d × (the camera's forward, view_t row 3: 0x5da7a0), d a step of three history entries: hist[1] −
  * hist[4] at hist[1] (normalized by FUN_004039a0), hist[0] − hist[3] at hist[3] and hist[6] − hist[9] at hist[9]
  * (the same normalize inlined, 0x4a56ea..0x4a5795); u 0 (+) / 1 (−), v 0, 0.5, 1; every colour white under the
@@ -350,7 +349,7 @@ void goxx_trail_draw(drawrec *r, goxx_trail *o)
     IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 6 - 2);
 }
 
-/* FUN_004a5960: state 5's lens flare — the light through m880 (D3DXVec3Transform, divided by w: backbuffer pixels);
+/* FUN_004a5960 / YSF_004ea920: state 5's lens flare — the light through m880 (D3DXVec3Transform, divided by w: backbuffer pixels);
  * onscreen = both coordinates, truncated to 64 bits, below the backbuffer's size as unsigned low dwords. Its distance D
  * from the centre (y scaled by the half width / half height; the table root) gives the strength a = (1.25 − D / (half
  * width × √2)) × intensity: none at a ≤ 0 (0x4a5aff jnp: unordered draws), clamped to 1; the line's scale 2 − D /

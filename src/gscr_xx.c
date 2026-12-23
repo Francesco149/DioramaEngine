@@ -210,9 +210,8 @@ void xx_item_drop(int32_t item, int32_t water, const float *at)
     s.pos[2] = at[2];
     xx_item_setup(x, &s);
 }
-#ifndef DE_GAME_YSF
 
-/* FUN_004a1730 (thiscall): sub 5, a flare — following the spec's object (its position) or the spec's point, frames, the
+/* FUN_004a1730 / YSF_004ea5f0 (thiscall): sub 5, a flare — following the spec's object (its position) or the spec's point, frames, the
  * occlusion test; the object's position and velocity from the spec */
 void xx_flare_setup(gxx *x, const gxx_flare_spec *s)
 {
@@ -228,7 +227,7 @@ void xx_flare_setup(gxx *x, const gxx_flare_spec *s)
     memcpy(x->vel, s->vel, 12);
 }
 
-/* FUN_004a1f90 (thiscall): sub 24 — 11 dwords from the spec; yaw = atan2(p[6] − p[2], p[4] − p[0]) (_CIatan2; each a float)
+/* FUN_004a1f90 / YSF_004ef170 (thiscall): sub 24 — 11 dwords from the spec; yaw = atan2(p[6] − p[2], p[4] − p[0]) (_CIatan2; each a float)
  * + π (qword 0x5311f8) */
 void xx_s24_setup(gxx *x, const float *spec)
 {
@@ -242,6 +241,7 @@ void xx_s24_setup(gxx *x, const float *spec)
     d->yaw = xf32((long double)a + 0x1.921fb60000000p+1);
 }
 
+#ifndef DE_GAME_YSF
 /* FUN_004a1ff0 (thiscall): sub 25, the floor shadow — its model "…10_yukakage.ymo" (.rdata 0x534a58; 0x4e7f80(15, 2)), scale
  * 1, the mesh's name kept (strcpy); at the mesh (0x43eba0) its position */
 void xx_shade_setup(gxx *x, const char *mesh)
@@ -257,7 +257,8 @@ void xx_shade_setup(gxx *x, const char *mesh)
     if (m) memcpy(x->pos, m->pos, 12);
 }
 
-/* FUN_004a4070 (thiscall): sub 22, a climb — 44 bytes from the spec; rate 0.05 (qword 0x52fea0) / |b − a| (each a float;
+#endif
+/* FUN_004a4070 / YSF_004ee970 (thiscall): sub 22, a climb — 44 bytes from the spec; rate 0.05 (qword 0x52fea0) / |b − a| (each a float;
  * 0x403940); the angle and the yaw from degrees (truncated, 0x446eb0) */
 void xx_climb_setup(gxx *x, const float *spec)
 {
@@ -273,6 +274,7 @@ void xx_climb_setup(gxx *x, const float *spec)
     c->angle = xf32(ang_from_deg(crt_ftol(c->angle)));
     c->yaw = xf32(ang_from_deg(crt_ftol(c->yaw)));
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_004a7a30 (thiscall): sub 26, the mirror — its height −100 (.rdata 0x5315a0) until drawn; its render target (+0x160,
  * 0x4b9e00: 64 × 64, 2.5, 2.5, 0.01, 128); made: its texture → 0x5e6190; EAX the target's HRESULT */

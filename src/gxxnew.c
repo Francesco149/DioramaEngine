@@ -204,9 +204,8 @@ const float *xx_drift_setup(gxx *x, const gxx_drift_spec *s)
     d->v[3].v = xf32(uv[3]);
     return uv;
 }
-#ifndef DE_GAME_YSF
 
-/* FUN_004a1540: sub 3 (the bouncing trail) from its spec, counted ([3]) — the point; the velocity (dwords) or (fcos(angle)
+/* FUN_004a1540 / YSF_004e7ed0: sub 3 (the bouncing trail) from its spec, counted ([3]) — the point; the velocity (dwords) or (fcos(angle)
  * × speed, vy, fsin(angle) × speed); tex / mode, the colour's low 24 bits, the delay byte, end, width × 0.5; the 11 history
  * entries the point (dwords); EAX: pos z's bits (its last copy) */
 uint32_t xx_trail_setup(gxx *x, const gxx_trail_spec *s)
@@ -234,7 +233,7 @@ uint32_t xx_trail_setup(gxx *x, const gxx_trail_spec *s)
     return r;
 }
 
-/* FUN_004a1d30: sub 19 (the puff) from its spec, counted ([19]) — the point and velocity (dwords), key / mode, the colour's
+/* FUN_004a1d30 / YSF_004eda00: sub 19 (the puff) from its spec, counted ([19]) — the point and velocity (dwords), key / mode, the colour's
  * low 24 bits, the delay, t 0, drag / end / depth, fcos / fsin of the angle (each a float), the keys, the alpha keys × the
  * colour's alpha byte, the sizes, the strip's uv (as sub 0, 24-byte vertices); EAX the spec's rectangle pointer (NULL as
  * given) */
@@ -278,7 +277,6 @@ const float *xx_puff_setup(gxx *x, const gxx_puff_spec *s)
     return s->uv;
 }
 
-#endif
 /* FUN_004aa2c0 / YSF_004e95f0: sub 4 (a ground decal) from its spec, counted ([4]) — a ray from the spec's point down 5 (the function
  * static 0x5b9040, set once under the guard 0x5b904c) cast at the meshes' col_c (0x437bd0); none: dead (state bit 1, flags
  * bit 7 cleared). Else at the hit: list / mode / colour / delay / keep / white / hits, end, the ground's normal; alpha the

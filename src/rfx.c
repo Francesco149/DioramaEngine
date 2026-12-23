@@ -133,7 +133,8 @@ void sky_draw(drawrec *r, rsky *s)
     }
 }
 
-/* FUN_004a2c90 (thiscall): the particle's quad at scale s — every vertex's colour rgb | (int64)floor(alpha) << 24,
+#endif
+/* FUN_004a2c90 / YSF_004e2a80 (thiscall): the particle's quad at scale s — every vertex's colour rgb | (int64)floor(alpha) << 24,
  * corners ±(sx·s, sy·s) as 0x4b7b10's */
 static void particle_quad(rfx_particle *p, float s, float alpha)
 {
@@ -158,7 +159,7 @@ static void particle_quad(rfx_particle *p, float s, float alpha)
     p->v[3].y = m;
 }
 
-/* FUN_004a47c0: a particle — the phase by its time (k1 / k2 compares taking the later phase when unordered: 0x4a47e4,
+/* FUN_004a47c0 / YSF_004e2d50: a particle — the phase by its time (k1 / k2 compares taking the later phase when unordered: 0x4a47e4,
  * 0x4a4803), alpha and size interpolated between the phase's keys, the quad (0x4a2c90) at its position + depth × the
  * camera's forward, facing the camera (the billboard) or turned by the view's yaw; its render mode and texture, VB 2
  * with the material shader for the mode's additive bit, one strip */
@@ -208,7 +209,6 @@ void fx_particle_draw(drawrec *r, rfx_particle *p)
     if (d3dvbuf_put2(vb, p->v, 4, &start)) IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 2);
 }
 
-#endif
 /* FUN_004905b0 / YSF_004b5ca0: GoPopup's band — per pair of triangles the heights base + s, s = sin(t · π/32) below t 16 (0x4901a0), else 1
  * rising as 2 − cos((t − (n + 30)) · 3π/72) (0x4901b0) once t reaches n + 30 (unordered: 0x490647 the cosine branch,
  * 0x490679 keeps 1); t falls by 2 a pair. Every vertex coloured rgb under the alpha factor's byte; at its position
@@ -262,9 +262,8 @@ void popup_draw(drawrec *r, rpopup *w)
     d3dvbuf_unlock(vb);
     IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLELIST, start, n);
 }
-#ifndef DE_GAME_YSF
 
-/* FUN_004a4a00: the standing sprite — at its position lifted 0.1 (nearer the camera by 0.15 of its forward unless
+/* FUN_004a4a00 / YSF_004e4ee0: the standing sprite — at its position lifted 0.1 (nearer the camera by 0.15 of its forward unless
  * `back`; back and not `lit`: RGB halved) and 0.075 of the camera's up, facing the camera; corners' heights as y, z 0;
  * the render mode through the material shader, VB 2, one strip */
 void fx_bill_draw(drawrec *r, rfx_bill *b)
@@ -307,7 +306,7 @@ void fx_bill_draw(drawrec *r, rfx_bill *b)
     if (d3dvbuf_put2(vb, b->v, 4, &start)) IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 2);
 }
 
-/* FUN_004a4c20: its shadow — the quad laid flat (y 0, the corners' heights as z, the shadow colour, 5th dword 0) at
+/* FUN_004a4c20 / YSF_004e5130: its shadow — the quad laid flat (y 0, the corners' heights as z, the shadow colour, 5th dword 0) at
  * (x, ground, z) nearer the camera by 0.15 of its forward; render mode 0x4646, shader pair 3 + VB 2, one strip */
 void fx_bill_shadow_draw(drawrec *r, rfx_bill *b)
 {
@@ -336,7 +335,6 @@ void fx_bill_shadow_draw(drawrec *r, rfx_bill *b)
     if (d3dvbuf_put2(vb, b->v, 4, &start)) IDirect3DDevice9_DrawPrimitive(DEV, D3DPT_TRIANGLESTRIP, start, 2);
 }
 
-#endif
 /* FUN_004429d0 / YSF_00427410: a screen flash — diffuse and specular RGB under the alpha factor's byte; render mode 0x40, no texture,
  * the fixed-function path (vertex shader off, FVF 0xC4), VB 4, one pre-transformed strip */
 void flash_draw(drawrec *r, rflash *f)

@@ -14,6 +14,7 @@
   "yai_hop": {"va": "0x43d130", "args": ["s0"], "pops": 4}
  },
  "binds": {
+  "g_yaistep_calls.burst": "port:yxx_fan",
   "g_yaistep_calls.blood": "port:yxx_blood",
   "g_yaistep_calls.blood_dead": "port:yxx_blood",
   "g_yaistep_calls.items": "port:xx_items",
@@ -33,8 +34,7 @@
  },
  "gates": {
   "g_yaistep_calls.state": {"site": "0x42e31d", "in": "0x42e310", "off": "-0x4", "to": "arg0", "args": ["-", "ecx"]},
-  "g_yaistep_calls.burst": {"site": "0x43c29f", "in": "0x43bfb0", "off": "8:0x7c", "to": "0x4edd50", "args": ["esi", "s0", "s1", "s2", "s3"]},
-  "g_yaistep_calls.pickups": {"site": "0x43c47d", "in": "0x43bfb0", "off": "8:0x7c", "to": "0x4e56e0", "args": ["ecx", "edx", "s0", "s1", "s2", "s3", "s4"]},
+    "g_yaistep_calls.pickups": {"site": "0x43c47d", "in": "0x43bfb0", "off": "8:0x7c", "to": "0x4e56e0", "args": ["ecx", "edx", "s0", "s1", "s2", "s3", "s4"]},
   "g_yaistep_calls.ach_3d": {"site": "0x43b6b0", "in": "0x43b520", "off": "0x14", "to": "0x5033c0", "args": []},
   "g_yaistep_calls.ach_36": {"site": "0x43b6c3", "in": "0x43b520", "off": "0x14", "to": "0x503200", "args": []},
   "g_yaistep_calls.ach_kill": {"site": "0x43b6ca", "in": "0x43b520", "off": "0x14", "to": "0x5032c0", "args": []},
