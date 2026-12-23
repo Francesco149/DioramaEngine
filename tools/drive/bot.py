@@ -414,8 +414,10 @@ class Box:
 
 class Nav:
     """a grid (S units) over the room's collision (walkmap.room): nodes = (i, j, floor height), 8 neighbours; a step up ≤ UP, a drop ≤
-    DROP; walls between knee and head height block; jumps (≤ JUMPUP up, ≤ JUMPLEN across) at a price"""
+    DROP; walls between knee and head height block; jumps (≤ JUMPUP up, ≤ JUMPLEN across) at a price. JUMP = 2: Felghana's double
+    jump (measured: X*12 .*3 X*12 rises 5.8 against a plain jump's 2.95), DJUMPUP / DJUMPLEN, at a higher price"""
     S, UP, JUMPUP, JUMPLEN = 0.5, 0.75, 2.4, 5.0
+    DJUMPUP, DJUMPLEN = 6.1, 7.0
 
     def __init__(self, WM, geo, drop=1.0, jump=False, avoid=()):
         self.WM, self.drop, self.jump = WM, drop, jump
@@ -555,24 +557,26 @@ class Nav:
                                     heapq.heappush(openq, (cost + est(t), n, t))
                                 break
                     if not ok and self.jump:
-                        for k in range(1, int(self.JUMPLEN / ln) + 1):
+                        up, far = (self.DJUMPUP, self.DJUMPLEN) if self.jump == 2 else (self.JUMPUP, self.JUMPLEN)
+                        for k in range(1, int(far / ln) + 1):
                             c = (i + di * k, j + dj * k)
-                            if self.blocked(c, h + self.JUMPUP):
+                            if self.blocked(c, h + up):
                                 break
                             for v in self.fl.get(c, ()):
-                                if h - 6 <= v <= h + self.JUMPUP and not self.blocked(c, v) and (k > 1 or v > h + self.UP or v < h - self.drop):
+                                if h - 6 <= v <= h + up and not self.blocked(c, v) and (k > 1 or v > h + self.UP or v < h - self.drop):
                                     t = (c[0], c[1], v)
-                                    cost = gc + ln * k + 6
+                                    cost = gc + ln * k + (12 if v > h + self.JUMPUP or ln * k > self.JUMPLEN else 6)
                                     if cost < g.get(t, 1e18):
                                         g[t], prev[t] = cost, cur
                                         heapq.heappush(openq, (cost + est(t), n, t))
         return None
 
 
-LADDER = ((1.0, False), (2.3, False), (1.0, True), (4.5, False), (4.5, True), (9.0, True))
+LADDER = ((1.0, False), (2.3, False), (1.0, True), (4.5, False), (4.5, True), (9.0, True), (4.5, 2), (9.0, 2))
 
 
-def go(w, geo_of, goal, est, avoid=(), drop=None, jump=False, maxf=4000, fightr=0.0, until=None, verbose=True, fight_kw=None, npcs=True):
+def go(w, geo_of, goal, est, avoid=(), drop=None, jump=False, maxf=4000, fightr=0.0, until=None, verbose=True, fight_kw=None, npcs=True,
+       djump=False):
     """walk to a node where GOAL holds; GEO_OF() = the room's geometry now. → 'there' | 'map' | 'locked' | 'text' | 'no path' | 'stuck' | …"""
     WM, geo = geo_of()
     nav = Nav(WM, geo, drop or 1.0, jump, avoid)
@@ -592,13 +596,13 @@ def go(w, geo_of, goal, est, avoid=(), drop=None, jump=False, maxf=4000, fightr=
         st = nav.near(w.x, w.y - WM.FEET, w.z)
         if not st:
             return "off the map"
-        for nav.drop, nav.jump in LADDER if ladder else ((drop, jump),):   # stairs first; then ledges to drop from; then jumps
+        for nav.drop, nav.jump in [s for s in LADDER if djump or s[1] != 2] if ladder else ((drop, jump),):   # stairs first; then ledges to drop from; then jumps
             path = nav.path(st, goal, est)
             if path:
                 break
         if ladder and path and (nav.drop, nav.jump) != LADDER[0] and (nav.drop, nav.jump) != said:
             said = nav.drop, nav.jump
-            print(f"  [f{w.frame}: the way needs drops of up to {nav.drop:g}" + (" and jumps]" if nav.jump else "]"))
+            print(f"  [f{w.frame}: the way needs drops of up to {nav.drop:g}" + (" and double jumps]" if nav.jump == 2 else " and jumps]" if nav.jump else "]"))
         if not path:
             c = nav.closest[1]
             print(f"  no path: the nearest reachable point is ({nav.pos(c)[0]:.1f}, y{c[2]:.1f}, {nav.pos(c)[1]:.1f}), {nav.closest[0]:.1f} short")
@@ -633,12 +637,14 @@ def go(w, geo_of, goal, est, avoid=(), drop=None, jump=False, maxf=4000, fightr=
             if seg_jump:
                 q = pts[i + 1]
                 hop = X if q[2] > pts[i][2] - 0.5 or math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]) > 2.6 else 0   # else: walk off
+                dbl = nav.jump == 2 and hop and (q[2] - pts[i][2] > nav.JUMPUP or math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]) > nav.JUMPLEN)
                 for _ in range(2):                               # line up on the take-off cell, facing the landing
                     w.step(pad(q[0] - w.x, q[1] - w.z, w.yaw), 2)
-                for t in range(18):
+                for t in range(32 if dbl else 18):
                     dq = math.hypot(q[0] - w.x, q[1] - w.z)
-                    w.step((pad(q[0] - w.x, q[1] - w.z, w.yaw) if dq > 0.3 else 0) | (hop if t < 5 else 0), 3)
-                    if w.map != m0 or w.locked or w.x is None or (t > 5 and dq < 0.5 and abs(w.y - WM.FEET - q[2]) < 0.3):
+                    press = hop if (t < 4 or 5 <= t < 9 if dbl else t < 5) else 0      # (double: X 12 frames, up 3, 12 again)
+                    w.step((pad(q[0] - w.x, q[1] - w.z, w.yaw) if dq > 0.3 else 0) | press, 3)
+                    if w.map != m0 or w.locked or w.x is None or (t > (10 if dbl else 5) and dq < 0.5 and abs(w.y - WM.FEET - q[2]) < 0.3):
                         break
                 if w.map == m0 and w.x is not None and abs(w.y - WM.FEET - q[2]) > 1.0:
                     fails += 1

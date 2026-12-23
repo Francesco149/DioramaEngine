@@ -3557,7 +3557,7 @@ def cmd_go(a):
             x, z = nav0.pos(n)
             return max(0.0, math.hypot(x - gx, z - gz) - tol)
     kw = dict(tries=a.tries, magic=a.magic)
-    why = B.go(w, geo, goal, est, avoid=[b[0] for b in boxes.values()], drop=a.drop, jump=a.jump, maxf=a.max, fightr=a.fight, fight_kw=kw)
+    why = B.go(w, geo, goal, est, avoid=[b[0] for b in boxes.values()], drop=a.drop, jump=a.jump, maxf=a.max, fightr=a.fight, fight_kw=kw, djump=ED == "ysf")
     if why == "there" and box:
         n0 = w.map
         for side in (0, 5, -10, 15, -20):                       # on into the box until the map changes; a door ajar of the line: aside
