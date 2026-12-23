@@ -1485,6 +1485,8 @@ def cmd_diff(a):
         for k in diff[:a.show]:
             print(f"  block {k:08x}: {A.get(k, '-')} vs {B.get(k, '-')}")
         print(f"{len(diff)} differing block(s) of {len(A)}")
+        if not diff:   # 32-bit FNV: an even number of flipped top bits in one block cancels (leg ta-bosses: 3.0 and -3.0 swapped)
+            print("(equal sums with another state_sem = sign bits, two in a block: --dump-at end on both runs, then diff the state_end.rhs)")
         return 1 if diff else 0
     import rhs
     rows = rhs.diff(a.a, a.b, show=a.show)

@@ -137,10 +137,10 @@ gplayer *yactor_spawn(int32_t kind, uint32_t x, uint32_t y, uint32_t z, int32_t 
     memcpy(at, p, 12);
     actor_place(a, at, ang_from_deg(deg));
     enemy_stats(a, (uint32_t)rec_i(r, 0x60) - 14u, level);
-    a->wander.box[2] = -3.0f;
-    a->wander.box[0] = -3.0f;
+    a->wander.box[2] = -3.0f;                                         /* 0x562d5c */
+    a->wander.box[0] = 3.0f;                                          /* 0x562d58: x from 3 to -3, as Ys VI's */
     a->wander.box[5] = 3.0f;
-    a->wander.box[3] = 3.0f;
+    a->wander.box[3] = -3.0f;
     a->wander.stand = 0;
     memset(&a->ai, 0, sizeof a->ai);
     a->ai.unk_79c = 1;
