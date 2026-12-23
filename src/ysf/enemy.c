@@ -138,7 +138,7 @@ void yen_hop_up(gplayer *a, float v)
 }
 
 /* ---- the template ---- */
-enum { YF_STD, YF_STEP, YF_FALL, YF_CHILD, YF_NOSHADOW, YF_EGG, YF_CLAMPZ, YF_ZMIN, YF_YAW, YF_BURST, YF_RISE, YF_RISE2, YF_TRIO, YF_SHELL, YF_SHELL2, YF_PARTNER, YF_RAIN, YF_LANDS, YF_ZMIN17, YF_DUEL };              /* what a state has beside it (enemy.h) */
+enum { YF_STD, YF_STEP, YF_FALL, YF_CHILD, YF_NOSHADOW, YF_EGG, YF_CLAMPZ, YF_ZMIN, YF_YAW, YF_BURST, YF_RISE, YF_RISE2, YF_TRIO, YF_SHELL, YF_SHELL2, YF_PARTNER, YF_RAIN, YF_LANDS, YF_ZMIN17, YF_DUEL, YF_CALLS };              /* what a state has beside it (enemy.h) */
 typedef struct yen_row { uint8_t form; yen_ai_fn *ai; } yen_row;
 static const yen_row s_rows[85] = {
     [3] = { YF_STD, yai_hop },            /* YSF_0043d4e0 */
@@ -202,11 +202,13 @@ static const yen_row s_rows[85] = {
     [61] = { YF_TRIO, yen_ai61 },         /* YSF_0045fad0 */
     [62] = { YF_TRIO, yen_ai62 },         /* YSF_00461720 */
     [63] = { YF_SHELL, yen_ai63 },        /* YSF_00462750 */
+    [64] = { YF_STD, yen_ai64 },          /* YSF_00464e80 */
     [65] = { YF_STD, yen_ai65 },          /* YSF_00465220 */
     [66] = { YF_STD, yen_ai66 },          /* YSF_004655d0 */
     [67] = { YF_ZMIN17, yen_ai67 },       /* YSF_00466e00 */
     [68] = { YF_STD, yen_ai68 },          /* YSF_00469200 */
     [69] = { YF_DUEL, yen_ai69 },         /* YSF_0046bb40 */
+    [70] = { YF_CALLS, yen_ai70 },        /* YSF_0046ecd0 */
     [71] = { YF_SHELL2, yen_ai71 },       /* YSF_00470540 */
     [72] = { YF_PARTNER, yen_ai72 },      /* YSF_004709b0 */
     [73] = { YF_STD, yen_ai73 },          /* YSF_00471a90 */
@@ -293,6 +295,7 @@ void yenemy_update(gplayer *a, int32_t state)
                 else {
                     const uint8_t rises = r->form == YF_RISE || r->form == YF_RISE2;
                     if (rises) yen_rise_before(a, r->form == YF_RISE2);
+                    if (r->form == YF_CALLS) yen_takes_along(a);
                     yai_die(a);
                     mot_step(&a->spr, a);
                     if (rises) yen_rise_after(a, r->form == YF_RISE2);
@@ -357,6 +360,8 @@ void yenemy_update(gplayer *a, int32_t state)
             }
         } else if (r->form == YF_ZMIN17) {
             if (-17.0f > a->pos[2]) a->pos[2] = -17.0f;
+        } else if (r->form == YF_CALLS) {
+            if (-8.0f < a->pos[2]) a->pos[2] = -8.0f;
         } else if (r->form == YF_LANDS) yen_lands(a);
         else if (r->form == YF_YAW) a->ai.turn0 = a->yaw;
     }

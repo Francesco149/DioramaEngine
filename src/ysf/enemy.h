@@ -1,5 +1,5 @@
 /* ysf/enemy.h — the enemies' updates by state (.data 0x591350; docs/findings/ysf-enemy-states.tsv): one template, `yenemy_update`, a row per state with
- * its AI and what it has beside the template; the pieces the AIs share. The AIs: enemy1.c (states 4 .. 17), enemy2.c (18 .. 36), enemy3.c (37 .. 53), enemy4.c (54 .. 59, 63), entrio.c (60 .. 62), enemy5.c (65 .. 69), enemy6.c (71 .. 79), enemy7.c (80 .. 84; state 3's is aistep.c yai_hop). */
+ * its AI and what it has beside the template; the pieces the AIs share. The AIs: enemy1.c (states 4 .. 17), enemy2.c (18 .. 36), enemy3.c (37 .. 53), enemy4.c (54 .. 59, 63), entrio.c (60 .. 62), enemy5.c (64 .. 70), enemy6.c (71 .. 79), enemy7.c (80 .. 84; state 3's is aistep.c yai_hop). */
 #pragma once
 #include "gregion.h"
 
@@ -38,6 +38,13 @@ typedef struct yen_refs {
     struct gxx_lightrec *tint_light;      /* 0x6065d0 its light (the colour of the first one for good) */
     const int32_t *duel;                  /* 0x5c567c state 69's fight: 1, 2 */
     float *sway;                          /* 0x5c4258 [2] beside the shake (state 68's motion 7) */
+    struct gplayer **parts;               /* 0x59487c [9] state 64's parts, the nearest first */
+    const float *places;                  /* .data 0x58fe54 [5][3] where it goes down */
+    const float *pace;                    /* .rdata 0x55a244 by the difficulty: state 64's speeds, */
+    const int32_t *dives;                 /* .rdata 0x55a250 how often it dives rather than shoots */
+    int32_t *part_look;                   /* 0x5c5680 0 whole, 1 .. 5 down through the floor and up */
+    int32_t *cam_blend;                   /* 0x5c40b0 */
+    float *cam_rate;                      /* 0x5c40b4 */
 } yen_refs;
 extern yen_refs g_yen;
 
@@ -78,6 +85,7 @@ void yen_shell_rests(gplayer *a, int32_t n, int32_t m);
 void yen_shell_fades(gplayer *a);
 uint8_t yen_struck(gplayer *a, uint32_t n);
 
+void yen_takes_along(gplayer *a);         /* state 70's death, before yai_die */
 void yen_lands(gplayer *a);               /* state 83's landings, at the end of the update */
 void yen_rain(gplayer *a);                /* state 76's debris, at the end of the update */
 void yen_leaper(gplayer *a, int32_t rec, uint8_t late);   /* the states 73, 81 (late) */
@@ -159,12 +167,14 @@ void yen_ai60(gplayer *a);                /* YSF_0045c0b0 */
 void yen_ai61(gplayer *a);                /* YSF_0045dec0 */
 void yen_ai62(gplayer *a);                /* YSF_0045fdd0 */
 void yen_ai63(gplayer *a);                /* YSF_00461de0 */
+void yen_ai64(gplayer *a);                /* YSF_004628f0 */
 void yen_ai65(gplayer *a);                /* YSF_00464fa0 */
 void yen_ai66(gplayer *a);                /* YSF_00465340 */
 void yen_ai67(gplayer *a);                /* YSF_004656f0 */
 void yen_ai68(gplayer *a);                /* YSF_00466f40 */
 void yen_ai69(gplayer *a);                /* YSF_00469500 */
 void yen_throws(gplayer *a);              /* YSF_00469320 its shots as it vanishes */
+void yen_ai70(gplayer *a);                /* YSF_0046bd50 */
 void yen_ai71(gplayer *a);                /* YSF_0046ee50 */
 void yen_ai72(gplayer *a);                /* YSF_004706e0 */
 void yen_ai73(gplayer *a);                /* YSF_00470b20 */
