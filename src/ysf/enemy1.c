@@ -653,16 +653,17 @@ void yen_ai13(gplayer *a)
     ai_walk(a, 0, 0);
 }
 
-/* YSF_004421d0: state 14, a ghost. Phase 1: it fades out (60 calls, effect 304), 2: unseen it goes to a point about the player (floor: its offset), 3: it fades in;
+typedef struct yghost { int32_t rec, per_mille, ev, t; uint8_t turns; float lo, hi; } yghost;
+/* YSF_004421d0, YSF_00456640 (state 54): state 14, a ghost. Phase 1: it fades out (60 calls, effect 304), 2: unseen it goes to a point about the player (floor: its offset), 3: it fades in;
  * else it walks up and strikes from 12.5, `timer` strikes let it vanish */
-void yen_ai14(gplayer *a)
+static void ghost(gplayer *a, const yghost *g)
 {
     gray r;
     if (a->unk_590) return;
     const gplayer *p;
     switch (a->ai.state) {
     case 0:
-        yen_start(a, 11, 1);
+        yen_start(a, g->rec, 1);
         a->ai.turn0 = a->ai.mv.run;
         a->ai.def0 = a->ai.mv.turn;
         break;
@@ -710,21 +711,23 @@ void yen_ai14(gplayer *a)
             a->ai.aim = 0;
             if (!a->ai.unk_690) yen_pick(a, 16, 30, 30, 70, 5.0f, 30, 30);
             if (yen_ready(a)) {
-                if (((0.75f > a->ai.unk_6bc && a->spr.id != 7) || (a->ai.unk_6bc < 12.5f && a->spr.id != 7 && yen_rnd(1000) < 90)) && yen_faces(a, SIXTH)) {
+                if (((0.75f > a->ai.unk_6bc && a->spr.id != 7) || (a->ai.unk_6bc < 12.5f && a->spr.id != 7 && yen_rnd(1000) < g->per_mille)) && yen_faces(a, SIXTH)) {
                     chan_motion(&a->spr, 7, 0);
-                    a->ai.unk_690 = 2;
-                    a->ai.unk_694 = yen_rnd(30) + 110;
+                    a->ai.unk_690 = g->ev;
+                    a->ai.unk_694 = yen_rnd(30) + g->t;
                     a->ai.unk_680 = yen_rnd(20) + a->ai.unk_694;
                     a->ai.timer++;
-                } else if (a->ai.timer && yen_rnd(1000) < 90) {
+                    if (g->turns) a->heading = xf32(crt_atan2(a->ai.vec[2], a->ai.vec[0]));
+                } else if (a->ai.timer && yen_rnd(1000) < g->per_mille) {
                     a->ai.unk_690 = 1;
                     a->ai.unk_694 = 60;
                     a->ai.phase = 1;
                     a->ai.timer = 0;
                     a->ai.unk_680 = 60;
+                    if (g->turns) a->heading = xf32(crt_atan2(a->ai.vec[2], a->ai.vec[0]));
                 }
             }
-            if (a->spr.id == 7) a->ai.unk_690 = 2;
+            if (a->spr.id == 7) a->ai.unk_690 = g->ev;
         }
         break;
     case 3:
@@ -746,7 +749,7 @@ void yen_ai14(gplayer *a)
             a->ai.phase = 2;
             a->alpha = 0.0f;
             const float h = xf32((long double)a->ai.unk_6bc * 0.5);
-            const float d = xf32(random_range(3.5f > h ? h : 3.5f, 5.5f > h ? 5.5f : h));
+            const float d = xf32(random_range(g->lo > h ? h : g->lo, g->hi > h ? g->hi : h));
             const float an = xf32((long double)yen_rnd(360) * 0x1.921fb6p+1f / 180.0);
             a->ai.floor[0] = xf32(input_fcos(an) * d);
             a->ai.floor[1] = 0.0f;
@@ -772,6 +775,16 @@ void yen_ai14(gplayer *a)
     if (a->ai.phase == 2) return;
     a->ai.mv.run = a->ai.turn0;
     a->ai.mv.turn = a->ai.def0;
+}
+void yen_ai14(gplayer *a)
+{
+    static const yghost g = { 11, 90, 2, 110, 0, 3.5f, 5.5f };
+    ghost(a, &g);
+}
+void yen_ai54(gplayer *a)
+{
+    static const yghost g = { 51, 80, 1, 95, 1, 4.0f, 7.5f };
+    ghost(a, &g);
 }
 
 /* YSF_00442d40: state 15, a burning walker: its flames by `timer`, a trail of shots in the motions 7, 8; 8 near, 7 when the player swings (his motion 3) */

@@ -282,6 +282,8 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
   VA of the new state's update. `make leg-02 4=23 5=24`, `pb hybrid --only '^tmp-probe'`, `probe.py expect`, `pb perturb enemy --only '^tmp-probe'`, `probe.py rm`. Pure, hybrid and altered calls
   as for any play: 14 states in a build and 8 minutes, no wait for the campaign. The monsters keep their own sprite: a motion it lacks is refused as in retail, its marks come from the altered
   calls; what stays unreached there (`blocks not reached`) is read twice. Works for bosses' and any other function reached through a .data table; a hook at the entry sees the call.
+- `symdis.py` prints a store before the test that reads it: `x = (x - 1)`, then `if x != 1` is a test for 0 (`add [x], -1; jne`). `ai_attack` takes a seventh number in ECX (its contact mode;
+  state 48: 2): shadow of one play named it, the hybrid did not. Sister states (14 / 54, 9 / 56): diff their `symdis.py` outputs with the labels stripped, port the difference.
 - `hframe.a` (the bench's copy of the stack arguments) had 16 dwords: a row with 22 read junk without a word (0x4f5ee0). 24 now, more is refused by `portreg.py`.
 - `yen_wants` / `yen_strike` cover most strikes: near (0.75) without the dice, far with; `rnd % n + m + t` is what every `((1 - q) * 15) * 2 + rnd` form comes to.
 - A Python script beside `capstone` must not be called `dis.py`; `tools/cap` expands `$1` in an awk program (systemd-run): put it in a file.
@@ -300,6 +302,9 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
 - `symdis.py`'s field names are GoActor's: for another class clear `F` and put its own in; a call's arguments are printed in stack order, already right where the listing's pushes
   mislead (the first boss's head turns by (0, y, y), Ys VI's by (y, 0, 0)).
 - `boss_script_cmd` keeps EDX = n and EAX = the boss, the queue and the command on the stack: `rows` prints the registers first.
+- **Sub 17's set-up (`ysf/xx2.c`)**: the block is Ys VI's `gxx_proj` and five dwords (`yxx_proj`: the side, the homing's target, the start height, the light). GoXx past its volume lies 8 bytes
+  later than `gxx.h` says (`hit_next` +0x138, `atk_add` +0x13C; DEF +0xE8): go through `gplayer`'s fields. Boss parts by pool: BOSS1 +0x2D8 x 4, BOSS2 +0x31C x 2, BOSS3 +0x554 x 6, BOSS4 +0x2D4 x 4,
+  BOSS5 +0x360 x 4, BOSS7 +0x830 x 35, BOSS8 +0x2D0.
 
 ## 8. Not yours
 

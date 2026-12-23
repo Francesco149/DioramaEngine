@@ -191,6 +191,11 @@ static const yen_row s_rows[85] = {
     [51] = { YF_STD, yen_ai51 },          /* YSF_00455f40 */
     [52] = { YF_STD, yen_ai52 },          /* YSF_00456380 */
     [53] = { YF_STD, yen_ai53 },          /* YSF_00456520 */
+    [54] = { YF_STD, yen_ai54 },          /* YSF_004570d0 */
+    [55] = { YF_STD, yen_ai55 },          /* YSF_00457690 */
+    [56] = { YF_STD, yen_ai56 },          /* YSF_00458310 */
+    [57] = { YF_STD, yen_ai57 },          /* YSF_00458590 */
+    [58] = { YF_STD, yen_ai58 },          /* YSF_00458af0 */
 };
 
 /* state 13 below 1 HP: struck down out of the air. The first call the death and a throw (rnd in -2.5 .. 2.5, 0.1 up), 179 calls it slides on, dark from

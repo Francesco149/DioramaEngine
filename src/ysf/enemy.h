@@ -1,5 +1,5 @@
 /* ysf/enemy.h — the enemies' updates by state (.data 0x591350; docs/findings/ysf-enemy-states.tsv): one template, `yenemy_update`, a row per state with
- * its AI and what it has beside the template; the pieces the AIs share. The AIs: enemy1.c (states 4 .. 17), enemy2.c (18 .. 36), enemy3.c (37 .. 53; state 3's is aistep.c yai_hop). */
+ * its AI and what it has beside the template; the pieces the AIs share. The AIs: enemy1.c (states 4 .. 17), enemy2.c (18 .. 36), enemy3.c (37 .. 53), enemy4.c (54 .. 58; state 3's is aistep.c yai_hop). */
 #pragma once
 #include "gregion.h"
 
@@ -94,3 +94,8 @@ void yen_ai50(gplayer *a);                /* YSF_00455690 */
 void yen_ai51(gplayer *a);                /* YSF_00455980 */
 void yen_ai52(gplayer *a);                /* YSF_00456060 */
 void yen_ai53(gplayer *a);                /* YSF_004564a0 */
+void yen_ai54(gplayer *a);                /* YSF_00456640 */
+void yen_ai55(gplayer *a);                /* YSF_004571f0 */
+void yen_ai56(gplayer *a);                /* YSF_004577b0 */
+void yen_ai57(gplayer *a);                /* YSF_00458430 */
+void yen_ai58(gplayer *a);                /* YSF_004586b0 */
