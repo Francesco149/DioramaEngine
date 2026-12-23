@@ -282,7 +282,7 @@ void act_step_se(gplayer *a, uint32_t k)
  * none), clamped there and stopped. A push along the heading (the player's in view space) while nudge counts down. A landing
  * (unk_494 bit 0, taken) out of the water: dust (402) on the ground + 0.18, 5 calls apart. unk_47c counts down; tinted (stats
  * byte +0x31 not 0xFF) the pulse steps 4; tint_n counting down holds tint 3 and stats +0x18..+0x24 at 1, at its end 0xFF, 0.
- * Felghana (YSF_0042fba0): footsteps by the kind's own motions too (80: 0x10A..0x10C, 130: 0x12C); prints on ground kind 13 (0x40808080), the
+ * Felghana (YSF_0042fba0): footsteps by the kind's own motions too (13: 0x10A, 80: 0x10A..0x10C, 130: 0x12C); prints on ground kind 13 (0x40808080), the
  * view's yaw left out while 0x5c5900; on the ground but not on kind 10 the flash, the prints left and +0x5E2 go; kind 13's dust its own
  * colour, additive; +0x41C + 4 and +0x5E4 + 1 a call */
 void act_tick(gplayer *a)
@@ -312,7 +312,8 @@ void act_tick(gplayer *a)
         if (a->step_wait) a->step_wait--;
         else if (!a->moving) a->step_n = 0;
 #ifdef DE_GAME_YSF
-        else if ((uint32_t)a->spr.id <= 1 || (a->kind == 80 && (uint32_t)a->spr.id - 0x10au <= 2u) || (a->kind == 130 && a->spr.id == 0x12c))
+        else if ((uint32_t)a->spr.id <= 1 || (a->kind == 13 && a->spr.id == 0x10a) || (a->kind == 80 && (uint32_t)a->spr.id - 0x10au <= 2u)
+                 || (a->kind == 130 && a->spr.id == 0x12c))   /* 0x430339: Adol's dash, 80 and 130 their own motions */
             act_step_se(a, a->unk_584);
 #else
         else if ((uint32_t)a->spr.id <= 1) C->step(a, a->unk_584);   /* +0x8E8: the sprite channel's motion id (spr.id) */
