@@ -994,33 +994,42 @@ order is 25 random swaps with slot 0, not a permutation draw (each swap still co
 `FUN_00480af0` the dying toad's shadow blob (`0x4307e0`, at 0x481ca3) is moved by 2.75 × (1 − blend) on **z** (the blob's
 third coordinate), not lifted on y. Port: `src/gboss5.c` (both kept).
 
+Checked 2026-12-23: read (the table, the swap, the shadow's third coordinate).
+
 ## 77. Quitting writes WindowPosX / WindowPosY = −1, and Print Screen hands the picture to another program
 The window origin `FUN_004cf230` (WM_MOVE) clamps the client origin to `[0, back-buffer w − 1]` × `[0, h − 1]` (0x5da4e0 /
 0x5da4e4); the window's first moves come before the device sets that size (0), so the clamp is `0 > −1` → −1, and the shutdown
 `FUN_0040a820` (`0x4086c0`) writes `[kernel] WindowPosX=-1` / `WindowPosY=-1` back (seen live in the product's ini, 2026-11-29;
 under rhost the parked window gives 0). The screenshot `FUN_00430410` only runs while the app is active (0x557817), copies the
 client rect out of a screen-sized front-buffer copy (`D3DPOOL_SCRATCH`, the screen size from GetDeviceCaps HORZRES / VERTRES)
-and writes no file itself: it starts `config.exe -s` (Falcom's configuration tool) with the pixels in the mapping
+and writes no file itself: it names one (`screenshot\img%02u.png`, the first free of 100; none free: nothing happens), and wakes an open
+configuration window (`ClassYs6Config`, message 0x402) or starts `config.exe -s` (Falcom's configuration tool) with the pixels in the mapping
 `ys6_win_share` and sleeps until the tool sets the mapping's first dword — without config.exe in the game dir the game hangs
 there. Ports: `src/gquit.c`, `src/gshot.c`.
+
+Checked 2026-12-23: read; the ini's −1 was seen live 2026-11-29, not again. Felghana the same picture hand-over (`0x415780`: `config_dx9.exe -s`, `ysf_win_share`).
 
 ## 78. The save point's effect takes the object's radian rotation as degrees; the first fog record's keep flag rules every zone
 `map_objs_load` (the `.sob` reader; [`docs/formats/sob.md`](../formats/sob.md)) spawns effect 198 for every `…save_00.ymo`
 object at its position (y + 0.02) and passes the record's rotation (+0x110, radians: `mesh_setup` `FUN_0048f1c0` feeds the
 same floats to `D3DXMatrixRotationYawPitchRoll`) multiplied by π/180, as if it were in degrees, so a rotated save point's
-glow is turned by 1/57 of the model's angle. `map_sfo` `FUN_0043f2e0` (`src/gscr_sys.c`) reads each `.sfo` record's keep
-flag (+0x30) but uses record 0's for every zone ([`docs/formats/map.md`](../formats/map.md) §6). Both kept in the port.
+glow is turned by 1/57 of the model's angle. Of the 24 save points in the shipped `.sob` files one is rotated (`S_0500`, −0.26 rad): 15° there. `map_sfo` `FUN_0043f2e0` (`src/gscr_sys.c`) reads each `.sfo` record's keep
+flag (+0x30) but uses record 0's for every zone (#63; no shipped file mixes them) ([`docs/formats/map.md`](../formats/map.md) §6). Both kept in the port.
+
+Checked 2026-12-23: read; data (every `.sob` and `.sfo`). Felghana builds that effect another way (`0x423550`).
 
 ## 79. Kishcarin is drawn with an 8-way yaw that maps 0..90° to 270°, and its lower bound depends on the FPU precision
 GoActor state 47 `FUN_0046b650` (Kishcarin, AI `FUN_0046af10`) saves the yaw in `ai.turn0` (+0x728) after its update and,
 frozen or not, snaps the yaw before the environment and the draw, then puts it back. The snap is an unrolled `if` chain over
-[lo, hi) intervals in radians: [0, 90°) → 270°, [90°, 180°) → 0, [−180°, −155°) → 0, then 45° steps from −155° to −5° (→ 45°,
+[lo, hi) intervals in radians: [0, 90°) → 270°, [90°, 180°) → 0, [−180°, −155°) → 0, then six steps of 25° from −155° to −5° (→ 45°,
 90°, 135°, 180°, 225°, 270°). [−5°, 0), ≥ 180° and < −180° keep the real yaw. The −180° bound is not a constant: the code computes
 `(25.0 × 0.0 − 180.0) × (float)(π/180)` at run time (a loop's `25 × i − 180` with i = 0, left unfolded). At the in-game 24-bit
 precision control that is −3.14159274 (the float −π), so a yaw of exactly (float)−π snaps to 0. At 53 bits it would be
 −3.1415926293 and that yaw would be kept. The port does the same arithmetic under the thread's control word (`src/gactor.c`
 `snap8`). Its falling rocks (AI frame 70) grow with the damage taken: 4 above 80 % HP, one more for each 10 % lost, 12 above 0, and 3
 at 0 or NaN. Each rock starts at a random point whose downward ray hits the map's meshes; a miss draws again.
+
+Checked 2026-12-23: read; corrected (the steps are 25° wide). The 53-bit value not measured again.
 
 ## 80. The map transition's grey tint puts stage 1's ALPHAARG1 back from stage 0's COLOROP
 The transition's draw `FUN_00442af0` (script funcid 225 on: gvisit unk_981; used once, `MAP\S_90\S_9000\TALKKAMARA.XSO`) saves
@@ -1030,6 +1039,8 @@ stage 1's ALPHAARG1 from the block's dword 0 — stage 0's saved COLOROP — not
 tinted frame stage 1's ALPHAARG1 holds stage 0's old COLOROP value until a render mode sets it again. The port keeps the slip
 (`src/rstate.c` `rs_tss_restore`).
 
+Checked 2026-12-23: read, both games; data (all 1182 scripts: funcid 225 stands in that one alone, on and off).
+
 ## 81. Retail keeps live values in EAX across its float thunks
 The 9-byte `fld [esp+4]; fsin; retn 4` thunks (GoBoss8's 0x487aa0 / 0x487ab0, GoBoss7's 0x481db0 / 0x481dc0) never touch EAX,
 and whole-program optimization lets callers rely on it: the Ark's pose step `FUN_00488b30` holds a part pointer in EAX across
@@ -1037,14 +1048,18 @@ the call at 0x489c2d and dereferences it at 0x489c3d. A replace hook for such a 
 replace already does for ECX / EDX), else retail crashes there (seen: leg-17b frame 12703). Ports: `tools/rhost/rh_gb8a.inc`,
 `rh_gb7u.inc`.
 
+Checked 2026-12-23: read (the four thunks, `0x489c17` .. `0x489c3d`); the crash not run again.
+
 ## 82. The Ark (GoBoss8) leaks its volume block, reads past a table, and aims four turrets from the wrong array
 The set-up `FUN_00487e70` (`src/gboss8s.c`) `new[]`s the extra collision volumes (+0x2120 count, +0x2124 block); the destructor
 `FUN_00487cf0` never frees it (GoBoss4 / GoBoss5 free theirs) and leaves the orbs' effects (0x5a1330) alone. Part 33's four
 GoXx floats (+0xEC..) come from past the end of the parts table 0x532e78 — the RTTI locator 0x54c614 and the vtable's slots —
 and land as denormal bit patterns. In the AI `FUN_0048b190` (`src/gboss8a.c`) turrets 7..10 normalise their direction from
-`+0x2CC8 + 12i` — for i = 7..10 the state floats of shooters 21..30 — not the home vector it has just copied to `+0x2FDC + 12i`.
+`+0x2CC8 + 12i` — for i = 7..10 the state floats of shooters 21..32 — not the home vector it has just copied to `+0x2FDC + 12i`.
 Per ring light it calls fsin, fcos, fsin, fcos and discards all four. Its draw `FUN_0048af40` stores its flash flag into the
 low byte of its own second argument's stack slot. All kept (the call-free ones as no-ops).
+
+Checked 2026-12-23: read; corrected (21..32: the four vectors are 12 floats).
 
 ## 83. The Ark's hits: pool 8's first object strikes, with the emitting part's STR, inside an unrounded window
 The beams / floor / core beam (`FUN_0048a1d0` / `FUN_0048a570` / `FUN_0048a720`, `src/gboss8.c`) hurt the player as pool 8's
@@ -1053,6 +1068,8 @@ The beams / floor / core beam (`FUN_0048a1d0` / `FUN_0048a570` / `FUN_0048a720`,
 each whole sub-step orb k's DEF = +0x28E8 + 4k only while the sword in hand (0x579c48) is k, else 999 — the part's own DEF and
 its row of the boss's per-part stats. Flag 256 (0x579ec8) is set by the AI's state 2 (the phase change) and again 100 frames
 after the core dies (only if the player still has HP ≥ 1): rd's `ark_dead` must guard it with the state.
+
+Checked 2026-12-23: read (the floor's window, the orbs' DEF, the three stores to `0x579ec8`).
 
 ## 84. Galba-Roa (GoBoss7): the fight camera renormalises with the target's y; dead stores
 In the update `FUN_004831c0` (`src/gboss7.c`) the camera's turned eye direction (after `aim_turn`) is renormalised with the
@@ -1063,6 +1080,8 @@ ribbon nodes) cannot be reached. All kept. Its set-up `FUN_00482310` (`src/gboss
 (boss7 / s\boss7_s / boss7_l), where bosses 1–5 flag only the first; the mirror 0x481dd0 / 0x482090 is GoBoss7's (+0x800, IDA's
 "GoBoss8" name is wrong; `src/gdevice.c` renamed).
 
+Checked 2026-12-23: read (the camera's y, the pick, `0x484a03`: its two outer tests already exclude the third case, the flags); the dying shake and spot 0's sum not read again.
+
 ## 85. atof rounds an exact tie down, and with 25 digits bumps the 24th
 VC9's atof (`_fltin2` → `__strgtold12_l` / `_ld12tod`, `src/crt_fltin.c`) is not correctly rounded: the 80-bit intermediate's
 round to 53 bits (`_RoundMan`, inlined twice into 0x51f078) adds one only when a bit below the round bit is set — an exact
@@ -1070,6 +1089,8 @@ tie goes DOWN (`"9079442832619411"` → …c9, glibc …ca); a string with more 
 test reads the 24th digit itself (`if (man[23] >= 5) man[23]++`, the 25th never consulted; the 24th may become 10). The
 digits past 25 are dropped from the fraction. Overflow / underflow / no digits are flagged by `_fltin2` and ignored by atof
 (INF / 0 / +0, no errno). 3.9 % of a 2M-string sample differ from a correctly rounded strtod.
+
+Checked 2026-12-23: read (the round bit, the 24-digit bump); the 3.9 % and the match with retail are the run of 2026-11-29 (`run_atof_diff.sh`), not repeated.
 
 ## 86. atan2 truncates an underflowed result, refuses inf/inf; fmod refuses an infinite divisor; _strnicmp answers ±1
 VC9's x87 `_CIatan2` / `_CIfmod` (`FUN_004fb33a` / `FUN_004fbd4a` → `__cintrindisp2` 0x50e5c0, `src/crt.c`) classify both
@@ -1083,6 +1104,8 @@ result stays 80-bit (64-bit precision whatever the caller's word). `_strnicmp` i
 `__ascii_strnicmp` 0x5130f0, which returns −1 / 0 / +1, while under "jpn" (`_strnicmp_l` 0x4fde24's `_tolower_l` loop) it
 returns the byte difference; `_strnicmp_l` returns 0 for n = 0 before validating anything, `_strnicmp`'s "C" path
 rejects NULL even then. Proven against retail by `tools/crtdiff/run_crt_special_diff.sh` (docs/findings/msvc-crt.md).
+
+Checked 2026-12-23: read in part (`__ascii_strnicmp`, the shift in `0x50eec5`); the handler table's results rest on the run against retail of 2026-11-30 (`run_crt_special_diff.sh`), not repeated.
 
 ## 87. The profile path is the ANSI code page's: a user name it cannot hold leaves no settings and no saves
 
@@ -1100,6 +1123,8 @@ the same imports. Evidence: scenarios `profile-sjis` (932: field-menus' play, sa
 `profile-latin1`, `profile-sjis-1252` (the directory walk's `CreateDirectoryA` calls all fail 123, the ini read fails 123),
 rhost `--acp` / `--user-hex` (tools/rhost/README.md "A user name / code page").
 
+Checked 2026-12-23: read (`0x4f1050`; Felghana's `0x5281f0` is the same code); the scenarios not run again.
+
 ## 88. SSTP's report loses its "\h\s0" prefix; a 1 KiB script or a 200-byte reply lands on the /GS cookie
 `0x4ba4f0` (SSTP's send of app_main's failure text) copies `"\h\s0"` (.rdata 0x535430: SakuraScript "main character,
 surface 0") into its 1 KiB script buffer, then escapes the text into the same buffer from index **0**, so the prefix is
@@ -1109,6 +1134,8 @@ each `recv` piece at `buf[n]` with a 200-byte buffer: a 200-byte piece writes pa
 fail the check (`__security_check_cookie` → the CRT's report): a text near 1 KiB with escapes, or a host replying 200+
 bytes in one piece. Evidence: scenario `error-bgmdef-sstp` (outbox `sstp.txt`: `Script: Couldn't open file.(80ff0009h)\r\n
 ->release\\music\\bgmdef.txt\ng_sound.cpp(34)\n\e`); the port keeps a 0x401-byte buffer and skips the 200th byte's NUL.
+
+Checked 2026-12-23: read (both functions). It needs the hidden SSTP setting and a mascot program.
 
 ## 89. Felghana: the radial blur's centre vertex has diffuse 0x0fffffff
 

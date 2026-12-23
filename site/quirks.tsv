@@ -74,3 +74,16 @@ no	game	kind	seen	verified	how	plain
 73	both	saves	no	2026-12-23	read	Loading a save also copies some leftover memory along with the place where you continue. It can travel into your next save, where nothing uses it.
 74	both	startup	no	2026-12-23	read	At the start the game examines the processor in detail, partly in the wrong places, and then never uses what it found.
 75	vi	graphics	no	2026-12-23	read	In the fight against Lanaluna part of every picture is drawn twice: once for a see-through effect and once for the screen. The boss's own drawing step ends the first pass.
+76	vi	items	no	2026-12-23	read	When Lanaluna scatters items, the order is mixed by swapping only ever with the first one. And the shadow under the dying boss slides sideways where it was perhaps meant to rise.
+77	both	startup	rare	2026-12-23	read	Print Screen does not save the picture itself: the game hands it to its configuration program, which writes the file. If that program is missing from the game's folder, the game hangs.
+78	vi	effects	no	2026-12-23	data	The glow of a save point is not turned along with the save point. In the whole game only one save point is turned at all.
+79	vi	graphics	yes	2026-12-23	read	The boss Kishcarin is drawn facing only a few fixed directions and jumps from one to the next, although the fight itself knows the exact angle.
+80	both	graphics	no	2026-12-23	read	After one grey fade between two maps the game puts a wrong value back into one graphics setting. It is overwritten before it can do harm.
+81	vi	math	no	2026-12-23	read	In the final boss a small piece of code only works because the sine calculation it calls happens to leave a certain value alone.
+82	vi	memory	no	2026-12-23	read	Four of the final boss's turrets take their first direction from the wrong place in memory, and the fight leaves some memory unreturned when it ends.
+83	vi	combat	yes	2026-12-23	read	Each of the Ark's orbs can only be hurt by one of Adol's three swords, and only while you are holding it. With another sword its defence is 999.
+84	vi	ai	no		read	While Galba-Roa has more than nine tenths of his health, the choice of a move meant for a player standing close is always overwritten by another.
+85	both	math	no	2026-12-23	read	When the game turns written numbers into values, exact halves are rounded down and very long numbers are cut after 24 digits.
+86	both	math	no		read	A few of the built-in maths functions give unusual answers for infinite or vanishingly small numbers.
+87	both	saves	rare	2026-12-23	read	If the Windows user name has letters that the system's language setting cannot express, the game can neither keep its settings nor save, and says nothing about it.
+88	vi	startup	no	2026-12-23	read	The game can report a start-up failure to a Japanese desktop mascot program. The part that says which figure should speak is overwritten before it is sent.
