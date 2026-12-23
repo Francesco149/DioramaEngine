@@ -185,6 +185,14 @@ End saves: `tests/scenarios/_saves/<digest>/` (gitignored).
   savestates rebased at D 15514 in 115 ms (incl. the 288 MB base copy); after a search, `eval --at-frame 30000` restored an
   automatic savestate in 0.3 s (a 40 s restart before). rd, for binaries before it: an "anchor failed" reply to a snap or
   a search restarts the session once (a replay) and retries.
+- **A search never fills the process's 32-bit address space** (2026-12-23, rh_snap.c `VA_RESERVE`): a savestate costs its new slabs + ~0.6 MB
+  of C heap (page table, host blocks, stacks), and slab chunks were never given back; at the end `rh_snap_take` copied the host blocks into a
+  NULL `malloc` (`exception c0000005 at eip 7ba7a414 (write 0)`, both games). Now a savestate that would leave less than 256 MB is refused
+  (= pool full: cells are evicted), a search's empty chunks go back at its end, and any other failed host allocation ends in a `FATAL host: no
+  memory …` with the numbers. `stats` (server): `va_free`, `va_largest`, `heap`, `refused`.
+- **What a search found outlives it:** the server writes its best path to `search_best.txt` in the session's run dir as it goes (every goal
+  path at once, a better score at most once a second); `rd` keeps a search's best path in the run's `search-best.txt`. A session that ends during
+  a search prints the `rd play R "$(cat …/search-best.txt)"` that plays it.
 - **`rd tap --until`** stops at `--max N` frames (default 3000 with `--until`; without `--until` only an explicit `--max`
   caps) and says so: `wscr` stays ≥ 1 on maps with an ambient script, and `--until "wscr == 0"` ran 10,400 frames twice
   in leg 12.

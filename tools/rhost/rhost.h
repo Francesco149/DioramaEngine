@@ -269,6 +269,8 @@ unsigned long rh_ww(void);                                  /* MEM_WRITE_WATCH f
 int rh_snap_take_mem(void); int rh_snap_restore_mem(int id); int rh_snap_live(void);   /* mid-call: without the stacks / fibers / hook frames */
 void rh_snap_host_diff(int id, void (*cb)(const char *name, void *u), void *u);
 void rh_snap_stats(char *b, size_t n);
+void rh_snap_trim(void);
+void *rh_xmalloc(size_t n); void *rh_xcalloc(size_t n, size_t sz); void *rh_xrealloc(void *p, size_t n);   /* rh_fatal with the free address space, never NULL */
 int rh_snap_frame(int id); int rh_snap_anchored(void); uint32_t rh_snap_dirty(void);
 long rh_snap_diff(int id, uint32_t lo, uint32_t hi, void (*cb)(uint32_t va, uint32_t was, uint32_t now, void *u), void *u);
 int rh_snap_mark(int id);   /* pin savestate ID as the mark (0: none): kept across re-anchors, diffable only */

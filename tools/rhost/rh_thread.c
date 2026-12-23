@@ -277,11 +277,11 @@ int rh_thread_stack_spans(uint32_t (*s)[2], int max)
 typedef struct { int n; void *f[MAXT]; uint32_t sz[MAXT]; uint8_t *b[MAXT]; } fsave_t;
 static void *fib_save(void)
 {
-    fsave_t *s = calloc(1, sizeof *s);
+    fsave_t *s = rh_xcalloc(1, sizeof *s);
     for (int i = 0; i < g_nth; i++) {
         if (!g_th[i].fiber) continue;
         s->f[s->n] = g_th[i].fiber; s->sz[s->n] = fiber_bytes(g_th[i].fiber);
-        s->b[s->n] = malloc(s->sz[s->n]); memcpy(s->b[s->n], g_th[i].fiber, s->sz[s->n]); s->n++;
+        s->b[s->n] = rh_xmalloc(s->sz[s->n]); memcpy(s->b[s->n], g_th[i].fiber, s->sz[s->n]); s->n++;
     }
     return s;
 }

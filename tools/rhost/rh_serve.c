@@ -71,7 +71,7 @@ static uint32_t rng32(void) { uint32_t i = G32(g_ed->mt_index); return (G32(g_ed
 typedef struct { char *p; size_t n, cap; } sb_t;
 static void sb_put(sb_t *b, const char *s, size_t n)
 {
-    if (b->n + n + 1 > b->cap) { b->cap = (b->n + n + 1) * 2 + 256; b->p = realloc(b->p, b->cap); }
+    if (b->n + n + 1 > b->cap) { b->cap = (b->n + n + 1) * 2 + 256; b->p = rh_xrealloc(b->p, b->cap); }
     memcpy(b->p + b->n, s, n); b->n += n; b->p[b->n] = 0;
 }
 /* formatting runs under the host's control word too: the CRT's double → decimal conversion is x87 arithmetic, and under
@@ -96,7 +96,7 @@ static mnode_t *g_mhead; static uint32_t g_mrec = 0xffffffffu;
 static mnode_t *g_mchunk; static uint32_t g_mleft; static uint64_t g_mnodes;
 static void movie_add(uint32_t frame, uint32_t value, uint32_t kind)
 {
-    if (!g_mleft) { g_mchunk = malloc(65536 * sizeof(mnode_t)); g_mleft = 65536; if (!g_mchunk) rh_fatal("movie: out of memory"); }
+    if (!g_mleft) { g_mchunk = rh_xmalloc(65536 * sizeof(mnode_t)); g_mleft = 65536; }
     mnode_t *n = g_mchunk++; g_mleft--; g_mnodes++;
     n->parent = g_mhead; n->frame = frame; n->value = value; n->kind = kind;
     g_mhead = n;
@@ -115,7 +115,7 @@ static mnode_t **movie_list(mnode_t *head, mnode_t *stop, size_t *n)
 {
     size_t k = 0;
     for (mnode_t *m = head; m && m != stop; m = m->parent) k++;
-    mnode_t **v = malloc((k ? k : 1) * sizeof *v);
+    mnode_t **v = rh_xmalloc((k ? k : 1) * sizeof *v);
     size_t i = k;
     for (mnode_t *m = head; m && m != stop; m = m->parent) v[--i] = m;
     *n = k;
@@ -137,7 +137,7 @@ void rh_serve_text(HDC dc, int x, int y, const char *s, int n)
 static void *text_save(void)
 {
     size_t n = sizeof(int) + (size_t)g_ntrow * sizeof(trow_t);
-    uint8_t *b = malloc(n); memcpy(b, &g_ntrow, sizeof(int)); memcpy(b + sizeof(int), g_trow, (size_t)g_ntrow * sizeof(trow_t));
+    uint8_t *b = rh_xmalloc(n); memcpy(b, &g_ntrow, sizeof(int)); memcpy(b + sizeof(int), g_trow, (size_t)g_ntrow * sizeof(trow_t));
     return b;
 }
 static void text_restore(const void *p) { memcpy(&g_ntrow, p, sizeof(int)); memcpy(g_trow, (const uint8_t *)p + sizeof(int), (size_t)g_ntrow * sizeof(trow_t)); }
@@ -252,7 +252,7 @@ static int prog_define(int id, char **tok, int ntok, sb_t *err)
 }
 static int prog_define_(int id, char **tok, int ntok, sb_t *err)
 {
-    ins_t *c = malloc((ntok ? ntok : 1) * sizeof *c);
+    ins_t *c = rh_xmalloc((ntok ? ntok : 1) * sizeof *c);
     for (int i = 0; i < ntok; i++) {
         int op = -1;
         for (int k = 1; k < (int)(sizeof OPN / sizeof OPN[0]); k++) if (!strcmp(tok[i], OPN[k])) { op = k; break; }
@@ -277,7 +277,7 @@ static int pid_list(const char *s, int *out, int max)
 typedef struct { uint32_t mask; int16_t prog; uint32_t n; } seg_t;   /* prog >= 0: the mask is that program's value per tick */
 static int parse_segs(const char *s, seg_t **out, char sep)
 {
-    int n = 0, cap = 16; seg_t *v = malloc(cap * sizeof *v);
+    int n = 0, cap = 16; seg_t *v = rh_xmalloc(cap * sizeof *v);
     while (*s) {
         char *e; unsigned long m = 0; long pg = -1;
         if (*s == 'p') { pg = strtol(s + 1, &e, 10); if (e == s + 1 || pg < 0 || pg >= NPROG || !g_prog[pg].c) { free(v); return -1; } }
@@ -286,7 +286,7 @@ static int parse_segs(const char *s, seg_t **out, char sep)
         s = e + 1;
         unsigned long k = strtoul(s, &e, 10);
         if (e == s || (*e && *e != sep)) { free(v); return -1; }
-        if (n == cap) { cap *= 2; v = realloc(v, cap * sizeof *v); }
+        if (n == cap) { cap *= 2; v = rh_xrealloc(v, cap * sizeof *v); }
         v[n].mask = (uint32_t)m; v[n].prog = (int16_t)pg; v[n].n = (uint32_t)k; n++;
         s = *e ? e + 1 : e;
     }
@@ -346,6 +346,16 @@ static long evict_cells(cell_t *cells, int n, const cell_t *keep)
     for (int i = 1; i < n; i++) if (cells[i].snap && cells[i].chosen >= thr && &cells[i] != keep) { rh_snap_free(cells[i].snap); cells[i].snap = 0; ev++; }
     return ev;
 }
+/* the best path so far on disk, RUNDIR\search_best.txt (one line, as the reply's path= / bpath=): it outlives this process */
+static void best_file(int found, double score, mnode_t *head, mnode_t *root_head, uint32_t root_mask, uint32_t root_frame, uint32_t frames)
+{
+    char p[MAX_PATH], q[MAX_PATH]; snprintf(p, sizeof p, "%s\\search_best.txt", O.rundir); snprintf(q, sizeof q, "%s\\search_best.tmp", O.rundir);
+    if (!frames) { DeleteFileA(p); return; }                 /* a new search */
+    sb_t path = { 0 }; path_segs(head, root_head, root_mask, root_frame, frames, &path);
+    FILE *f = fopen(q, "w");
+    if (f) { fprintf(f, "found=%d score=%.9g from=%u frames=%u path=%s\n", found, score, root_frame, frames, path.p ? path.p : ""); fclose(f); MoveFileExA(q, p, MOVEFILE_REPLACE_EXISTING); }
+    free(path.p);
+}
 /* one hold tail from a goal arrival: 1 = it survives (the state is its end), 0 = it does not (the caller restores) */
 typedef struct { int n, goal, avoid, need_goal, nact; seg_t **acts; const int *alen; } hold_t;
 static int hold_try(const hold_t *h, int which, uint64_t *ticks)
@@ -365,7 +375,7 @@ static void do_explore(int goal, int avoid, const int *cp, int nc, seg_t **acts,
     int root = rh_snap_take();
     if (!root) { sb_f(out, "err no savestate (pool exhausted?)"); return; }
     mnode_t *root_head = g_mhead; uint32_t root_mask = g_mrec; uint32_t root_frame = g_frame;
-    int cap = 4096, n = 0, mapcap = 16384; cell_t *cells = malloc(cap * sizeof *cells); int *map = calloc(mapcap, sizeof *map);
+    int cap = 4096, n = 0, mapcap = 16384; cell_t *cells = rh_xmalloc(cap * sizeof *cells); int *map = rh_xcalloc(mapcap, sizeof *map);
     #define FIND(k, slot) do { slot = (uint32_t)((k) * 11400714819323198485ull >> 40) % (uint32_t)mapcap; \
                                while (map[slot] && cells[map[slot] - 1].key != (k)) slot = (slot + 1) % (uint32_t)mapcap; } while (0)
     double vals[6] = { 0 }; uint64_t k0 = cell_key(cp, nc, vals); uint32_t s0; FIND(k0, s0);
@@ -375,8 +385,11 @@ static void do_explore(int goal, int avoid, const int *cp, int nc, seg_t **acts,
                        (score >= 0 && smax > smin ? exp(greed * (cells[i].score - smin) / (smax - smin)) : 1.0))
     double t0 = now_ms(), tbest = 0; uint32_t best = 0, it = 0; uint64_t ticks = 0; mnode_t *best_head = NULL; long pruned = 0, evicted = 0, rejected = 0, held = 0; int best_tail = -1;
     uint32_t hn = hold && hold->n > 0 ? (uint32_t)hold->n : 0;
+    double bs = sc0, tfile = 0; uint32_t bs_f = 0; mnode_t *bs_head = NULL; int bs_new = 0;      /* the best-scored cell, for best_file */
+    best_file(0, 0, NULL, NULL, 0, 0, 0);
     while (1) {
         double now = now_ms();
+        if (bs_new && !best && now - tfile > 1000) { best_file(0, bs, bs_head, root_head, root_mask, root_frame, bs_f); bs_new = 0; tfile = now; }
         if (!best && now - t0 > tlimit) break;
         if (best && now - tbest > refine) break;
         it++;
@@ -417,6 +430,7 @@ static void do_explore(int goal, int avoid, const int *cp, int nc, seg_t **acts,
                             held++;
                         }
                         best = f; best_head = g_mhead; best_tail = tail; tbest = now_ms();
+                        best_file(1, score >= 0 ? vm_eval(&g_prog[score]) : 0, best_head, root_head, root_mask, root_frame, best + hn);
                     }
                     else if (avoid >= 0 && vm_eval(&g_prog[avoid]) != 0) { pruned++; stop = 1; }
                     else if (best && f + 1 >= best) stop = 1;
@@ -434,9 +448,9 @@ static void do_explore(int goal, int avoid, const int *cp, int nc, seg_t **acts,
             }
             if (c) { if (c->snap && c->snap != root) rh_snap_free(c->snap); c->chosen /= 2; }   /* a better-scored arrival may replace the root's cell: its savestate stays */
             else {
-                if (n == cap) { cap *= 2; cells = realloc(cells, cap * sizeof *cells); }
+                if (n == cap) { cap *= 2; cells = rh_xrealloc(cells, cap * sizeof *cells); }
                 if ((n + 1) * 2 > mapcap) {             /* rehash */
-                    mapcap *= 2; free(map); map = calloc(mapcap, sizeof *map);
+                    mapcap *= 2; free(map); map = rh_xcalloc(mapcap, sizeof *map);
                     for (int i = 0; i < n; i++) { uint32_t s2; FIND(cells[i].key, s2); map[s2] = i + 1; }
                     FIND(key, slot);
                 }
@@ -444,6 +458,7 @@ static void do_explore(int goal, int avoid, const int *cp, int nc, seg_t **acts,
                 for (int i = 0; i < 6; i++) c->v[i] = vals[i];
             }
             c->snap = id; c->frames = f; c->born = it; c->head = g_mhead; c->score = sc;
+            if (score >= 0 && sc > bs) { bs = sc; bs_f = f; bs_head = g_mhead; bs_new = 1; }
             if (sc < smin) smin = sc;
             if (sc > smax) smax = sc;
         }
@@ -484,6 +499,7 @@ static void do_explore(int goal, int avoid, const int *cp, int nc, seg_t **acts,
     }
     for (int i = 0; i < n; i++) if (cells[i].snap && cells[i].snap != root) rh_snap_free(cells[i].snap);
     rh_snap_free(root);
+    rh_snap_trim();
     free(cells); free(map);
     #undef FIND
     #undef WEIGHT
@@ -611,7 +627,7 @@ static void command(char *line, sb_t *o)
         uint32_t a = nt >= 3 ? (uint32_t)strtoul(tok[1], 0, 16) : 0, n = nt >= 3 ? (uint32_t)strtoul(tok[2], 0, 0) : 0;
         if (!n || n > (4u << 20) || !mem_ok(a, n)) { sb_f(o, "err unreadable %08x+%u", a, n); return; }
         sb_f(o, "ok ");
-        char *h = malloc(n * 2 + 1); static const char X[] = "0123456789abcdef";
+        char *h = rh_xmalloc(n * 2 + 1); static const char X[] = "0123456789abcdef";
         for (uint32_t i = 0; i < n; i++) { uint8_t b = *(const uint8_t *)(uintptr_t)(a + i); h[i * 2] = X[b >> 4]; h[i * 2 + 1] = X[b & 15]; }
         sb_put(o, h, n * 2); free(h);
     }
@@ -652,7 +668,7 @@ static void command(char *line, sb_t *o)
         sb_f(o, "ok full=%016llx sem=%016llx semv=%016llx d3d=%016llx bytes=%u ", (unsigned long long)h.full, (unsigned long long)h.semantic,
              (unsigned long long)h.semantic, (unsigned long long)rh_d3dpx_stream_hash(), h.bytes); status(o);
     }
-    else if (!strcmp(c, "stats")) { char b[512]; rh_snap_stats(b, sizeof b); sb_f(o, "ok %s movie_nodes=%llu badreads=%ld extra_keys=%ld", b, (unsigned long long)g_mnodes, g_bad_reads, g_extra_keys); }
+    else if (!strcmp(c, "stats")) { char b[768]; rh_snap_stats(b, sizeof b); sb_f(o, "ok %s movie_nodes=%llu badreads=%ld extra_keys=%ld", b, (unsigned long long)g_mnodes, g_bad_reads, g_extra_keys); }
     else if (!strcmp(c, "movie")) {
         size_t n; mnode_t **v = movie_list(g_mhead, NULL, &n);
         sb_f(o, "ok frame=%u n=%u poked=%d ops=", g_frame, (unsigned)n, g_poked);

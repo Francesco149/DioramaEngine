@@ -4338,6 +4338,35 @@ def goal_avoid_probe(r, lv, a, P):
               f"--avoid \"({a.avoid}) and not ({a.goal})\"")
 
 
+def keep_best(rdir, results):
+    """the search's best path → RUN/search-best.txt (a spec for `rd play`), before the shortening and the applying: a session that ends
+    there does not take it along"""
+    f = [(0, int(k["frames"]), k["path"]) for k, _ in results if k.get("found") == "1"] or \
+        [(-float(k["bscore"]), int(k["bframes"]), k["bpath"]) for k, _ in results if k.get("bpath") and k.get("bscore")]
+    p = os.path.join(rdir, "search-best.txt")
+    if f:
+        open(p, "w").write(segs_to_spec(min(f)[2]) + "\n")
+    elif os.path.exists(p):
+        os.remove(p)
+
+
+def salvage_best(rdir, s, t0):
+    """after a session ended inside a search (this command began at T0): what it had found, for the user → a line, or ''. The client's own
+    file when the search was over, else the one the server writes as it goes (rh_serve.c best_file)"""
+    p, q = os.path.join(rdir, "search-best.txt"), os.path.join(rdir, ".search_best.srv")
+    if os.path.exists(p) and os.path.getmtime(p) >= t0:
+        return f"  the search's best path was kept: rd play {os.path.basename(rdir)} \"$(cat {p})\""
+    if not sess_file(s, "search_best.txt", q) or os.path.getmtime(q) < t0 - 5:   # (an earlier search's)
+        return ""
+    k = dict(t.split("=", 1) for t in open(q).read().split() if "=" in t)
+    os.remove(q)
+    if not k.get("path"):
+        return ""
+    open(p, "w").write(segs_to_spec(k["path"]) + "\n")
+    return (f"  the search's best path so far was kept ({'the goal reached' if k.get('found') == '1' else 'score ' + k.get('score', '?')}, {k.get('frames')} frames "
+            f"from frame {k.get('from')}): rd play {os.path.basename(rdir)} \"$(cat {p})\"")
+
+
 def search_body(r, lv, a, P, st):
     t0 = time.time()
     results = []
@@ -4394,6 +4423,7 @@ def search_body(r, lv, a, P, st):
     for e, tag in errs:
         print(f"[session {tag} failed: {e[:300]}]")
     results = [(k, tag) for k, tag in results if "err" not in k]
+    keep_best(r.dir, results)
     found = [(int(k["frames"]), k, tag) for k, tag in results if k.get("found") == "1"]
     ticks = sum(int(k.get("ticks", 0)) for k, _ in results)
     cells = max(int(k.get("cells", 0)) for k, _ in results)
@@ -4974,13 +5004,15 @@ def main():
         sys.exit(JOB.run([sys.executable, "-u", os.path.abspath(__file__)] + argv, call_budget(),
                          label="rd " + " ".join(argv)[:110], env=env, meta={"rd_run": getattr(a, "run", None)},
                          hint="rd wait {id}"))
+    t_cmd = time.time()
     try:
         sys.exit(a.fn(a) or 0)
     except SessionEnded:
         rd = os.path.join(RUNS, getattr(a, "run", "") or "", "session.json")
-        why = ""
+        why = best = ""
         if os.path.exists(rd):
             s = json.load(open(rd))
+            best = salvage_best(os.path.dirname(rd), s, t_cmd) if a.cmd == "search" else ""
             log = os.path.join(os.path.dirname(rd), f"ended-{time.strftime('%Y%m%d-%H%M%S')}.log")
             if sess_file(s, "rhost.log", log):
                 tail = open(log, errors="replace").read()[-1500:]
@@ -4989,7 +5021,7 @@ def main():
             else:
                 why = f"(the session's rhost.log is gone with its run dir: {s.get('rundir')} on {s.get('host')})"
         print(f"the live session ended during this command: the game exited or crashed.\n  {why}\n"
-              "  The run is unchanged (its movie ends before this command); the next rd command replays it.", file=sys.stderr)
+              "  The run is unchanged (its movie ends before this command); the next rd command replays it." + (f"\n{best}" if best else ""), file=sys.stderr)
         sys.exit(3)
 
 

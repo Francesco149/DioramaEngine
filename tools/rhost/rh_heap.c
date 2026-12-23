@@ -372,11 +372,11 @@ typedef struct {
     region_t s, l, v; span_t *sf, *lf, *vf, *vl; int nvl;
     uint32_t fl[N_CLS]; uint64_t na, nf, iu, ium;
 } heap_meta_t;
-static span_t *dup_spans(const span_t *s, int n) { span_t *d = malloc((n ? n : 1) * sizeof *d); memcpy(d, s, n * sizeof *d); return d; }
+static span_t *dup_spans(const span_t *s, int n) { span_t *d = rh_xmalloc((n ? n : 1) * sizeof *d); memcpy(d, s, n * sizeof *d); return d; }
 void *rh_heap_meta_save(void)
 {
     lock();
-    heap_meta_t *m = malloc(sizeof *m);
+    heap_meta_t *m = rh_xmalloc(sizeof *m);
     m->s = R_SMALL; m->l = R_LARGE; m->v = R_VREG;
     m->sf = dup_spans(R_SMALL.free, R_SMALL.nfree); m->lf = dup_spans(R_LARGE.free, R_LARGE.nfree);
     m->vf = dup_spans(R_VREG.free, R_VREG.nfree); m->vl = dup_spans(g_vlive, g_nvlive); m->nvl = g_nvlive;
@@ -387,7 +387,7 @@ void *rh_heap_meta_save(void)
 }
 static void restore_region(region_t *r, const region_t *s, const span_t *f)
 {
-    if (r->capfree < s->nfree) { r->capfree = s->nfree; r->free = realloc(r->free, r->capfree * sizeof(span_t)); }
+    if (r->capfree < s->nfree) { r->capfree = s->nfree; r->free = rh_xrealloc(r->free, r->capfree * sizeof(span_t)); }
     memcpy(r->free, f, s->nfree * sizeof(span_t));
     r->nfree = s->nfree; r->top = s->top;      /* keep r->committed: pages stay committed */
 }
@@ -396,7 +396,7 @@ void rh_heap_meta_restore(void *p)
     heap_meta_t *m = p;
     lock();
     restore_region(&R_SMALL, &m->s, m->sf); restore_region(&R_LARGE, &m->l, m->lf); restore_region(&R_VREG, &m->v, m->vf);
-    if (g_capvlive < m->nvl) { g_capvlive = m->nvl; g_vlive = realloc(g_vlive, g_capvlive * sizeof(span_t)); }
+    if (g_capvlive < m->nvl) { g_capvlive = m->nvl; g_vlive = rh_xrealloc(g_vlive, g_capvlive * sizeof(span_t)); }
     memcpy(g_vlive, m->vl, m->nvl * sizeof(span_t)); g_nvlive = m->nvl;
     memcpy(g_freelist, m->fl, sizeof g_freelist);
     g_nalloc = m->na; g_nfree = m->nf; g_inuse = m->iu; g_inuse_max = m->ium;

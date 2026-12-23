@@ -40,6 +40,47 @@ static int g_anchored;
 static uint64_t g_faults, g_touches, g_takes, g_restores, g_anchors, g_decommits, g_recommits, g_rebased, g_kept, g_chunk_frees;
 static uint8_t g_zero[PGSZ];
 
+/* ---- the address space ----
+ * 32 bits: retail's arena, the proxies, wine and the DLLs leave ~2 GB, and a search fills them: slabs, and per savestate a page table, the host
+ * blocks and the stacks from the C heap. Filled to the end, the next allocation of anybody returns NULL (rh_snap_take's copy of the host
+ * blocks into it was the crash of `rd search`). So the savestates stop VA_RESERVE MB before the end: rh_snap_take returns 0 = "pool
+ * exhausted", the search evicts cells, and what is left serves the base copy, the DLLs, the server. */
+#define VA_RESERVE 256u
+#define META_STEP (4u << 20)
+/* the process's free address space: the sum of the free blocks of 1 MB and more, the largest one (MB) */
+static void va_free(uint32_t *sum, uint32_t *largest)
+{
+    MEMORY_BASIC_INFORMATION mi; uint64_t t = 0; uint32_t big = 0;
+    for (uint32_t a = 0x10000u; VirtualQuery((void *)(uintptr_t)a, &mi, sizeof mi); ) {
+        const uint32_t lo = (uint32_t)(uintptr_t)mi.BaseAddress, sz = (uint32_t)mi.RegionSize;
+        if (mi.State == MEM_FREE && sz >= 1u << 20) { t += sz; if (sz > big) big = sz; }
+        if (lo + sz <= a) break;
+        a = lo + sz;
+    }
+    *sum = (uint32_t)(t >> 20); *largest = big >> 20;
+}
+static size_t g_meta, g_meta_max, g_meta_ok;            /* the savestates' heap bytes: now, the most, up to where the room was measured */
+static uint64_t g_refused;
+static int va_room(size_t more)
+{
+    uint32_t sum, largest; va_free(&sum, &largest);
+    return sum >= VA_RESERVE + (uint32_t)(more >> 20);
+}
+/* a block the host cannot go on without: a plain message, never a NULL written through */
+void *rh_xmalloc(size_t n)
+{
+    void *p = malloc(n ? n : 1);
+    if (!p) { uint32_t f, l; va_free(&f, &l); rh_fatal("host: no memory for %u bytes (free address space %u MB, largest block %u MB, savestates' heap %u MB)", (unsigned)n, f, l, (unsigned)(g_meta >> 20)); }
+    return p;
+}
+void *rh_xcalloc(size_t n, size_t sz) { void *p = rh_xmalloc(n * sz); memset(p, 0, n * sz); return p; }
+void *rh_xrealloc(void *o, size_t n)
+{
+    void *p = realloc(o, n ? n : 1);
+    if (!p) { free(rh_xmalloc(n)); rh_fatal("host: no memory to grow a block to %u bytes", (unsigned)n); }
+    return p;
+}
+
 /* ---- slab pool ---- */
 #define CHUNK_SLABS 4096u
 #define MAX_CHUNKS 96u
@@ -50,13 +91,17 @@ static uint8_t *slab_ptr(uint32_t i) { return g_chunk[i / CHUNK_SLABS] + (size_t
 static uint32_t slab_new(void)
 {
     if (!g_nfree) {
-        if (g_nchunk >= MAX_CHUNKS || g_nchunk * CHUNK_SLABS >= (O.perturb ? 8 * CHUNK_SLABS : g_slab_cap)) return 0;
+        uint32_t at = 0; while (at < g_nchunk && g_chunk[at]) at++;       /* (a slot slab_trim emptied, or a new one) */
+        if (at >= MAX_CHUNKS || at * CHUNK_SLABS >= (O.perturb ? 8 * CHUNK_SLABS : g_slab_cap)) return 0;
+        if (!O.perturb && !va_room(CHUNK_SLABS * PGSZ + 2 * META_STEP)) { g_refused++; return 0; }
         uint8_t *c = VirtualAlloc(NULL, CHUNK_SLABS * PGSZ, MEM_RESERVE | MEM_COMMIT | MEM_TOP_DOWN, PAGE_READWRITE);
         if (!c) return 0;
-        g_chunk[g_nchunk] = c; g_ref[g_nchunk] = calloc(CHUNK_SLABS, sizeof(uint16_t)); g_crw[g_nchunk] = ~0ull;
-        if (g_capfree < (g_nchunk + 1) * CHUNK_SLABS) { g_capfree = (g_nchunk + 1) * CHUNK_SLABS; g_free = realloc(g_free, g_capfree * 4); }
-        for (uint32_t k = CHUNK_SLABS; k-- > 0; ) g_free[g_nfree++] = g_nchunk * CHUNK_SLABS + k;
-        g_nchunk++;
+        uint16_t *rf = calloc(CHUNK_SLABS, sizeof(uint16_t));
+        if (!rf) { VirtualFree(c, 0, MEM_RELEASE); return 0; }
+        g_chunk[at] = c; g_ref[at] = rf; g_crw[at] = ~0ull; g_meta_ok = g_meta;
+        if (g_capfree < (g_nchunk + 1) * CHUNK_SLABS) { g_capfree = (g_nchunk + 1) * CHUNK_SLABS; g_free = rh_xrealloc(g_free, g_capfree * 4); }
+        for (uint32_t k = CHUNK_SLABS; k-- > 0; ) g_free[g_nfree++] = at * CHUNK_SLABS + k;
+        if (at == g_nchunk) g_nchunk++;
     }
     uint32_t i = g_free[--g_nfree];
     g_ref[i / CHUNK_SLABS][i % CHUNK_SLABS] = 1; g_live_slabs++;
@@ -68,14 +113,30 @@ static void slab_ref(uint32_t h) { g_ref[(h - 1) / CHUNK_SLABS][(h - 1) % CHUNK_
 /* per page number: the slab the last savestate stored it in. A new savestate shares it when the content still matches, also
  * with its parent freed (else it copies every page written since the anchor, ~100 MB: eight of those filled the pool) */
 static uint32_t *g_last;
-static int slab_used(uint32_t h) { return h && (h - 1) / CHUNK_SLABS < g_nchunk && g_ref[(h - 1) / CHUNK_SLABS][(h - 1) % CHUNK_SLABS]; }
+static int slab_used(uint32_t h) { return h && (h - 1) / CHUNK_SLABS < g_nchunk && g_ref[(h - 1) / CHUNK_SLABS] && g_ref[(h - 1) / CHUNK_SLABS][(h - 1) % CHUNK_SLABS]; }
 /* no slab in use: give every chunk's address space back (the base copy and the next chunks get unfragmented room) */
 static void slab_release_all(void)
 {
     if (g_live_slabs || !g_nchunk) return;
-    for (uint32_t c = 0; c < g_nchunk; c++) { VirtualFree(g_chunk[c], 0, MEM_RELEASE); free(g_ref[c]); g_chunk[c] = NULL; g_ref[c] = NULL; }
+    for (uint32_t c = 0; c < g_nchunk; c++) { if (g_chunk[c]) VirtualFree(g_chunk[c], 0, MEM_RELEASE); free(g_ref[c]); g_chunk[c] = NULL; g_ref[c] = NULL; }
     g_chunk_frees += g_nchunk;
     g_nchunk = 0; g_nfree = 0;
+}
+/* the chunks without a slab in use go back to the system (after a search: 40-50 of them; the kept savestates hold a few) */
+void rh_snap_trim(void)
+{
+    uint8_t gone[MAX_CHUNKS] = { 0 }; uint32_t any = 0, m = 0;
+    for (uint32_t c = 0; c < g_nchunk; c++) {
+        uint32_t k = 0; if (!g_chunk[c]) continue;
+        while (k < CHUNK_SLABS && !g_ref[c][k]) k++;
+        if (k == CHUNK_SLABS) { gone[c] = 1; any++; }
+    }
+    if (!any) return;
+    for (uint32_t i = 0; i < g_nfree; i++) if (!gone[g_free[i] / CHUNK_SLABS]) g_free[m++] = g_free[i];
+    g_nfree = m;
+    for (uint32_t c = 0; c < g_nchunk; c++) if (gone[c]) { VirtualFree(g_chunk[c], 0, MEM_RELEASE); free(g_ref[c]); g_chunk[c] = NULL; g_ref[c] = NULL; g_crw[c] = 0; }
+    while (g_nchunk && !g_chunk[g_nchunk - 1]) g_nchunk--;
+    g_chunk_frees += any;
 }
 static void slab_unref(uint32_t h)
 {
@@ -121,7 +182,7 @@ typedef struct snap {
     xpg_t *x; uint32_t nx;                 /* pages it differs from the base in, outside its pp (after a re-anchor), by pg */
     uint8_t *host; void *mod[MAX_MOD];
     stk_t stk[MAX_STK]; int nstk;
-    uint16_t cw; uint32_t mxcsr; uint32_t frame;
+    uint16_t cw; uint32_t mxcsr; uint32_t frame; size_t meta;
 } snap_t;
 #define MAX_SNAP 65536
 static snap_t **g_snap; static int g_next_id = 1, g_live_snaps; static snap_t *g_cur;
@@ -146,7 +207,7 @@ static void ww_collect(void);
 static void page_dirty(uint32_t pg, int unprotect)
 {
     if (rh_ww()) unprotect = 0;
-    if (g_nD == g_capD) { g_capD = g_capD ? g_capD * 2 : 8192; g_D = realloc(g_D, g_capD * 4); }
+    if (g_nD == g_capD) { g_capD = g_capD ? g_capD * 2 : 8192; g_D = rh_xrealloc(g_D, g_capD * 4); }
     g_D[g_nD++] = pg; g_pst[pg] = PG_DIRTY;
     if (unprotect) { DWORD old; VirtualProtect((void *)(uintptr_t)(pg << 12), PGSZ, PAGE_READWRITE, &old); }
 }
@@ -269,7 +330,7 @@ static void snap_free_one(snap_t *s)
     for (int m = 0; m < g_nmod; m++) if (s->mod[m]) g_mod[m].release(s->mod[m]);
     for (int k = 0; k < s->nstk; k++) free(s->stk[k].bytes);
     free(s->pp); free(s->host);
-    g_snap[s->id] = NULL; g_live_snaps--;
+    g_snap[s->id] = NULL; g_live_snaps--; g_meta -= s->meta;
     if (s->id == g_mark_id && !g_mark_rebased) g_mark_id = 0;   /* (the pinned mark: freed by its owner) */
     if (g_cur == s) g_cur = NULL;
     free(s);
@@ -321,30 +382,30 @@ static void mark_drop_pages(void)
 static void mark_rebase(void)
 {
     if (!(g_mark_rebased || (g_mark_id && g_snap[g_mark_id]))) { g_mark_id = 0; return; }
-    if (!g_mpg) g_mpg = calloc(NPG, sizeof *g_mpg);
-    uint32_t n = 0, cap = g_nD + g_nm + 1, *pl = malloc(cap * 4);
-    uint8_t **pc = malloc(cap * sizeof *pc);
+    if (!g_mpg) g_mpg = rh_xcalloc(NPG, sizeof *g_mpg);
+    uint32_t n = 0, cap = g_nD + g_nm + 1, *pl = rh_xmalloc(cap * 4);
+    uint8_t **pc = rh_xmalloc(cap * sizeof *pc);
     for (uint32_t i = 0; i < g_nD; i++) {
         uint32_t pg = g_D[i];
         const uint8_t *was = mark_old_page(pg, i), *now = page_or_zero(pg);
-        if (memcmp(was, now, PGSZ)) { pc[n] = malloc(PGSZ); memcpy(pc[n], was, PGSZ); pl[n++] = pg; }
+        if (memcmp(was, now, PGSZ)) { pc[n] = rh_xmalloc(PGSZ); memcpy(pc[n], was, PGSZ); pl[n++] = pg; }
     }
     const snap_t *ms = g_mark_rebased ? NULL : g_snap[g_mark_id];   /* a rebased savestate as the mark: its extra pages */
     for (uint32_t k = 0; ms && k < ms->nx; k++) {
         uint32_t pg = ms->x[k].pg;
         if (g_pst[pg] == PG_DIRTY) continue;
-        if (n == cap) { cap = cap * 2 + 16; pl = realloc(pl, cap * 4); pc = realloc(pc, cap * sizeof *pc); }
+        if (n == cap) { cap = cap * 2 + 16; pl = rh_xrealloc(pl, cap * 4); pc = rh_xrealloc(pc, cap * sizeof *pc); }
         const uint8_t *was = mark_old_page(pg, ~0u), *now = page_or_zero(pg);
-        if (memcmp(was, now, PGSZ)) { pc[n] = malloc(PGSZ); memcpy(pc[n], was, PGSZ); pl[n++] = pg; }
+        if (memcmp(was, now, PGSZ)) { pc[n] = rh_xmalloc(PGSZ); memcpy(pc[n], was, PGSZ); pl[n++] = pg; }
     }
     for (uint32_t k = 0; k < g_nm; k++) {
         uint32_t pg = g_mlist[k];
         if (g_pst[pg] == PG_DIRTY) continue;                       /* (done above) */
         const uint8_t *now = page_or_zero(pg);
-        if (memcmp(g_mpg[pg], now, PGSZ)) { pc[n] = malloc(PGSZ); memcpy(pc[n], g_mpg[pg], PGSZ); pl[n++] = pg; }
+        if (memcmp(g_mpg[pg], now, PGSZ)) { pc[n] = rh_xmalloc(PGSZ); memcpy(pc[n], g_mpg[pg], PGSZ); pl[n++] = pg; }
     }
     mark_drop_pages();
-    if (g_capm < n) { g_capm = n + 64; g_mlist = realloc(g_mlist, g_capm * 4); }
+    if (g_capm < n) { g_capm = n + 64; g_mlist = rh_xrealloc(g_mlist, g_capm * 4); }
     for (uint32_t k = 0; k < n; k++) { g_mpg[pl[k]] = pc[k]; g_mlist[k] = pl[k]; }
     g_nm = n; free(pl); free(pc);
     g_mark_id = 0; g_mark_rebased = 1;
@@ -388,13 +449,13 @@ static int snaps_rebase(void)
     int n = 0;
     for (int i = 1; i < MAX_SNAP; i++) if (g_snap[i]) n++;
     if (!n) return 1;
-    snap_t **sv = malloc(n * sizeof *sv); xpg_t **nx = calloc(n, sizeof *nx); uint32_t *nn = calloc(n, 4), *bc = calloc(g_nD ? g_nD : 1, 4);
+    snap_t **sv = rh_xmalloc(n * sizeof *sv); xpg_t **nx = rh_xcalloc(n, sizeof *nx); uint32_t *nn = rh_xcalloc(n, 4), *bc = rh_xcalloc(g_nD ? g_nD : 1, 4);
     int k = 0, ok = 1;
     for (int i = 1; i < MAX_SNAP; i++) if (g_snap[i]) sv[k++] = g_snap[i];
     for (k = 0; k < n && ok; k++) {
         snap_t *s = sv[k];
         uint32_t cap = g_nD + s->nx + 1, m = 0;
-        xpg_t *out = malloc(cap * sizeof *out);
+        xpg_t *out = rh_xmalloc(cap * sizeof *out);
         for (uint32_t pass = 0; pass < 2 && ok; pass++)
             for (uint32_t j = 0; j < (pass ? s->nx : g_nD) && ok; j++) {
                 uint32_t pg = pass ? s->x[j].pg : g_D[j];
@@ -429,7 +490,8 @@ static int snaps_rebase(void)
             for (uint32_t i = 0; i < s->count; i++) if (s->pp[i] && s->pp[i] != H_GONE) slab_unref(s->pp[i]);
             for (uint32_t j = 0; j < s->nx; j++) if (slab_h(s->x[j].h)) slab_unref(s->x[j].h);
             free(s->x); free(s->pp);
-            s->pp = malloc(4); s->count = 0; s->x = nx[k]; s->nx = nn[k]; pages += nn[k];
+            s->pp = rh_xmalloc(4); s->count = 0; s->x = nx[k]; s->nx = nn[k]; pages += nn[k];
+            g_meta -= s->meta; s->meta = sizeof *s + (size_t)s->nx * sizeof(xpg_t) + g_blk_total; g_meta += s->meta;
         }
         g_rebased++; g_kept += (uint64_t)n;
         rh_log("snap: %d savestates rebased to the new base: %llu pages kept (%u slabs live)\n", n, (unsigned long long)pages, g_live_slabs);
@@ -463,7 +525,7 @@ int rh_snap_anchor(void)
         g_pst = VirtualAlloc(NULL, NPG, MEM_RESERVE | MEM_COMMIT | MEM_TOP_DOWN, PAGE_READWRITE);
         g_gone = VirtualAlloc(NULL, NPG, MEM_RESERVE | MEM_COMMIT | MEM_TOP_DOWN, PAGE_READWRITE);
         g_base = VirtualAlloc(NULL, NPG * sizeof *g_base, MEM_RESERVE | MEM_COMMIT | MEM_TOP_DOWN, PAGE_READWRITE);
-        g_snap = calloc(MAX_SNAP, sizeof *g_snap);
+        g_snap = rh_xcalloc(MAX_SNAP, sizeof *g_snap);
         g_last = VirtualAlloc(NULL, NPG * sizeof *g_last, MEM_RESERVE | MEM_COMMIT | MEM_TOP_DOWN, PAGE_READWRITE);
         if (!g_pst || !g_gone || !g_base || !g_snap || !g_last) rh_fatal("rh_snap: tables");
         AddVectoredExceptionHandler(1, snap_veh);
@@ -532,6 +594,8 @@ static int g_mem_only;
 static int blk_skipped(int i) { return g_mem_only && !strncmp(g_blk[i].name, "hook_", 5); }
 static int mod_skipped(int m) { return g_mem_only && !strcmp(g_mod[m].name, "fibers"); }
 int rh_snap_live(void) { return g_live_snaps; }
+static uint32_t g_full;
+static void take_undo(snap_t *s, int ns) { for (int k = 0; k < ns; k++) free(s->stk[k].bytes); free(s->pp); free(s->host); free(s); }
 int rh_snap_take(void)
 {
     if (!g_anchored) return 0;
@@ -539,8 +603,22 @@ int rh_snap_take(void)
     int id = 0;
     for (int k = 0; k < MAX_SNAP - 1; k++) { int c = g_next_id; g_next_id = g_next_id + 1 < MAX_SNAP ? g_next_id + 1 : 1; if (!g_snap[c]) { id = c; break; } }
     if (!id) return 0;
+    uint32_t sp[MAX_STK][2], slo[MAX_STK]; const int ns = g_mem_only ? 0 : stack_spans(sp, MAX_STK);
+    size_t meta = sizeof(snap_t) + (size_t)g_nD * 4 + g_blk_total;
+    for (int k = 0; k < ns; k++) { slo[k] = scan_lo(sp[k][0], sp[k][1]); meta += sp[k][1] - slo[k]; }
+    static uint32_t tries;
+    if (!g_mem_only && (g_meta + meta > g_meta_ok || !(++tries & 255))) {      /* (measured again every META_STEP of growth) */
+        /* refused: below what is held now it goes on without a measure — freed savestates leave their heap to the next ones, not to the system */
+        if (!va_room(META_STEP)) { g_meta_ok = g_meta; g_refused++; return 0; }
+        g_meta_ok = g_meta + meta + META_STEP;
+    }
     snap_t *s = calloc(1, sizeof *s), *par = g_cur;
-    s->id = id; s->count = g_nD; s->pp = malloc((g_nD ? g_nD : 1) * 4); s->frame = g_frame;
+    if (!s) return 0;
+    s->pp = malloc((g_nD ? g_nD : 1) * 4); s->host = malloc(g_blk_total ? g_blk_total : 1);
+    int have = s->pp && s->host;
+    for (int k = 0; k < ns; k++) if (!(s->stk[k].bytes = malloc(sp[k][1] - slo[k] ? sp[k][1] - slo[k] : 1))) have = 0;
+    if (!have) { take_undo(s, ns); g_refused++; return 0; }
+    s->id = id; s->count = g_nD; s->frame = g_frame;
     for (uint32_t i = 0; i < g_nD; i++) {
         uint32_t pg = g_D[i];
         const uint8_t *cur = (const uint8_t *)(uintptr_t)(pg << 12);
@@ -554,27 +632,25 @@ int rh_snap_take(void)
         uint32_t h = slab_new();
         if (!h) {
             for (uint32_t k = 0; k < i; k++) if (s->pp[k] && s->pp[k] != H_GONE) slab_unref(s->pp[k]);
-            free(s->pp); free(s);
-            rh_log("snap: slab pool exhausted (%u live slabs)\n", g_live_slabs);
+            take_undo(s, ns);
+            if (!(g_full++ & 63)) rh_log("snap: slab pool exhausted (%u live slabs, %d savestates; time %u)\n", g_live_slabs, g_live_snaps, g_full);
             return 0;
         }
         memcpy(slab_ptr(h - 1), cur, PGSZ);
         s->pp[i] = g_last[pg] = h;
     }
-    s->host = malloc(g_blk_total ? g_blk_total : 1);
     size_t o = 0;
     for (int i = 0; i < g_nblk; i++) { memcpy(s->host + o, g_blk[i].p, g_blk[i].n); o += g_blk[i].n; }
     for (int m = 0; m < g_nmod; m++) if (!mod_skipped(m)) s->mod[m] = g_mod[m].save();
-    uint32_t sp[MAX_STK][2]; int ns = g_mem_only ? 0 : stack_spans(sp, MAX_STK);
     for (int k = 0; k < ns; k++) {
-        uint32_t lo = scan_lo(sp[k][0], sp[k][1]);
+        const uint32_t lo = slo[k];
         s->stk[k].lo = lo; s->stk[k].hi = sp[k][1];
-        s->stk[k].bytes = malloc(sp[k][1] - lo ? sp[k][1] - lo : 1);
         memcpy(s->stk[k].bytes, (void *)(uintptr_t)lo, sp[k][1] - lo);
     }
     s->nstk = ns;
     __asm__ volatile("fnstcw %0" : "=m"(s->cw));
     __asm__ volatile("stmxcsr %0" : "=m"(s->mxcsr));
+    s->meta = meta; g_meta += meta; if (g_meta > g_meta_max) g_meta_max = g_meta;
     g_snap[id] = s; g_live_snaps++; g_cur = s; g_takes++;
     return id;
 }
@@ -652,12 +728,13 @@ int rh_snap_anchored(void) { return g_anchored; }
 uint32_t rh_snap_dirty(void) { ww_collect(); return g_nD; }
 void rh_snap_stats(char *b, size_t n)
 {
-    snprintf(b, n, "snap: anchors=%llu dirty=%u pages takes=%llu restores=%llu live=%d slabs=%u (%u MB) faults=%llu touches=%llu decommits=%llu recommits=%llu base=%u MB "
-             "chunks=%u rebased=%llu kept=%llu chunk_frees=%llu",
+    uint32_t vf, vl; va_free(&vf, &vl);
+    snprintf(b, n, "snap: va_free=%u MB va_largest=%u MB anchors=%llu dirty=%u pages takes=%llu restores=%llu live=%d slabs=%u (%u MB) faults=%llu touches=%llu decommits=%llu recommits=%llu base=%u MB "
+             "chunks=%u rebased=%llu kept=%llu chunk_frees=%llu heap=%u MB heap_max=%u MB refused=%llu", vf, vl,
              (unsigned long long)g_anchors, g_nD, (unsigned long long)g_takes, (unsigned long long)g_restores, g_live_snaps, g_live_slabs,
              g_live_slabs >> 8, (unsigned long long)g_faults, (unsigned long long)g_touches,
              (unsigned long long)g_decommits, (unsigned long long)g_recommits, (unsigned)(g_basesz >> 20), g_nchunk,
-             (unsigned long long)g_rebased, (unsigned long long)g_kept, (unsigned long long)g_chunk_frees);
+             (unsigned long long)g_rebased, (unsigned long long)g_kept, (unsigned long long)g_chunk_frees, (unsigned)(g_meta >> 20), (unsigned)(g_meta_max >> 20), (unsigned long long)g_refused);
 }
 
 /* ---- the game stacks at a boundary (the coroutine has switched to the host stack): retail's [.., 0x59000000), the

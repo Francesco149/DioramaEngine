@@ -306,13 +306,13 @@ long rh_handles_live(void) { return g_live; }
 typedef struct { uint32_t next; long live; HANDLE *real; uint8_t *wr; uint32_t nf; struct { uint32_t k; LONG lo, hi; } *f; int nwf; int32_t wn[WF_MAX]; uint8_t *wd[WF_MAX]; } hsave_t;
 static void *h_save(void)
 {
-    hsave_t *s = calloc(1, sizeof *s);
+    hsave_t *s = rh_xcalloc(1, sizeof *s);
     s->next = g_next; s->live = g_live;
-    s->real = malloc((g_next ? g_next : 1) * sizeof(HANDLE)); memcpy(s->real, g_real, g_next * sizeof(HANDLE));
-    s->wr = malloc(g_next ? g_next : 1); memcpy(s->wr, g_write, g_next);
-    s->f = malloc((g_next ? g_next : 1) * sizeof *s->f);
+    s->real = rh_xmalloc((g_next ? g_next : 1) * sizeof(HANDLE)); memcpy(s->real, g_real, g_next * sizeof(HANDLE));
+    s->wr = rh_xmalloc(g_next ? g_next : 1); memcpy(s->wr, g_write, g_next);
+    s->f = rh_xmalloc((g_next ? g_next : 1) * sizeof *s->f);
     s->nwf = g_nwf;
-    for (int i = 0; i < g_nwf; i++) { s->wn[i] = g_wf[i].n; s->wd[i] = g_wf[i].n > 0 ? memcpy(malloc((size_t)g_wf[i].n), g_wf[i].data, (size_t)g_wf[i].n) : NULL; }
+    for (int i = 0; i < g_nwf; i++) { s->wn[i] = g_wf[i].n; s->wd[i] = g_wf[i].n > 0 ? memcpy(rh_xmalloc((size_t)g_wf[i].n), g_wf[i].data, (size_t)g_wf[i].n) : NULL; }
     for (uint32_t k = 0; k < g_next; k++) {
         HANDLE r = g_real[k];
         if (!r || r == INVALID_HANDLE_VALUE || GetFileType(r) != FILE_TYPE_DISK) continue;
@@ -342,7 +342,7 @@ static void h_restore(const void *p)
         if (n == w->n && (n <= 0 || !memcmp(d, w->data, (size_t)n))) continue;
         if (n < 0) DeleteFileA(w->path);
         else { FILE *f = fopen(w->path, "wb"); if (f) { if (n) fwrite(d, 1, (size_t)n, f); fclose(f); } }
-        free(w->data); w->n = n; w->data = n > 0 ? memcpy(malloc((size_t)n), d, (size_t)n) : NULL;
+        free(w->data); w->n = n; w->data = n > 0 ? memcpy(rh_xmalloc((size_t)n), d, (size_t)n) : NULL;
         rh_log("rh_handles: restore rolled %s back to %d bytes (f%u)\n", w->path, n, g_frame);
     }
     for (uint32_t i = 0; i < s->nf; i++) { LONG hi = s->f[i].hi; HANDLE r = g_real[s->f[i].k]; if (r) SetFilePointer(r, s->f[i].lo, &hi, FILE_BEGIN); }

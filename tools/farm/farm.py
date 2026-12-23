@@ -18,6 +18,9 @@
   farm.py sh CMD..                       a shell command on the host with the wine environment
   farm.py gc [--hours H]                 delete run directories older than H (default 12) hours there
 
+A batch and a build end with their caller: farm.py holds their ssh's stdin open, and remote.sh ends the work there when it closes (tools/job stop,
+a killed farm.py or ssh). `sh` commands do not.
+
 Host: $DE_FARM (default root@ampere), root directory $DE_FARM_ROOT (default /data/diorama). C:\\de-rhost there = <root>/de-rhost: the
 Windows box's own layout, so retail sees the same absolute paths. Every run takes one of $DE_FARM_SLOTS (10) global slots (flock),
 whoever started it; a batch and a build run under a hard memory cap (systemd scope). The one Xvfb (:91, unit de-xvfb-1080,
