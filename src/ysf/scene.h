@@ -1,5 +1,6 @@
 /* ysf/scene.h — game/g_scene.cpp: a map's files (objects, effects, fog, cameras, exits, actors), the music by number, the script start. */
 #pragma once
+#include "gscr_flow.h"
 #include "gactnew.h"
 #include "gload.h"
 #include "gregion.h"
@@ -36,8 +37,8 @@ typedef struct yscene_calls {             /* the unported callees by call site *
     void (*sky_setup)(void *sky, const char *rec);                                 /* 0x4be6e0 */
     struct gxx *(*xx_new)(void *o);                                                /* 0x4e25a0 */
     struct gxx *(*xx_new2)(void *o);
-    void (*script_setup)(void *s, const char *path, const char *name, uint32_t n, const uint32_t *args);   /* 0x4b61e0 */
-    void (*script_run)(void *s);                                                   /* 0x4b63c0 */
+    void (*script_setup)(gscr *s, const char *path, const char *name, uint32_t n, const uint32_t *args);   /* 0x4b61e0 */
+    void (*script_run)(gscr *s);                                                   /* 0x4b63c0 */
 } yscene_calls;
 extern yscene_calls g_yscene_calls;
 

@@ -237,6 +237,9 @@ scenarios never called is named in the commit as *unexercised* (read twice, host
 - `actor_init`'s C order is (actor, id, state, kind, .aso, side); a caller's stack order puts side before .aso and kind last, all `int32_t`: `port:` compiles and is wrong. Call it directly.
 - GoMesh's turns a frame are +0x408 / +0x40C / +0x410 (x, y, z, degrees); the ray's t is +0x54, its ground kind +0xB1. `__CIcos` / `__CIsin`: retail's by address (`gactmove.c` `ci1`).
 - **The actor's water height is +0x438**; +0x434 is the height it was placed at (Ys VI has none; a hovering enemy in states 0, 1 keeps to it). A field named after a single reader is a guess: correct the header, then every user of the name (`gai.c`): shadow of the new module alone was clean, the hybrid was not.
+- The interpreter (`ysf/script.c`, 0x4b63c0): funcids 40 .. 279 are Ys VI's numbers, many bodies are not; 280 .. 301 are new. Two script areas, two files: `scrcmd` (actors), `scrcmd2`
+  (locks, meshes, bosses, windows, pictures). `P rows` prints its frame depth right (`8:0x413c`) though it says `NOT BALANCED`; one site (0x4b7c19) is 4 short: the callee pops.
+- A gate has no `not_args`: a register the checker reads wrongly in the callee is passed as an extra argument (`ysf/scrcmd2.h` `b2_init`).
 
 ## 8. Not yours
 

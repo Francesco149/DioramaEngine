@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1190 game functions / 398,224 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (32.66% of bytes); + 0 library functions; 1188 with a row.
+**1195 game functions / 413,754 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (33.93% of bytes); + 0 library functions; 1193 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -585,6 +585,11 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4b6050` | `xso_ptr_4B6050` | 42 | game | `mesh`: `xso_ptr` | src/gscr_flow.c |
 | `0x4b6080` | `sub_4B6080` | 27 | game | `mesh`: `scr_var` | src/gscr_flow.c |
 | `0x4b60a0` | `script_new_4B60A0` | 139 | game | `mesh`: `yscript_new` | src/ysf/mesh.c, src/ysf/mesh.h |
+| `0x4b6130` | `GoScript__vf4` | 27 | game | `script`: `yscript_delete` | src/ysf/script.c, src/ysf/script.h |
+| `0x4b6150` | `sub_4B6150` | 143 | game | `script`: `yscript_dtor` | src/ysf/script.c, src/ysf/script.h |
+| `0x4b61e0` | `script_setup_4B61E0` | 444 | game | `script`: `yscript_setup` | src/ysf/script.c, src/ysf/script.h |
+| `0x4b63a0` | `GoScript__vf8` | 25 | game | `script`: `yscript_update` | src/ysf/script.c, src/ysf/script.h |
+| `0x4b63c0` | `sub_4B63C0` | 14891 | game | `script`: `yscript_run` | src/ysf/script.c, src/ysf/script.h |
 | `0x4ba300` | `sub_4BA300` | 240 | game | `scrcmd2`: `yscr_lock` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
 | `0x4ba3f0` | `scr_unlock_4BA3F0` | 101 | game | `scrcmd2`: `yscr_unlock` | src/ysf/scrcmd2.c, src/ysf/scrcmd2.h |
 | `0x4ba460` | `sub_4BA460` | 77 | game | `scrcmd`: `yscr_idle` | src/ysf/scrcmd.c, src/ysf/scrcmd.h |
