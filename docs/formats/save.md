@@ -9,7 +9,7 @@ list is drawn from. Written by the save menu, read by the load menu; both parts 
 
 > Source: the port of the save / load / summary / delete functions (`src/gsave.c`: `FUN_0043c3d0`, `FUN_0043ca80`,
 > `FUN_0043c740`, `FUN_0043c2c0`), verified by rhost hybrid 2026-11-24 (the port's written files hash equal to retail's
-> over the 15-scenario corpus). NN = page × 8 + slot (00..63), in the save directory (`0x4c72b0`: AppData, or the game dir
+> over the 15-scenario corpus). NN = page × 8 + slot (00..63), in the save directory (`0x4c72b0`: Saved Games\FALCOM, or the game dir
 > with `UserProfileHere=1`). Steam / GOG cloud copies (when present) hold the same bytes.
 
 The file is exactly **0x96C bytes**: the game block (`0x579818`, 0x96C bytes) with its first 0xB4 bytes used as the header.

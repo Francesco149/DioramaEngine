@@ -45,7 +45,7 @@ Dense on purpose; auto-loads every session.
 **Verification foundation = rhost** (`tools/rhost/`, README): retail runs INSIDE our process,
 deterministically — one virtual clock stepping exactly 1/60 s per Present, the sound thread as
 a fiber, fixed heap/stacks/handles/ids, scripted DInput8, silent virtual-cursor DSound8,
-hermetic files (AppData / Steam / Galaxy whited out). Same save + input ⇒ the same retail state
+hermetic files (the profile / Steam / Galaxy whited out). Same save + input ⇒ the same retail state
 hash. Runs on the farm (default) or, `--target win`, on Windows through the `de-rhost-runner` queue.
 
 **Porting loop (per function):**
