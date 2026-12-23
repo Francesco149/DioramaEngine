@@ -225,6 +225,8 @@ def scen(a):
     import rhost
     if not a.real:
         rhost.TARGET = "farm"   # --headless + the reference machine's glyphs
+    elif os.path.exists(rhost.glyph_file(a.ed)):   # pictures: the reference machine's letters too, not wine's font
+        a.extra = f"{a.extra or ''} --glyphs {shlex.quote(stage_glyphs(rhost.glyph_file(a.ed)))}".strip()
     known = rhost.all_scenarios()
     boots = [x for x in a.names if re.fullmatch(r"boot\d*", x)]   # boot, boot2, …: no input (3000 frames unless --frames)
     names = boots + [n for x in a.names if x not in boots for n in ([x] if x in known else [k for k in known if re.search(x, k)])]
