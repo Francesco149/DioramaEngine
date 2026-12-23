@@ -21,8 +21,10 @@ gwndproc_refs g_gwndproc = { &s_active, &s_windowed, &s_pump_flags, &s_wheel, &s
 
 #ifdef DE_GAME_YSF
 #include "ysf/frame.h"
+#define KEY_DOWN ykey_down                /* 0x408c70: the numpad and F1 as Ys VI's, F2 .. F5, F11, F12 */
 gwndproc_calls g_gwndproc_calls;
 #else
+#define KEY_DOWN numpad_key
 gwndproc_calls g_gwndproc_calls = { ShowWindow, PostQuitMessage, window_origin, BeginPaint, EndPaint, SetCursor, ShowCursor,
                                     DefWindowProcA, MessageBoxA, SetFocus, gshot_capture,
                                     app_pause, GetCurrentProcess, SetProcessWorkingSetSize, GetWindowLongA, GetDesktopWindow,
@@ -111,7 +113,7 @@ uint8_t app_set_active(uint8_t on)
 
 /* FUN_00408820 / YSF_00409230: WM_DESTROY hide + quit; WM_MOVE the origin (0x4cf230); WM_PAINT validate; WM_ACTIVATEAPP 0x408720(w & 1);
  * WM_SETCURSOR active (windowed: in the client only) — no cursor, the device's hidden too, else default; WM_NCMOUSEMOVE the
- * cursor shown; WM_KEYDOWN (first press) 0x407690; WM_KEYUP Print Screen while active — the screenshot (0x430410) and the
+ * cursor shown; WM_KEYDOWN (first press) 0x407690 / 0x408c70; WM_KEYUP Print Screen while active — the screenshot (0x430410) and the
  * reset request, else 0; WM_SYSKEYDOWN active (first press): Alt+Enter toggles windowed + the device reset + focus, then
  * default; WM_SYSCOMMAND: maximize → fullscreen + reset (0), close (inactive: asks; Cancel 0) / restore → the input slot's
  * cursor cleared + reset + default, screensave / monitor power / keymenu 1; WM_MOUSEWHEEL the delta; WM_POWERBROADCAST
@@ -138,7 +140,7 @@ LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM w, LPARAM l)
             IDirect3DDevice9_ShowCursor(*R->dev, FALSE);
             return 0;
         case WM_NCMOUSEMOVE: while (C->cursor_show(TRUE) < 0) {} return 0;
-        case WM_KEYDOWN: if (l & 0x40000000) return 0; return numpad_key((int32_t)w);
+        case WM_KEYDOWN: if (l & 0x40000000) return 0; return KEY_DOWN((int32_t)w);
         default: return C->def(h, m, w, l);
         }
     }
