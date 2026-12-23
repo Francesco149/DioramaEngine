@@ -323,6 +323,7 @@ typedef struct {
     int out, nstk; uint32_t mask, edx_mask; const uint8_t *fpu;   /* fpu: the entry's x87 state as an fnsave image (NULL: still loaded) */
     void (*port)(void *ctx, uint32_t out[2], double *st0); void *ctx;   /* the port as a replaced call runs it; out[0] untouched = void */
     volatile uint32_t *hook_top;
+    uint32_t *in[7];                         /* where port() finds those registers (NULL: they are not changed) */
 } rh_pt_call;
 extern int rh_pt_on; extern volatile int rh_pt_active; extern volatile int rh_pt_run __asm__("_rh_pt_run");
 void rh_pt_install(const char *file); void rh_pt_report(void);

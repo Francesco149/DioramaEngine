@@ -183,7 +183,8 @@ static void perturb_enter(hook_t *h, int t)
         memset(f, 0, sizeof *f);
         f->h = h; f->in = in; f->ret = G32(in.esp); f->frame = g_frame;
         rh_pt_call c = { h->name, h->va, h->body, { in.eax, in.ecx, in.edx, in.ebx, in.esi, in.edi, in.ebp }, in.esp, h->pops, h->fret,
-                         1, h->out, h->nstk, h->mask, h->edx_mask, in.fpu, pt_port, f, &ysf_hook_top };
+                         1, h->out, h->nstk, h->mask, h->edx_mask, in.fpu, pt_port, f, &ysf_hook_top,
+                         { &f->in.eax, &f->in.ecx, &f->in.edx, &f->in.ebx, &f->in.esi, &f->in.edi, &f->in.ebp } };
         rh_pt_call_hook(&c);
         g_hd[0]--;
     }

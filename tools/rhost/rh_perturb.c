@@ -103,12 +103,12 @@ static void imports_install(void)
 }
 
 /* ---- FILE ---- */
-typedef struct { uint32_t va, c0; int32_t disp; uint8_t sz, base, idx, scale, kind, nc, w; } site_t;   /* base / idx: 0..7 = eax ecx edx ebx esp ebp esi edi, 8 none */
+typedef struct { uint32_t va, c0; int32_t disp; uint8_t sz, base, idx, scale, kind, w; uint16_t nc; } site_t;   /* base / idx: 0..7 = eax ecx edx ebx esp ebp esi edi, 8 none */
 typedef struct { uint32_t va, end, c0; uint16_t nc, steal; int s0, ns, call0, ncall; int states, k; int tried; uint32_t mask; uint8_t mask_set, off;
-                 long calls, att, walked, cmp, fault, thrown, timeout, host, nan, div; double ms; char why[96]; } fn_t;
+                 long calls, att, walked, cmp, fault, thrown, timeout, host, nan, div; double ms; char why[96], fwhy[64]; } fn_t;
 typedef struct { uint32_t va; uint8_t len; } call_t;
-typedef struct { char k; uint32_t v; } cst_t;                                                 /* 'i' integer (an order), 'e' integer (equal or not), 'x' bits, 'f' float */
-static site_t *S; static int NS; static fn_t *F; static int NF; static call_t *CL; static int NCL; static cst_t *K; static uint8_t *K_done; static uint32_t NK;
+typedef struct { char k; uint32_t v, m, at; } cst_t;   /* at: the comparison, 0 = the site itself */                                                 /* 'i' integer (an order), 'e' integer (equal or not), 'x' bits, 'b' the bits m := v, 'f' float */
+static site_t *S; static int NS; static fn_t *F; static int NF; static call_t *CL; static int NCL; static cst_t *K; static uint8_t *K_done, *K_bad;   /* walked: a bit per value; attempts retail did not return from */ static uint32_t NK;
 static uint32_t *O_va, *O_n, *O_bad; static uint8_t *O_org, *O_seen; static int NO;
 static uint32_t (*g_ro)[2]; static int g_nro;                                      /* .data nothing writes: tables, not state */
 static FILE *g_out; static uint32_t g_errno; static int g_check, g_local;   /* g_local (L line): the O blocks only while their own function is tried */
@@ -118,7 +118,7 @@ static int o_find(uint32_t va) { int lo = 0, hi = NO - 1; while (lo <= hi) { int
 static void consts(char *t, uint32_t *c0, unsigned *n)
 {
     *c0 = NK; *n = 0;
-    for (t = strtok(t, " \r\n"); t; t = strtok(NULL, " \r\n")) { K = grow(K, (int)NK, sizeof *K); K[NK].k = t[0]; K[NK++].v = strtoul(t + 1, NULL, 16); ++*n; }
+    for (t = strtok(t, " \r\n"); t; t = strtok(NULL, " \r\n")) { K = grow(K, (int)NK, sizeof *K); char *e; K[NK].k = t[0]; K[NK].m = 0; K[NK].v = strtoul(t + 1, &e, 16); if (*e == ':') { K[NK].m = K[NK].v; K[NK].v = strtoul(e + 1, &e, 16); } K[NK].at = *e == '@' ? strtoul(e + 1, NULL, 16) : 0; NK++; ++*n; }
 }
 static void load(const char *path)
 {
@@ -132,7 +132,7 @@ static void load(const char *path)
             unsigned n; consts(l + at, &q->c0, &n); q->nc = (uint16_t)n;
         } else if (l[0] == 'S' && sscanf(l, "S %x %u %c %u %u %u %x %u%n", &a, &b, &k, &c, &d, &e, (unsigned *)&x, &w, &at) == 8) {
             S = grow(S, NS, sizeof *S); site_t *q = &S[NS++]; q->va = a; q->sz = (uint8_t)b; q->kind = (uint8_t)k; q->base = (uint8_t)c; q->idx = (uint8_t)d;
-            q->scale = (uint8_t)e; q->disp = x; q->w = (uint8_t)w; unsigned n; consts(l + at, &q->c0, &n); q->nc = (uint8_t)n; F[NF - 1].ns++;
+            q->scale = (uint8_t)e; q->disp = x; q->w = (uint8_t)w; unsigned n; consts(l + at, &q->c0, &n); q->nc = (uint16_t)n; F[NF - 1].ns++;
         } else if (l[0] == 'C' && sscanf(l, "C %x %u", &a, &b) == 2) { CL = grow(CL, NCL, sizeof *CL); CL[NCL].va = a; CL[NCL++].len = (uint8_t)b; F[NF - 1].ncall++; }
         else if (l[0] == 'X') g_check = 1;
         else if (l[0] == 'L') g_local = 1;
@@ -142,7 +142,7 @@ static void load(const char *path)
         (void)g; (void)h;
     }
     fclose(f);
-    K_done = calloc(NK + 1, 1);
+    K_done = calloc(NK + 1, 1); K_bad = calloc(NK + 1, 1);
     O_n = calloc(NO + 1, 4); O_bad = calloc(NO + 1, 4); O_org = calloc(NO + 1, 1); O_seen = calloc(NO + 1, 1);
     rh_log("perturb: %d functions, %d sites, %d calls, %u constants, %d never-run blocks\n", NF, NS, NCL, NK, NO);
 }
@@ -159,6 +159,9 @@ typedef struct { uint32_t ea; int site, parent; } walk_t;
 #define MAXW 6000
 static walk_t *W; static int NW;
 static parent_t *P; static int NP;
+#define PCB 8192                                                                  /* a parent's instructions passed, a bit per byte of the function */
+static uint8_t *g_pc; static uint8_t g_long[MAXP];                                 /* (g_long: the trace gave up: any may have been) */
+static int passed(int p, uint32_t off) { return g_long[p] || off >= PCB * 8 || (g_pc[(size_t)p * PCB + off / 8] >> (off & 7) & 1); }
 static struct { int on, steps; fn_t *f; parent_t *p; uint32_t tmp; uint8_t torg; uint32_t esp; } T;
 static int g_hit[256], g_nhit;
 static int site_find(const fn_t *f, uint32_t va, int *n)
@@ -207,12 +210,15 @@ static void step(CONTEXT *x)                                                    
     const uint32_t ip = x->Eip;
     x->EFlags &= ~0x100u;
     if (ip < T.f->va || ip >= T.f->end || ++T.steps > 6000) {                       /* (the stolen entry bytes run in their copy) */
+        if (T.steps > 6000) g_long[T.p - P] = 1;
         if (T.steps > 6000 || (ip >= RT_TEXT_LO && ip < RT_TEXT_LO + RT_TEXT_SZ) || ip == A32(rh_pt_land)) return;
         x->EFlags |= 0x100; return;
     }
+    const uint32_t off = ip - T.f->va; if (off < PCB * 8) g_pc[(size_t)(T.p - P) * PCB + off / 8] |= (uint8_t)(1u << (off & 7));
     int n, s = site_find(T.f, ip, &n);
     for (int i = s; i < s + n; i++) {
         const site_t *q = &S[i];
+        if (q->kind == 'r') continue;
         uint32_t ea = (uint32_t)q->disp + (q->base < 8 ? reg_of(x, q->base) : 0) + (q->idx < 8 ? reg_of(x, q->idx) * q->scale : 0);
         if (!in_state(ea, q->sz) || constant(ea)) continue;
         if (q->nc && NW < MAXW) {
@@ -294,15 +300,19 @@ static void stack_put(void)
 }
 static struct { uint8_t *lo, *hi, *copy; } g_st[3] = { { rh_mk0_d, rh_mk1_d }, { rh_mk0_b, rh_mk1_b }, { rh_mk0_ds, rh_mk1_ds } };
 static void statics_put(void) { for (int i = 0; i < 3; i++) memcpy(g_st[i].lo, g_st[i].copy, (size_t)(g_st[i].hi - g_st[i].lo)); }
+static const rh_pt_call *g_cl;
+static uint32_t g_reg[7];                       /* the entry's registers, changed ones too: "addresses" REG_EA + i (eax ecx edx ebx esi edi ebp) */
+#define REG_EA 0xffffff00u
 static void put_back(void)
 {
+    memcpy(g_reg, g_cl->reg, sizeof g_reg);
     if (rh_snap_restore_mem(g_sid)) rh_fatal("perturb: restore");
     stack_put(); statics_put(); rh_scrub_depths(g_dep, 1); __writefsdword(0, g_seh);
 }
 
 /* ---- one run of one side ---- */
 typedef struct { int end; char why[128]; uint32_t eax, edx, pop; double st0; } res_t;
-static const rh_pt_call *g_cl; static DWORD g_rlim;             /* ms retail's body may take: a second on the play's own state, then 20 times what it took there */
+/* (g_cl: above) */ static DWORD g_rlim;             /* ms retail's body may take: a second on the play's own state, then 20 times what it took there */
 static uint32_t g_pr[2]; static double g_pst;
 /* a read an ended attempt left behind: its completion routine (retail's) runs now, before the state goes back, never inside the play */
 static void __cdecl drain(void) { while (SleepEx(0, TRUE) == WAIT_IO_COMPLETION); for (int i = 0; g_nfly && i < 50; i++) SleepEx(1, TRUE); }
@@ -312,7 +322,8 @@ static void go(int who, res_t *r)
 {
     uint32_t here; __asm__ volatile("movl %%esp,%0" : "=r"(here));
     memset(r, 0, sizeof *r);
-    memcpy(rh_pt_c.r, g_cl->reg, sizeof rh_pt_c.r);
+    memcpy(rh_pt_c.r, g_reg, sizeof rh_pt_c.r);
+    if (g_cl->in[0]) for (int i = 0; i < 7; i++) *g_cl->in[i] = g_reg[i];
     const uint32_t top = *g_cl->hook_top;
     if (who == 1) { rh_pt_c.esp = g_cl->esp; rh_pt_c.to = g_cl->retail; *g_cl->hook_top = (here - 2048) & ~15u; }
     else { rh_pt_c.esp = ((here - 2048) & ~15u) - 4; rh_pt_c.to = A32(port_tramp); g_pr[0] = 0xBAD0BAD0u; g_pr[1] = 0; g_pst = 0; }
@@ -339,7 +350,7 @@ static void go(int who, res_t *r)
         if (g_cl->fret && who == 1) { long double v; memcpy(&v, rh_pt_fo + 32, 10); r->st0 = (double)v; }
     }
 }
-static void poke(const mut_t *m, int n) { for (int i = 0; i < n; i++) memcpy((void *)(uintptr_t)m[i].ea, &m[i].v, m[i].sz); }
+static void poke(const mut_t *m, int n) { for (int i = 0; i < n; i++) if (m[i].ea >= REG_EA) g_reg[m[i].ea - REG_EA] = m[i].v; else memcpy((void *)(uintptr_t)m[i].ea, &m[i].v, m[i].sz); }
 static void arm(int i) { if (!O_org[i]) { volatile uint8_t *q = (volatile uint8_t *)(uintptr_t)O_va[i]; O_org[i] = *q; code8(O_va[i], 0xCC); } }
 
 typedef struct { int n, nan; int w; char s[700]; } dif_t;
@@ -369,7 +380,7 @@ static int attempt(fn_t *f, const mut_t *m, int nm, dif_t *d, res_t *r1, int qui
         go(1, r1);
     } while (g_nhit > hits && g_nhit < 256);
     if (!quiet) f->att++;
-    if (r1->end) { if (!quiet) { if (r1->end == E_FAULT) f->fault++; else if (r1->end == E_THROW) f->thrown++; else if (r1->end == E_TIME) f->timeout++;
+    if (r1->end) { if (!quiet) { if (r1->end == E_FAULT) { f->fault++; if (!f->fwhy[0] || !(f->fault & 63)) snprintf(f->fwhy, sizeof f->fwhy, "%s", r1->why); } else if (r1->end == E_THROW) f->thrown++; else if (r1->end == E_TIME) f->timeout++;
                        else { f->host++; if (!f->why[0]) snprintf(f->why, sizeof f->why, "%s", r1->why); } } return -1; }
     const uint32_t top = g_cl->esp + 4, n = ST_HI - top;
     if (n > rsn) { rs = realloc(rs, n); rsn = n; }
@@ -412,7 +423,7 @@ static int attempt(fn_t *f, const mut_t *m, int nm, dif_t *d, res_t *r1, int qui
 /* ---- the choice of changes ---- */
 static uint64_t g_rng;
 static uint32_t rnd(uint32_t n) { g_rng ^= g_rng << 13; g_rng ^= g_rng >> 7; g_rng ^= g_rng << 17; return (uint32_t)((g_rng >> 16) % (n ? n : 1)); }
-static uint32_t rd(uint32_t a, int sz) { uint32_t v = 0; memcpy(&v, (void *)(uintptr_t)a, (size_t)(sz > 4 ? 4 : sz)); return v; }
+static uint32_t rd(uint32_t a, int sz) { uint32_t v = 0; if (a >= REG_EA) return g_reg[a - REG_EA]; memcpy(&v, (void *)(uintptr_t)a, (size_t)(sz > 4 ? 4 : sz)); return v; }
 static uint32_t f2u(float x) { uint32_t v; memcpy(&v, &x, 4); return v; }
 static float u2f(uint32_t v) { float x; memcpy(&x, &v, 4); return x; }
 static int floaty(uint32_t v) { uint32_t e = v >> 23 & 255; return e > 90 && e < 160 && (v & 0x7fffff) != 0x7fffff; }
@@ -435,7 +446,8 @@ static int choose(const fn_t *f, parent_t *p, mut_t *o)                         
     else if (f->nc && r < 72) { k = &K[f->c0 + rnd(f->nc)]; if ((k->k == 'f') != fl) k = NULL; }
     if (k) {
         v = k->v;
-        if (k->k == 'x') { v = rnd(2) ? cur ^ v : v; }
+        if (k->k == 'b') v = (cur & ~k->m) | v;
+        else if (k->k == 'x') { v = rnd(2) ? cur ^ v : v; }
         else if (k->k == 'f') { float q = u2f(v); switch (rnd(5)) { case 0: q = nextafterf(q, 1e30f); break; case 1: q = nextafterf(q, -1e30f); break; case 2: q += 1.0f; break; case 3: q -= 1.0f; break; } v = f2u(q); fl = 1; }
         else { switch (rnd(4)) { case 0: v++; break; case 1: v--; break; } if (fl && s->kind == 'f') v = f2u((float)(int32_t)v); }
     } else if (r < 82 && p->nc > 1) {                                           /* another field's value, or beside it */
@@ -456,6 +468,7 @@ static int walk_value(const site_t *s, const cst_t *k, int n, uint32_t cur, uint
     if (sz == 4 && !fl && is_ptr(cur) && (n || v)) return 0;
     if (k->k == 'e') { if (n > 1 || (n && v)) return 0; v += (uint32_t)n; }                /* (zero or not: 0, 1) */
     else if (k->k == 'i') v += n == 1 ? 1u : n == 2 ? 0xffffffffu : 0;
+    else if (k->k == 'b') { if (n) return 0; v = (cur & ~k->m) | v; }
     else if (k->k == 'x') { if (n > 1) return 0; v = n ? cur & ~v : cur | v; }
     else { float q = u2f(v); if (n) q = nextafterf(q, n == 1 ? 1e30f : -1e30f); v = f2u(q); }
     if (fl && k->k != 'f') v = f2u((float)(int32_t)v);
@@ -473,7 +486,7 @@ static void say(const fn_t *f, char kind, const mut_t *m, int nm, const char *tx
 static void trace(fn_t *f, parent_t *p)
 {
     res_t r;
-    p->nc = 0;
+    p->nc = 0; memset(g_pc + (size_t)(p - P) * PCB, 0, PCB); g_long[p - P] = 0;
     put_back(); poke(p->m, p->nm);
     memset(&T, 0, sizeof T); T.on = 1; T.f = f; T.p = p; T.esp = g_cl->esp;
     /* the first step's trap: the flag goes in through popf */
@@ -482,6 +495,12 @@ static void trace(fn_t *f, parent_t *p)
     rh_pt_tf = to; c.retail = A32(rh_pt_tfgo); g_cl = &c;
     go(1, &r);
     g_cl = old; T.on = 0; tmp_off();
+    if (g_cl->in[0])                                                              /* the registers the call comes with */
+        for (int i = f->s0; i < f->s0 + f->ns && S[i].va == f->va; i++)
+            if (S[i].kind == 'r') {
+                if (NW < MAXW) W[NW++] = (walk_t){ REG_EA + S[i].base, i, (int)(p - P) };
+                if (p->nc < MAXC) p->c[p->nc++] = (cand_t){ REG_EA + S[i].base, i, 0, 0 };
+            }
 }
 volatile uint32_t rh_pt_tf __asm__("_rh_pt_tf");
 __asm__(".text\n.globl _rh_pt_tfgo\n_rh_pt_tfgo:\n pushfl\n orl $0x100,(%esp)\n popfl\n jmp *_rh_pt_tf\n");
@@ -523,7 +542,8 @@ static void walk(fn_t *f, dif_t *d, DWORD b0)
 {
     for (int w = 0; w < NW && GetTickCount() - b0 < 9000; w++) {
         const site_t *s = &S[W[w].site]; const int sz = s->sz > 4 ? 4 : s->sz; parent_t *p = &P[W[w].parent];
-        for (uint32_t c = s->c0; c < s->c0 + s->nc; c++)
+        for (uint32_t c = s->c0; c < s->c0 + s->nc; c++) {
+            if (K[c].at && !passed(W[w].parent, K[c].at - f->va)) continue;       /* its comparison lies elsewhere: under the parent that gets there */
             for (int n = 0; n < 3; n++) {
                 if (K_done[c] & 1 << n) continue;
                 mut_t m[MAXM], o; int nm = p->nm, j = 0; memcpy(m, p->m, sizeof m);
@@ -534,9 +554,10 @@ static void walk(fn_t *f, dif_t *d, DWORD b0)
                 if (j == MAXM) continue;
                 m[j] = o; if (j == nm) nm++;
                 f->walked++;
-                if (judge(f, p, m, nm, d, NULL, 1) >= 0) K_done[c] |= (uint8_t)(1 << n);
+                if (judge(f, p, m, nm, d, NULL, 1) >= 0 || ++K_bad[c] >= 6) K_done[c] |= (uint8_t)(1 << n);
                 if (GetTickCount() - b0 > 9000) return;
             }
+        }
     }
 }
 
@@ -632,7 +653,7 @@ void rh_pt_install(const char *file)
     /* guards behind the retail stack and the device region: a copy run wild there would reach the savestates' own memory */
     if (!VirtualAlloc((void *)(uintptr_t)ST_HI, 0x100000, MEM_RESERVE, PAGE_NOACCESS)) rh_log("perturb: no guard above the stack (err %lu)\n", GetLastError());
     VirtualAlloc((void *)(uintptr_t)RH_DEV_HI, 0x100000, MEM_RESERVE, PAGE_NOACCESS);
-    P = calloc(MAXP, sizeof *P); W = calloc(MAXW, sizeof *W);
+    P = calloc(MAXP, sizeof *P); W = calloc(MAXW, sizeof *W); g_pc = calloc(MAXP, PCB);
     size_t st = 0;
     for (int i = 0; i < 3; i++) {
         if (g_st[i].hi < g_st[i].lo) rh_fatal("perturb: the statics' marks are out of order (%d)", i);
@@ -652,8 +673,8 @@ void rh_pt_report(void)
     long att = 0, cmp = 0, div = 0, bl = 0; double ms = 0; int nf = 0;
     for (int i = 0; i < NF; i++) {
         fn_t *f = &F[i]; if (!f->tried) continue;
-        fprintf(g_out, "F %08x states=%d att=%ld walk=%ld cmp=%ld fault=%ld throw=%ld time=%ld host=%ld nan=%ld div=%ld off=%d ms=%.0f mask=%x %s\n", f->va, f->tried, f->att, f->walked, f->cmp,
-                f->fault, f->thrown, f->timeout, f->host, f->nan, f->div, f->off, f->ms, f->mask, f->why);
+        fprintf(g_out, "F %08x states=%d att=%ld walk=%ld cmp=%ld fault=%ld throw=%ld time=%ld host=%ld nan=%ld div=%ld off=%d ms=%.0f mask=%x %s | %s\n", f->va, f->tried, f->att, f->walked, f->cmp,
+                f->fault, f->thrown, f->timeout, f->host, f->nan, f->div, f->off, f->ms, f->mask, f->why, f->fwhy);
         att += f->att; cmp += f->cmp; div += f->div; ms += f->ms; nf++;
     }
     for (int i = 0; i < NO; i++) if (O_n[i] || O_bad[i] || O_seen[i]) { fprintf(g_out, "O %08x %u %u\n", O_va[i], O_n[i], O_bad[i]); bl += O_n[i] != 0; }

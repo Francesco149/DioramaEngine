@@ -581,7 +581,8 @@ every function with a `replace` hook, `--perturb FILE` (`perturb_in.txt`, writte
   Last S again; the real call goes on. **Gate of the mode itself:** the play ends with `expected.json`'s state and D3D stream (`perturb.py` says so per run).
 - **First the walk** (2026-12-23): every site a trace passed × every constant its value is held against (`cmp` / `test` immediates, constants kept in
   registers, the numbers of a jump table; followed through register and stack copies, 14 blocks on): `e` = equality → the value, `i` = an order → value, ± 1,
-  `x` bits set / cleared, `f` value and its neighbours. Each once per play, under the state that first reached the site; a change that enters a new block
+  `x` bits set / cleared, `b` a bit field := value (an opcode inside a script word: `shr` / `and` before the `cmp`), `f` value and its neighbours; `@` = the
+  comparison: a constant waits for a parent that gets there. Felghana: the registers a call comes with are walked too (`eax` = the kind). Each once per play, under the state that first reached the site; a change that enters a new block
   becomes a parent, traced, its new sites walked with it: pairs (kind == 13, then motion == 0x10A) come out of the control flow, not of luck. Known hole
   (f461168 taken out): before, 1 play of 3 after 15,000 attempts; now 3 of 3, the first at attempt 84. Then `--k` random attempts per state.
 - **What changes at random:** one single-stepped run of retail's body records the state its own instructions read (no pointers off a pointer needed: the addresses

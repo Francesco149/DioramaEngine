@@ -28,6 +28,7 @@ FAM.update({s: r for r in ("si", "di", "bp", "sp") for s in ("e" + r, r)})
 FLOADS = {"fld", "fcom", "fcomp", "fadd", "fsub", "fsubr", "fmul", "fdiv", "fdivr"}
 VERDICTS = os.path.join(HERE, "perturb_verdicts.tsv")
 YIDA = os.path.join(EPHE, "decompiled-ida", "ysf")
+NEVER = {0x52aa40}                                              # Felghana: retail's own body never ends on an altered state and the watchdog cannot stop it
 PERTURBED = os.path.join(DATA, "perturbed.tsv")
 
 
@@ -83,9 +84,13 @@ class Dict:
             self.imm[f] = {r: v for r, v in m.items() if r and len(v) <= 6}
         return self.imm[f]
 
-    def against(self, b, i, o, add=0):
-        """the constants operand o is compared with by instruction i of block b"""
+    def against(self, b, i, o, al=(0, 0, 0xFFFFFFFF)):
+        """the constants operand o is compared with by instruction i of block b; al: what the other operand is of the field: (field >> s & m) + add"""
         k, table = self.eq(b, i)
+        add, s, m = al
+        if s or m != 0xFFFFFFFF:                               # a part of the field: its bits' mask : their value
+            vs = self.against(b, i, o, (add, 0, 0xFFFFFFFF))
+            return {"b%x:%x" % (m << s & 0xFFFFFFFF, (int(v[1:], 16) + d & m) << s & 0xFFFFFFFF) for v in vs for d in ((0,) if v[0] == "e" else (0, 1, -1))}
         if o.type == x86.X86_OP_IMM:
             v = (o.imm - add) & 0xFFFFFFFF
             return {"%s%x" % (k, v)} | ({"e%x" % ((n - add) & 0xFFFFFFFF) for n in range(o.imm + 1)} if table and 0 < o.imm < 220 else set())
@@ -96,9 +101,15 @@ class Dict:
 
     def held(self, b, i, fam):
         """the constants the value in register family `fam` is compared with after instruction i of block b, some blocks on, through copies in other
-        registers and on the stack"""
+        registers and on the stack; '@': the comparison's own address (the walk tries a constant where that is reached)"""
         g, out, seen = self.g, set(), set()
-        work = [(b, i + 1, {fam: 0}, 0)]
+        work = [(b, i + 1, {fam: (0, 0, 0xFFFFFFFF)}, 0)]
+        ALL = 0xFFFFFFFF
+
+        def zero(b, n, a):                                      # the flags of a value just computed: zero or not
+            class Z:
+                type, imm = x86.X86_OP_IMM, 0
+            return {"%s@%x" % (v, g.ins[b][n].address) for v in self.against(b, n, Z, a)}
 
         def name(x, o):
             if o.type == x86.X86_OP_REG:
@@ -116,32 +127,34 @@ class Dict:
                 r1 = name(x, o[1]) if len(o) > 1 else None
                 if m == "cmp":
                     if r0 in al:
-                        out |= self.against(b, n, o[1], al[r0])
+                        out |= {"%s@%x" % (v, x.address) for v in self.against(b, n, o[1], al[r0])}
                     elif r1 in al:
-                        out |= self.against(b, n, o[0], al[r1])
+                        out |= {"%s@%x" % (v, x.address) for v in self.against(b, n, o[0], al[r1])}
                 elif m == "test":
                     if r0 in al:
-                        k = self.eq(b, n)[0]
-                        out.add("x%x" % (o[1].imm & 0xFFFFFFFF) if o[1].type == x86.X86_OP_IMM else "%s%x" % (k, -al[r0] & 0xFFFFFFFF))
-                elif m == "and" and r0 in al and o[1].type == x86.X86_OP_IMM:
-                    out.add("x%x" % (o[1].imm & 0xFFFFFFFF))
-                    del al[r0]
+                        out |= {"x%x@%x" % ((o[1].imm & al[r0][2]) << al[r0][1] & ALL, x.address)} if o[1].type == x86.X86_OP_IMM else zero(b, n, al[r0])
+                elif m == "and" and r0 in al and o[1].type == x86.X86_OP_IMM and not al[r0][0]:
+                    al[r0] = (0, al[r0][1], al[r0][2] & o[1].imm & ALL)
+                    out.add("x%x" % (al[r0][2] << al[r0][1] & ALL))
+                elif m == "shr" and r0 in al and o[1].type == x86.X86_OP_IMM and not al[r0][0]:
+                    al[r0] = (0, al[r0][1] + o[1].imm, al[r0][2] >> o[1].imm & ALL >> (al[r0][1] + o[1].imm))
                 elif m in ("sub", "add") and r0 in al and o[1].type == x86.X86_OP_IMM:
-                    al[r0] += o[1].imm if m == "add" else -o[1].imm
-                    out.add("%s%x" % (self.eq(b, n)[0], -al[r0] & 0xFFFFFFFF))
+                    al[r0] = (al[r0][0] + (o[1].imm if m == "add" else -o[1].imm),) + al[r0][1:]
+                    out |= zero(b, n, al[r0])
                 elif m in ("dec", "inc") and r0 in al:
-                    al[r0] += 1 if m == "inc" else -1
-                    out.add("%s%x" % (self.eq(b, n)[0], -al[r0] & 0xFFFFFFFF))
+                    al[r0] = (al[r0][0] + (1 if m == "inc" else -1),) + al[r0][1:]
+                    out |= zero(b, n, al[r0])
                 elif m == "lea" and r0 is not None:
                     q = o[1].mem
                     s = FAM.get(x.reg_name(q.base)) if q.base and not q.index else None
                     if s in al and s != "sp":
-                        al[r0] = al[s] + q.disp
+                        al[r0] = (al[s][0] + q.disp,) + al[s][1:]
                     else:
                         al.pop(r0, None)
                 elif m in ("mov", "movzx", "movsx") and r0 is not None:
                     if r1 in al:
-                        al[r0] = al[r1]
+                        a = al[r1]
+                        al[r0] = (0, a[1], a[2] & (1 << 8 * o[1].size) - 1) if m == "movzx" and o[1].type == x86.X86_OP_REG and not a[0] else a
                     else:
                         al.pop(r0, None)
                 elif m == "call":
@@ -213,7 +226,11 @@ class Dict:
                         continue
                     w = (6 if near else 3 if near2 else 1) * (2 if cs else 1)
                     S.append((x.address, "S %x %d %s %d %d %d %x %d %s" % (x.address, min(q.size, 4), kind, base, idx, m.scale, m.disp & 0xFFFFFFFF, w,
-                                                                         " ".join(sorted(cs, key=lambda c: (len(c), c))[:240]))))
+                                                                         " ".join(sorted(cs, key=lambda c: (len(c), c))[:600]))))
+        for n, r in enumerate(("a", "c", "d", "b", "si", "di", "bp")):  # what the call brings in registers (rh_perturb.c REG_EA)
+            cs = self.held(f, -1, r)
+            if cs:
+                S.append((f, "S %x 4 r %d 8 1 0 6 %s" % (f, n, " ".join(sorted(cs, key=lambda c: (len(c), c))[:600]))))
         S.sort()
         C.sort(key=lambda l: int(l.split()[1], 16))
         return [s for _, s in S], C, sorted(pool)[:200]
@@ -324,7 +341,7 @@ def dictionary(path, only=None, k=60, states=2, skip=(), check=False, mods=None)
     out, n = [], []
     for f in sorted(by):
         nm = g.led[f][1] or g.name(f)
-        if only and nm not in only and "%x" % f not in only or f in skip or f not in g.ins or nm.startswith("z_"):   # z_: zlib
+        if only and nm not in only and "%x" % f not in only or f in skip or ysf and f in NEVER or f not in g.ins or nm.startswith("z_"):   # z_: zlib
             continue
         S, C, pool = d.sites(f, sorted(by[f]))
         op = sum(b not in g.H for b in by[f])
