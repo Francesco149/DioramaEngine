@@ -204,6 +204,7 @@ f	wide-ta-ligaty	screen	Ligaty at 1920 x 1080.
 f	leg-32	story	The stairs and the top of the east tower, a glide over the gap, the Ivory Key.	
 f	leg-33	story	The castle's west wing: the church, the Battle Shield, a dark room of falling floors.	
 f	leg-34	story	Armour tempered in town, then the tenth boss, beaten without a scratch, and the Holy Cross.	Schultiger
+f	leg-35	story	The cross and the pipe go back on the church organ and the hidden stairs lead down to the dungeon.	
 f	basedir	limits	The game's folder named in common.ini.	
 f	cmdline-args	limits	Started the way Steam starts it.	
 f	error-bgmdef	limits	The music list missing: the error message.	
