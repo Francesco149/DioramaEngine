@@ -1,0 +1,4 @@
+# Felghana: quit-title's play with SSTPEnable = 1 and no host: the detection alone
+{"meta": {"edition": "ysf"}}
+{"inputs": "@scenario:quit-title"}
+{"ini": {"kernel": {"SSTPEnable": 1}}}

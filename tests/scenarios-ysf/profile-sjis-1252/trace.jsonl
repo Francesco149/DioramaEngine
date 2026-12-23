@@ -1,0 +1,5 @@
+# Felghana: quit-title on a Western Windows whose user name code page 1252 cannot hold: no profile folder, the engine's defaults (full screen)
+{"meta": {"edition": "ysf"}}
+{"inputs": "@scenario:quit-title"}
+{"user": {"name": "山田ソフト表", "acp": 1252}}
+{"headless": true}

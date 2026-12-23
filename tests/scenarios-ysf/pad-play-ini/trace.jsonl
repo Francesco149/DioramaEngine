@@ -1,0 +1,5 @@
+# Felghana: pad-play under the pad's keys at other values: DeadZone 0.6, RunWalkThreshold 0.8, PadAnalog 1, ForceFeedback 0, GamePadID 2 of two pads without force feedback
+{"meta": {"edition": "ysf"}}
+{"inputs": "@scenario:pad-play"}
+{"gamepad": {"count": 2, "axes": 4, "ff": 0, "buttons": 10, "povs": 1, "driven": 1}}
+{"ini": {"input": {"DeadZone": "0.60000002", "RunWalkThreshold": "0.80000001", "PadAnalog": "1", "ForceFeedback": "0", "GamePadID": "2", "DoubleClickFrame": "20"}}}

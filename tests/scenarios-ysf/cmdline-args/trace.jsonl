@@ -1,0 +1,4 @@
+# Felghana: quit-title's play with a Steam-style command line: the path quoted with spaces, retail's own arguments -R / /r
+{"meta": {"edition": "ysf"}}
+{"inputs": "@scenario:quit-title"}
+{"cmdline": "\"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Ys The Oath in Felghana\\ysf_win_dx9.exe\" -R1 /r0  \"-R2\""}

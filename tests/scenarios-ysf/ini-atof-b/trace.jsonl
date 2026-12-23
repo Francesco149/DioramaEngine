@@ -1,0 +1,5 @@
+# Felghana: quit-title's play from its written ini, the float keys through atof's paths (Ys VI's twin): an exponent without digits, hex, 25+ digits, -0, 1e999; volumes and clamps as junk / hex / huge
+{"meta": {"edition": "ysf"}}
+{"savefile": "@scenario:quit-title"}
+{"inputs": "@scenario:quit-title"}
+{"ini": {"renderer": {"GammaValue": "1e999"}, "input": {"DeadZone": "1e", "RunWalkThreshold": " \t0x10", "MouseSensitivity": "99999999999999999999999995.5e-26", "DoubleClickFrame": "-0"}, "audio": {"BgmVolume": "abc", "EffectVolume": "0x200"}, "kernel": {"ClampInternalFrameRateMin": "99999999999", "ClampInternalFrameRateMax": "-7"}}}

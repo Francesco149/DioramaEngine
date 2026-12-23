@@ -1,0 +1,7 @@
+# Felghana: UseWuVorbis = 0 and release\programs\vorbisfile.dll missing: a RuntimeError from the sound start-up
+{"meta": {"edition": "ysf"}}
+{"savefile": "@fresh"}
+{"ini": {"audio": {"UseWuVorbis": 0}}}
+{"missing": ["release\\programs\\vorbisfile.dll"]}
+{"frame": 0, "keys": []}
+{"end": 600}

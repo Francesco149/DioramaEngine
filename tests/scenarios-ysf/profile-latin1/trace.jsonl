@@ -1,0 +1,4 @@
+# Felghana: save-load's play on a Western Windows whose user is Jörg Ñúñez (code page 1252)
+{"meta": {"edition": "ysf"}}
+{"inputs": "@scenario:save-load"}
+{"user": {"name": "Jörg Ñúñez", "acp": 1252}}

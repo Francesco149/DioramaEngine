@@ -1,0 +1,5 @@
+# Felghana: quit-title's play from its written ini, the float keys through atof's paths (Ys VI's twin): blanks + sign + exponent + junk, a point first, 1e400 (INF), a denormal
+{"meta": {"edition": "ysf"}}
+{"savefile": "@scenario:quit-title"}
+{"inputs": "@scenario:quit-title"}
+{"ini": {"renderer": {"GammaValue": "  -1.5e+1junk"}, "input": {"DeadZone": "+.000123E-2", "RunWalkThreshold": "1e400", "MouseSensitivity": "4.9e-324"}}}

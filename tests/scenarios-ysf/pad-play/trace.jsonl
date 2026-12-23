@@ -1,0 +1,363 @@
+# Felghana: shop's play on the virtual game pad (converted by a script: arrows alternately on the hat and the left stick, full or 600 / 1024; Z X C V Shift Esc
+# = Buttons 1 2 3 4 9 10, the default binds); it drifts from shop's: a pad's angles are not the keyboard's
+{"meta": {"edition": "ysf"}}
+{"savefile": "@scenario:leg-03"}
+{"gamepad": {"count": 1, "axes": 6, "ff": 2, "buttons": 12, "povs": 1}}
+{"frame": 0, "keys": []}
+{"frame": 1, "pad": {}}
+{"frame": 445, "pad": {"pov": 18000}}
+{"frame": 448, "pad": {}}
+{"frame": 468, "pad": {"buttons": [1]}}
+{"frame": 471, "pad": {}}
+{"frame": 531, "pad": {"x": 0, "y": 1024}}
+{"frame": 532, "pad": {}}
+{"frame": 540, "pad": {"pov": 18000}}
+{"frame": 542, "pad": {}}
+{"frame": 550, "pad": {"x": 0, "y": 1024}}
+{"frame": 552, "pad": {}}
+{"frame": 560, "pad": {"pov": 18000}}
+{"frame": 561, "pad": {}}
+{"frame": 573, "pad": {"buttons": [1]}}
+{"frame": 576, "pad": {}}
+{"frame": 616, "pad": {"buttons": [1]}}
+{"frame": 618, "pad": {"x": -600, "y": 600}}
+{"frame": 630, "pad": {"pov": 27000}}
+{"frame": 654, "pad": {"x": -1024, "y": -1024}}
+{"frame": 710, "pad": {"pov": 27000}}
+{"frame": 714, "pad": {"x": -600, "y": -600}}
+{"frame": 738, "pad": {"pov": 27000}}
+{"frame": 742, "pad": {"x": -1024, "y": -1024}}
+{"frame": 938, "pad": {"pov": 27000}}
+{"frame": 942, "pad": {"x": -600, "y": -600}}
+{"frame": 946, "pad": {"pov": 27000}}
+{"frame": 962, "pad": {"x": -1024, "y": -1024}}
+{"frame": 1014, "pad": {}}
+{"frame": 1054, "pad": {"pov": 0}}
+{"frame": 1078, "pad": {"x": -1024, "y": -1024}}
+{"frame": 1082, "pad": {"pov": 0}}
+{"frame": 1086, "pad": {"x": -1024, "y": -1024}}
+{"frame": 1090, "pad": {"pov": 0}}
+{"frame": 1114, "pad": {"x": -1024, "y": -1024}}
+{"frame": 1118, "pad": {"pov": 0}}
+{"frame": 1126, "pad": {"x": -1024, "y": -1024}}
+{"frame": 1134, "pad": {"pov": 0}}
+{"frame": 1138, "pad": {"x": -1024, "y": -1024}}
+{"frame": 1142, "pad": {"pov": 0}}
+{"frame": 1146, "pad": {"x": 1024, "y": -1024}}
+{"frame": 1150, "pad": {"pov": 0}}
+{"frame": 1154, "pad": {"x": 1024, "y": -1024}}
+{"frame": 1158, "pad": {"pov": 0}}
+{"frame": 1198, "pad": {"x": 1024, "y": 0}}
+{"frame": 1236, "pad": {"pov": 4500}}
+{"frame": 1248, "pad": {"x": 1024, "y": 0}}
+{"frame": 1252, "pad": {"pov": 4500}}
+{"frame": 1256, "pad": {"x": 1024, "y": 0}}
+{"frame": 1292, "pad": {"pov": 4500}}
+{"frame": 1328, "pad": {"x": 1024, "y": 0}}
+{"frame": 1331, "pad": {}}
+{"frame": 1333, "pad": {"buttons": [1]}}
+{"frame": 1336, "pad": {}}
+{"frame": 1400, "pad": {"pov": 18000}}
+{"frame": 1402, "pad": {}}
+{"frame": 1408, "pad": {"x": 0, "y": 1024}}
+{"frame": 1409, "pad": {}}
+{"frame": 1417, "pad": {"buttons": [1]}}
+{"frame": 1420, "pad": {}}
+{"frame": 1480, "pad": {"pov": 27000}}
+{"frame": 1500, "pad": {"x": -600, "y": -600}}
+{"frame": 1504, "pad": {"pov": 27000}}
+{"frame": 1508, "pad": {"x": -1024, "y": -1024}}
+{"frame": 1516, "pad": {"pov": 27000}}
+{"frame": 1519, "pad": {}}
+{"frame": 1521, "pad": {"buttons": [1]}}
+{"frame": 1524, "pad": {}}
+{"frame": 1538, "pad": {"buttons": [1]}}
+{"frame": 1539, "pad": {}}
+{"frame": 1561, "pad": {"buttons": [1]}}
+{"frame": 1562, "pad": {}}
+{"frame": 1584, "pad": {"buttons": [1]}}
+{"frame": 1585, "pad": {}}
+{"frame": 1607, "pad": {"buttons": [1]}}
+{"frame": 1608, "pad": {}}
+{"frame": 1630, "pad": {"buttons": [1]}}
+{"frame": 1631, "pad": {}}
+{"frame": 1653, "pad": {"buttons": [1]}}
+{"frame": 1654, "pad": {}}
+{"frame": 1676, "pad": {"buttons": [1]}}
+{"frame": 1677, "pad": {}}
+{"frame": 1699, "pad": {"buttons": [1]}}
+{"frame": 1700, "pad": {}}
+{"frame": 1722, "pad": {"buttons": [1]}}
+{"frame": 1723, "pad": {}}
+{"frame": 1745, "pad": {"buttons": [1]}}
+{"frame": 1746, "pad": {}}
+{"frame": 1768, "pad": {"buttons": [1]}}
+{"frame": 1769, "pad": {}}
+{"frame": 1791, "pad": {"buttons": [1]}}
+{"frame": 1792, "pad": {}}
+{"frame": 1814, "pad": {"buttons": [1]}}
+{"frame": 1815, "pad": {}}
+{"frame": 1837, "pad": {"buttons": [1]}}
+{"frame": 1838, "pad": {}}
+{"frame": 1860, "pad": {"buttons": [1]}}
+{"frame": 1861, "pad": {}}
+{"frame": 1883, "pad": {"buttons": [1]}}
+{"frame": 1884, "pad": {}}
+{"frame": 1906, "pad": {"buttons": [1]}}
+{"frame": 1907, "pad": {}}
+{"frame": 1929, "pad": {"buttons": [1]}}
+{"frame": 1930, "pad": {}}
+{"frame": 1952, "pad": {"buttons": [1]}}
+{"frame": 1953, "pad": {}}
+{"frame": 2021, "pad": {"x": -1024, "y": -1024}}
+{"frame": 2024, "pad": {}}
+{"frame": 2026, "pad": {"buttons": [1]}}
+{"frame": 2029, "pad": {}}
+{"frame": 2088, "pad": {"pov": 18000}}
+{"frame": 2089, "pad": {}}
+{"frame": 2097, "pad": {"buttons": [1]}}
+{"frame": 2100, "pad": {}}
+{"frame": 2164, "pad": {"buttons": [1]}}
+{"frame": 2167, "pad": {}}
+{"frame": 2231, "pad": {"x": 0, "y": 1024}}
+{"frame": 2234, "pad": {}}
+{"frame": 2258, "pad": {"pov": 18000}}
+{"frame": 2261, "pad": {}}
+{"frame": 2285, "pad": {"x": 0, "y": 1024}}
+{"frame": 2288, "pad": {}}
+{"frame": 2312, "pad": {"pov": 18000}}
+{"frame": 2315, "pad": {}}
+{"frame": 2339, "pad": {"buttons": [1]}}
+{"frame": 2342, "pad": {}}
+{"frame": 2396, "pad": {"x": 0, "y": 1024}}
+{"frame": 2399, "pad": {}}
+{"frame": 2423, "pad": {"pov": 18000}}
+{"frame": 2426, "pad": {}}
+{"frame": 2450, "pad": {"buttons": [2]}}
+{"frame": 2453, "pad": {}}
+{"frame": 2577, "pad": {"x": 0, "y": 1024}}
+{"frame": 2578, "pad": {}}
+{"frame": 2586, "pad": {"buttons": [1]}}
+{"frame": 2589, "pad": {}}
+{"frame": 2653, "pad": {"buttons": [1]}}
+{"frame": 2656, "pad": {}}
+{"frame": 2720, "pad": {"buttons": [1]}}
+{"frame": 2723, "pad": {}}
+{"frame": 2787, "pad": {"pov": 18000}}
+{"frame": 2790, "pad": {}}
+{"frame": 2824, "pad": {"buttons": [1]}}
+{"frame": 2827, "pad": {}}
+{"frame": 2891, "pad": {"buttons": [1]}}
+{"frame": 2894, "pad": {}}
+{"frame": 2958, "pad": {"x": 0, "y": 1024}}
+{"frame": 2961, "pad": {}}
+{"frame": 2995, "pad": {"buttons": [1]}}
+{"frame": 2998, "pad": {}}
+{"frame": 3072, "pad": {"pov": 0}}
+{"frame": 3075, "pad": {}}
+{"frame": 3109, "pad": {"x": 0, "y": -1024}}
+{"frame": 3112, "pad": {}}
+{"frame": 3146, "pad": {"buttons": [1]}}
+{"frame": 3149, "pad": {}}
+{"frame": 3213, "pad": {"buttons": [1]}}
+{"frame": 3216, "pad": {}}
+{"frame": 3280, "pad": {"buttons": [2]}}
+{"frame": 3283, "pad": {}}
+{"frame": 3417, "pad": {"pov": 18000}}
+{"frame": 3418, "pad": {}}
+{"frame": 3426, "pad": {"buttons": [1]}}
+{"frame": 3429, "pad": {}}
+{"frame": 3493, "pad": {"buttons": [10]}}
+{"frame": 3496, "pad": {}}
+{"frame": 3560, "pad": {"x": 1024, "y": 0}}
+{"frame": 3563, "pad": {}}
+{"frame": 3609, "pad": {"buttons": [1]}}
+{"frame": 3612, "pad": {}}
+{"frame": 3676, "pad": {"pov": 9000}}
+{"frame": 3679, "pad": {}}
+{"frame": 3723, "pad": {"x": 1024, "y": 0}}
+{"frame": 3726, "pad": {}}
+{"frame": 3770, "pad": {"buttons": [1]}}
+{"frame": 3773, "pad": {}}
+{"frame": 3837, "pad": {"buttons": [1]}}
+{"frame": 3840, "pad": {}}
+{"frame": 3970, "pad": {"buttons": [1]}}
+{"frame": 3973, "pad": {}}
+{"frame": 4013, "pad": {"pov": 13500}}
+{"frame": 4037, "pad": {"x": 0, "y": 600}}
+{"frame": 4045, "pad": {"pov": 22500}}
+{"frame": 4057, "pad": {"x": -1024, "y": 0}}
+{"frame": 4081, "pad": {"pov": 22500}}
+{"frame": 4105, "pad": {"x": -600, "y": 0}}
+{"frame": 4125, "pad": {"pov": 22500}}
+{"frame": 4161, "pad": {}}
+{"frame": 4185, "pad": {"x": 0, "y": 1024}}
+{"frame": 4193, "pad": {"pov": 13500}}
+{"frame": 4197, "pad": {"x": 0, "y": 1024}}
+{"frame": 4201, "pad": {"pov": 13500}}
+{"frame": 4241, "pad": {"x": 0, "y": 1024}}
+{"frame": 4269, "pad": {"pov": 13500}}
+{"frame": 4277, "pad": {"x": 0, "y": 1024}}
+{"frame": 4281, "pad": {"pov": 13500}}
+{"frame": 4285, "pad": {"x": 0, "y": 1024}}
+{"frame": 4293, "pad": {"pov": 13500}}
+{"frame": 4333, "pad": {"x": 0, "y": 1024}}
+{"frame": 4369, "pad": {}}
+{"frame": 4409, "pad": {"pov": 13500}}
+{"frame": 4853, "pad": {}}
+{"frame": 4897, "pad": {"buttons": [10]}}
+{"frame": 4900, "pad": {}}
+{"frame": 4964, "pad": {"buttons": [1]}}
+{"frame": 4967, "pad": {}}
+{"frame": 5031, "pad": {"buttons": [1]}}
+{"frame": 5034, "pad": {}}
+{"frame": 5098, "pad": {"buttons": [1]}}
+{"frame": 5101, "pad": {}}
+{"frame": 5221, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5235, "pad": {"pov": 9000}}
+{"frame": 5236, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5237, "pad": {"pov": 9000}}
+{"frame": 5238, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5239, "pad": {"pov": 9000}}
+{"frame": 5240, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5241, "pad": {"pov": 9000}}
+{"frame": 5242, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5243, "pad": {"pov": 9000}}
+{"frame": 5244, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5245, "pad": {"pov": 9000}}
+{"frame": 5246, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5247, "pad": {"pov": 9000}}
+{"frame": 5248, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5249, "pad": {"pov": 9000}}
+{"frame": 5250, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5251, "pad": {"pov": 9000}}
+{"frame": 5252, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5253, "pad": {"pov": 9000}}
+{"frame": 5254, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5255, "pad": {"pov": 9000}}
+{"frame": 5256, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5257, "pad": {"pov": 9000}}
+{"frame": 5258, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5259, "pad": {"pov": 9000}}
+{"frame": 5260, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5261, "pad": {"pov": 9000}}
+{"frame": 5262, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5263, "pad": {"pov": 9000}}
+{"frame": 5264, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5265, "pad": {"pov": 9000}}
+{"frame": 5266, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5267, "pad": {"pov": 9000}}
+{"frame": 5268, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5269, "pad": {"pov": 9000}}
+{"frame": 5270, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5271, "pad": {"pov": 9000}}
+{"frame": 5272, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5273, "pad": {"pov": 9000}}
+{"frame": 5274, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5275, "pad": {"pov": 9000}}
+{"frame": 5276, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5277, "pad": {"pov": 9000}}
+{"frame": 5278, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5279, "pad": {"pov": 9000}}
+{"frame": 5280, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5281, "pad": {"pov": 9000}}
+{"frame": 5282, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5283, "pad": {"pov": 9000}}
+{"frame": 5284, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5285, "pad": {"pov": 9000}}
+{"frame": 5286, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5287, "pad": {"pov": 9000}}
+{"frame": 5288, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5289, "pad": {"pov": 9000}}
+{"frame": 5290, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5291, "pad": {"pov": 9000}}
+{"frame": 5292, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5293, "pad": {"pov": 9000}}
+{"frame": 5294, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5295, "pad": {"pov": 9000}}
+{"frame": 5296, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5297, "pad": {"pov": 9000}}
+{"frame": 5298, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5299, "pad": {"pov": 9000}}
+{"frame": 5300, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5301, "pad": {"pov": 9000}}
+{"frame": 5302, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5303, "pad": {"pov": 9000}}
+{"frame": 5304, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5305, "pad": {"pov": 9000}}
+{"frame": 5306, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5307, "pad": {"pov": 9000}}
+{"frame": 5308, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5309, "pad": {"pov": 9000}}
+{"frame": 5310, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5311, "pad": {"pov": 9000}}
+{"frame": 5312, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5313, "pad": {"pov": 9000}}
+{"frame": 5314, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5315, "pad": {"pov": 9000}}
+{"frame": 5316, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5317, "pad": {"pov": 9000}}
+{"frame": 5318, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5319, "pad": {"pov": 9000}}
+{"frame": 5320, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5321, "pad": {"pov": 9000}}
+{"frame": 5322, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5323, "pad": {"pov": 9000}}
+{"frame": 5324, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5325, "pad": {"pov": 9000}}
+{"frame": 5326, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5327, "pad": {"pov": 9000}}
+{"frame": 5328, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5329, "pad": {"pov": 9000}}
+{"frame": 5330, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5331, "pad": {"pov": 9000}}
+{"frame": 5332, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5333, "pad": {"pov": 9000}}
+{"frame": 5334, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5335, "pad": {"pov": 9000}}
+{"frame": 5336, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5337, "pad": {"pov": 9000}}
+{"frame": 5338, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5339, "pad": {"pov": 9000}}
+{"frame": 5340, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5341, "pad": {"pov": 9000}}
+{"frame": 5342, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5343, "pad": {"pov": 9000}}
+{"frame": 5344, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5345, "pad": {"pov": 9000}}
+{"frame": 5346, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5347, "pad": {"pov": 9000}}
+{"frame": 5348, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5349, "pad": {"pov": 9000}}
+{"frame": 5350, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5351, "pad": {"pov": 9000}}
+{"frame": 5352, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5353, "pad": {"pov": 9000}}
+{"frame": 5354, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5355, "pad": {"pov": 9000}}
+{"frame": 5356, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5357, "pad": {"pov": 9000}}
+{"frame": 5358, "pad": {"x": 1024, "y": 1024}}
+{"frame": 5359, "pad": {}}
+{"frame": 5863, "pad": {"buttons": [10]}}
+{"frame": 5866, "pad": {}}
+{"frame": 5930, "pad": {"buttons": [1]}}
+{"frame": 5933, "pad": {}}
+{"frame": 5997, "pad": {"pov": 9000}}
+{"frame": 6000, "pad": {}}
+{"frame": 6044, "pad": {"buttons": [1]}}
+{"frame": 6047, "pad": {}}
+{"frame": 6111, "pad": {"buttons": [1]}}
+{"frame": 6114, "pad": {}}
+{"frame": 6234, "pad": {"x": 1024, "y": 0}}
+{"frame": 6246, "pad": {"buttons": [1], "pov": 9000}}
+{"frame": 6250, "pad": {"x": 1024, "y": 0}}
+{"frame": 6262, "pad": {"buttons": [1], "pov": 9000}}
+{"frame": 6266, "pad": {"buttons": [4], "pov": 9000}}
+{"frame": 6270, "pad": {"buttons": [2], "pov": 13500}}
+{"frame": 6274, "pad": {"buttons": [2], "pov": 9000}}
+{"frame": 6278, "pad": {"x": 600, "y": 0}}
+{"frame": 6290, "pad": {"buttons": [1], "pov": 9000}}
+{"frame": 6294, "pad": {"x": 1024, "y": 0}}
+{"frame": 6298, "pad": {}}
+{"frame": 6418, "pad": {}}

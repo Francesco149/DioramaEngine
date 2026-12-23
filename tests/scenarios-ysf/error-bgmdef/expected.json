@@ -1,0 +1,13 @@
+{
+ "frame": "1",
+ "mt": "225",
+ "state_sem": "0dad3cecdf2762f4",
+ "d3d": "b9af1af9b5384122",
+ "profile": {
+  "ysf_win.ini": "c139c48d127b16ec"
+ },
+ "outbox": {
+  "createprocess.txt": "56b47647fb536328",
+  "messagebox.txt": "8ebbfca936aedf43"
+ }
+}

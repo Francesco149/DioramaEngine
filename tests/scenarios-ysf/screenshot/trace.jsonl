@@ -1,0 +1,116 @@
+# Felghana: shop's first 2000 frames, then Print Screen twice (WM_KEYUP VK_SNAPSHOT: the screenshot 0x415780, img00 / img01, the hand-off to config_dx9.exe -s emulated), a step on
+{"meta": {"edition": "ysf"}}
+{"savefile": "@scenario:leg-03"}
+{"frame": 1, "keys": []}
+{"frame": 445, "keys": [208]}
+{"frame": 448, "keys": []}
+{"frame": 468, "keys": [44]}
+{"frame": 471, "keys": []}
+{"frame": 531, "keys": [208]}
+{"frame": 532, "keys": []}
+{"frame": 540, "keys": [208]}
+{"frame": 542, "keys": []}
+{"frame": 550, "keys": [208]}
+{"frame": 552, "keys": []}
+{"frame": 560, "keys": [208]}
+{"frame": 561, "keys": []}
+{"frame": 573, "keys": [44]}
+{"frame": 576, "keys": []}
+{"frame": 616, "keys": [44]}
+{"frame": 618, "keys": [203, 208]}
+{"frame": 630, "keys": [203]}
+{"frame": 654, "keys": [200, 203]}
+{"frame": 710, "keys": [203]}
+{"frame": 714, "keys": [200, 203]}
+{"frame": 738, "keys": [203]}
+{"frame": 742, "keys": [200, 203]}
+{"frame": 938, "keys": [203]}
+{"frame": 942, "keys": [200, 203]}
+{"frame": 946, "keys": [203]}
+{"frame": 962, "keys": [200, 203]}
+{"frame": 1014, "keys": []}
+{"frame": 1054, "keys": [200]}
+{"frame": 1078, "keys": [200, 203]}
+{"frame": 1082, "keys": [200]}
+{"frame": 1086, "keys": [200, 203]}
+{"frame": 1090, "keys": [200]}
+{"frame": 1114, "keys": [200, 203]}
+{"frame": 1118, "keys": [200]}
+{"frame": 1126, "keys": [200, 203]}
+{"frame": 1134, "keys": [200]}
+{"frame": 1138, "keys": [200, 203]}
+{"frame": 1142, "keys": [200]}
+{"frame": 1146, "keys": [200, 205]}
+{"frame": 1150, "keys": [200]}
+{"frame": 1154, "keys": [200, 205]}
+{"frame": 1158, "keys": [200]}
+{"frame": 1198, "keys": [205]}
+{"frame": 1236, "keys": [200, 205]}
+{"frame": 1248, "keys": [205]}
+{"frame": 1252, "keys": [200, 205]}
+{"frame": 1256, "keys": [205]}
+{"frame": 1292, "keys": [200, 205]}
+{"frame": 1328, "keys": [205]}
+{"frame": 1331, "keys": []}
+{"frame": 1333, "keys": [44]}
+{"frame": 1336, "keys": []}
+{"frame": 1400, "keys": [208]}
+{"frame": 1402, "keys": []}
+{"frame": 1408, "keys": [208]}
+{"frame": 1409, "keys": []}
+{"frame": 1417, "keys": [44]}
+{"frame": 1420, "keys": []}
+{"frame": 1480, "keys": [203]}
+{"frame": 1500, "keys": [200, 203]}
+{"frame": 1504, "keys": [203]}
+{"frame": 1508, "keys": [200, 203]}
+{"frame": 1516, "keys": [203]}
+{"frame": 1519, "keys": []}
+{"frame": 1521, "keys": [44]}
+{"frame": 1524, "keys": []}
+{"frame": 1538, "keys": [44]}
+{"frame": 1539, "keys": []}
+{"frame": 1561, "keys": [44]}
+{"frame": 1562, "keys": []}
+{"frame": 1584, "keys": [44]}
+{"frame": 1585, "keys": []}
+{"frame": 1607, "keys": [44]}
+{"frame": 1608, "keys": []}
+{"frame": 1630, "keys": [44]}
+{"frame": 1631, "keys": []}
+{"frame": 1653, "keys": [44]}
+{"frame": 1654, "keys": []}
+{"frame": 1676, "keys": [44]}
+{"frame": 1677, "keys": []}
+{"frame": 1699, "keys": [44]}
+{"frame": 1700, "keys": []}
+{"frame": 1722, "keys": [44]}
+{"frame": 1723, "keys": []}
+{"frame": 1745, "keys": [44]}
+{"frame": 1746, "keys": []}
+{"frame": 1768, "keys": [44]}
+{"frame": 1769, "keys": []}
+{"frame": 1791, "keys": [44]}
+{"frame": 1792, "keys": []}
+{"frame": 1814, "keys": [44]}
+{"frame": 1815, "keys": []}
+{"frame": 1837, "keys": [44]}
+{"frame": 1838, "keys": []}
+{"frame": 1860, "keys": [44]}
+{"frame": 1861, "keys": []}
+{"frame": 1883, "keys": [44]}
+{"frame": 1884, "keys": []}
+{"frame": 1906, "keys": [44]}
+{"frame": 1907, "keys": []}
+{"frame": 1929, "keys": [44]}
+{"frame": 1930, "keys": []}
+{"frame": 1952, "keys": [44]}
+{"frame": 1953, "keys": []}
+{"frame": 2005, "keys": []}
+{"frame": 2010, "keys": [183]}
+{"frame": 2013, "keys": []}
+{"frame": 2060, "keys": [183]}
+{"frame": 2063, "keys": []}
+{"frame": 2100, "keys": [208]}
+{"frame": 2140, "keys": []}
+{"end": 2200}

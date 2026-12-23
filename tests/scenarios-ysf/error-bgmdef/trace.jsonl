@@ -1,0 +1,6 @@
+# Felghana: release\music\bgmdef.txt missing: a RuntimeError at boot, app_main's catch, the shutdown, the report (config_dx9.exe refused), the message box
+{"meta": {"edition": "ysf"}}
+{"savefile": "@fresh"}
+{"missing": ["release\\music\\bgmdef.txt"]}
+{"frame": 0, "keys": []}
+{"end": 600}

@@ -1,0 +1,4 @@
+# Felghana: quit-title's play with common.ini's BaseDir set ("../ysf": the exe's own folder, relative)
+{"meta": {"edition": "ysf"}}
+{"inputs": "@scenario:quit-title"}
+{"common": {"BaseDir": "\"../ysf\"", "UserProfileHere": "0"}}

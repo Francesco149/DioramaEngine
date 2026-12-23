@@ -1,0 +1,4 @@
+# Felghana: save-load's play with common.ini UserProfileHere=1: settings and saves in the game folder's user\<name>\
+{"meta": {"edition": "ysf"}}
+{"inputs": "@scenario:save-load"}
+{"common": {"UserProfileHere": "1"}}

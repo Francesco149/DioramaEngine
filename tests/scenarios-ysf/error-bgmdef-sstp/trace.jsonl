@@ -1,0 +1,8 @@
+# Felghana: error-bgmdef with SSTPEnable = 1 and a virtual SSTP host: the text goes to SSTP's send (0x507190 / 0x506ef0; outbox sstp.txt), no message box
+{"meta": {"edition": "ysf"}}
+{"savefile": "@fresh"}
+{"missing": ["release\\music\\bgmdef.txt"]}
+{"ini": {"kernel": {"SSTPEnable": 1}}}
+{"sstp_host": true}
+{"frame": 0, "keys": []}
+{"end": 600}

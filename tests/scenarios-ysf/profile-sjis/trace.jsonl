@@ -1,0 +1,4 @@
+# Felghana: save-load's play on a Japanese Windows whose user is 山田ソフト表 (code page 932; two of its characters end in a '\' byte)
+{"meta": {"edition": "ysf"}}
+{"inputs": "@scenario:save-load"}
+{"user": {"name": "山田ソフト表", "acp": 932}}

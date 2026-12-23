@@ -1,0 +1,4 @@
+# Felghana: quit-title's play with Reverb = 1: the EAX listener's set-up and clean-up
+{"meta": {"edition": "ysf"}}
+{"inputs": "@scenario:quit-title"}
+{"ini": {"audio": {"Reverb": 1}}}
