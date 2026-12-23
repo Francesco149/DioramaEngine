@@ -1,0 +1,27 @@
+{
+ "title": "the C runtime functions Ys VI's port has no row for: strings, std::exception, the transcendentals; the decoder's callbacks into stdio",
+ "sources": ["ysf/crtx"],
+ "needs": ["crtm"],
+ "headers": ["ysf/crtx.h", "crtm.h"],
+ "calls": {"0x5336f4": "the one-character case: a jump into _strchr"},
+ "functions": {
+  "ycrt_strstr": {"va": "0x533680", "args": ["s0", "s1"], "pure": true},
+  "ycrt_strupr": {"not_args": {"edi": "saved, then its own"}, "va": "0x532e92", "args": ["s0"]},
+  "ycrt_atoi64": {"va": "0x52f0de", "args": ["s0"]},
+  "crt_strnicmp_x": {"va": "0x532c61", "args": ["s0", "s1", "s2"], "fn": "rep_msvccrt", "ret": "eax", "call": "f->r_eax = (uint32_t)crt_strnicmp_x((const char *)f->a[0], (const char *)f->a[1], f->a[2])"},
+  "ycrt_atoi": {"va": "0x52f0d3", "args": ["s0"], "fn": "rep_msvccrt", "ret": "eax", "call": "f->r_eax = (uint32_t)crt_atol((const char *)f->a[0])"},
+  "ycrt_memmove_s": {"not_results": {"ebx": "the caller's own"}, "va": "0x5315b5", "args": ["s0", "s1", "s2", "s3"]},
+  "ycrt_exc_init": {"va": "0x531493", "args": ["ecx"]},
+  "ycrt_exc_msg": {"va": "0x5314a4", "args": ["ecx", "s0"], "pops": 4},
+  "ycrt_exc_copy": {"va": "0x531514", "args": ["ecx", "s0"], "pops": 4},
+  "ycrt_exc_free": {"va": "0x531571", "args": ["ecx"]},
+  "crt_ci_log10": {"va": "0x545090", "args": ["st0"], "pure": true},
+  "crt_ci_sin": {"va": "0x545290", "args": ["st0"], "pure": true},
+  "crt_ci_cos": {"va": "0x5453c0", "args": ["st0"], "pure": true},
+  "crt_ci_pow": {"va": "0x545730", "args": ["st1", "st0"], "pure": true},
+  "yogg_cb_read": {"va": "0x529d60", "args": ["s0", "s1", "s2", "s3"], "fn": "rep_msvccrt", "ret": "eax", "no_shadow": "stdio", "call": "rep_msvccrt(f, 0x4fd783u); (void)f->r_eax"},
+  "yogg_cb_close": {"va": "0x529d90", "args": ["s0"], "fn": "rep_msvccrt", "ret": "eax", "no_shadow": "stdio", "call": "rep_msvccrt(f, 0x4f8eb6u); (void)f->r_eax"},
+  "yogg_cb_tell": {"va": "0x529da0", "args": ["s0"], "fn": "rep_msvccrt", "ret": "eax", "no_shadow": "stdio", "call": "rep_msvccrt(f, 0x4fda4cu); (void)f->r_eax"}
+ },
+ "binds": {"g_ycrtx.exc_vt": "0x5519f4"}
+}

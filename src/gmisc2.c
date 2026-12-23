@@ -387,7 +387,8 @@ void skybox_setup(void *sky, int32_t a, const uint8_t *rec, const float *scale)
 
 /* ================================================================ the sword trails' archives */
 
-/* FUN_004ba650: an .sl2 archive into `it` — nnk_open (failed: the handle reset (0x4d31e0), its result); the 0x1C-byte header
+#endif   /* !DE_GAME_YSF: the effect file below is both games' */
+/* FUN_004ba650 / YSF_005072b0: an .sl2 archive into `it` — nnk_open (failed: the handle reset (0x4d31e0), its result); the 0x1C-byte header
  * read over +0x00 (got NULL); stride 12n + 8; new[] 28n + 6 ntri + 16 nseq + nframes × stride (32-bit) → +0x30, read whole;
  * verts = the block, last −1 (.rdata 0x52f828), seq = verts + 28n, frames = seq + 16 nseq; the handle reset; 0 */
 int32_t sl2_load(ritem52 *it, const char *path)
@@ -414,6 +415,7 @@ int32_t sl2_load(ritem52 *it, const char *path)
     f.e = NULL;                                                        /* 0x4ba735 → 0x4d31e0 */
     return 0;
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_0042fe00: the 8 trails "data\effect\%s.sl2" (sword0..5, 7, 8) into 0x57ca08 [8] (0x4ba650); a failure: RuntimeError
  * (g_gfx.cpp:35, the status and the name) */

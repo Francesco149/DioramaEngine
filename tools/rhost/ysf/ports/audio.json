@@ -55,6 +55,7 @@
   "ga_bank_volume": {"va": "0x516640", "args": ["s0"], "pops": 4},
   "ga_bank_tick": {"va": "0x5166a0", "args": ["edi"]}
  },
+ "init": ["Y_VA(g_yaudio_calls.ds_enum, G32(0x55101cu))", "Y_VA(g_yaudio_calls.ds_create, G32(0x551020u))"],
  "binds": {
   "g_yaudio.vol_bgm": "0x57c7cc",
   "g_yaudio.vol_se": "0x57c7d0",
@@ -80,8 +81,8 @@
   "g_yaudio_calls.prio": "iat:SetThreadPriority",
   "g_yaudio_calls.affinity": "iat:SetThreadAffinityMask",
   "g_yaudio_calls.lib_free": "iat:FreeLibrary",
-  "g_yaudio_calls.ds_enum": "0x544e68",
-  "g_yaudio_calls.ds_create": "0x544e62",
+  "g_yaudio_calls.ds_enum": "own",
+  "g_yaudio_calls.ds_create": "own",
   "g_yaudio_calls.enum_cb": "0x515980",
   "g_gsound.effects": "0x5945f0",
   "g_gsound.play_effect": "0x57d4bf",

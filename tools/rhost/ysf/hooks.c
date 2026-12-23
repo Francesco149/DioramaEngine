@@ -521,7 +521,8 @@ void rh_hooks_install(void)
         h->stub = s;
         if (O.standalone) { rh_sa_thunk(h->va, s, h->name); continue; }
         memcpy(h->orig, (void *)(uintptr_t)h->va, 5);
-        if (h->orig[0] == 0xE9 || h->orig[0] == 0xCC) rh_fatal("hook %s @%08x: another patch sits on the entry (%02x)", h->name, h->va, h->orig[0]);
+        const uint32_t jt = h->va + 5 + *(const uint32_t *)(uintptr_t)(h->va + 1);   /* retail's own jmp thunk (0x529d60) stays inside its code */
+        if ((h->orig[0] == 0xE9 && jt - RT_TEXT_LO >= RT_TEXT_SZ) || h->orig[0] == 0xCC) rh_fatal("hook %s @%08x: another patch sits on the entry (%02x)", h->name, h->va, h->orig[0]);
         patch(h, 1);
         if (O.survey && h->mode == 2) rh_sa_thunk(h->va, s, h->name);
     }

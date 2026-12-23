@@ -293,7 +293,7 @@ def check_fn(f, m, facts, err, note):
     say = lambda s: err(f"{m.name}: {f.name} 0x{f.va:x}: {s}")
     if not any(f"YSF_{f.va:08x}" in text for text in cites()):
         say(f"src/ does not cite YSF_{f.va:08x} (in the function's leading comment, beside its FUN_…: the ledger counts it from there)")
-    if f.cfn == "rep_msvccrt":   # the C runtime: Ys VI's rows, the bodies equal byte for byte (tools/xgame/crtmap.py)
+    if f.cfn == "rep_msvccrt" or f.name.startswith("yach_"):   # the C runtime: the bodies equal Ys VI's (tools/xgame/crtmap.py); the achievements: back at once
         return
     if not t:
         return say(f"no function starts there (inside 0x{inside(facts, f.va) or 0:x})")
@@ -381,7 +381,8 @@ def check(mods, every):
     for m in mods:
         for f in m.functions:
             check_fn(f, m, facts, err, note)
-            t = facts.get(f.va) if f.cfn != "rep_msvccrt" else None
+            # the platform's functions stop at their first test (no Steam, no Galaxy: src/ysf/platform.c): the glue below is not ported
+            t = facts.get(f.va) if f.cfn != "rep_msvccrt" and m.name != "platform" else None
             for s in t["sites"] if t else []:
                 g = facts.get(s[1]) if isinstance(s[1], int) else None
                 if s[0] in gates or s[0] in excused or s[1] in prt or (g and (g["lib"] or "security_check_cookie" in g["name"])) or isinstance(s[1], str):

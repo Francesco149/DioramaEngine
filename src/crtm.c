@@ -2504,4 +2504,6 @@ RETAIL_STATIC(0x545c18, const uint64_t, crtm_atan_tab, [770]) = {
     0x401fe00000000000u, 0x3ff7249fa8000000u, 0x3e44cb510b51983du, 0x4020000000000000u,
     0x3ff921fb54442d18u, 0x3c91a62633145c07u,
 };
-
+#ifdef DE_GAME_YSF
+#include "ysf/crtm_ysf.inc"
+#endif

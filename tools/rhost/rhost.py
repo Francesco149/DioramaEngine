@@ -931,7 +931,7 @@ def cmd_corpus(a):
             print(f"  NOTE {n} started from {ref[len('@scenario:'):]}'s previous profile: bless again")
     if a.check:
         print(f"CHECK: {'PASS' if not bad else 'FAIL'} ({bad} scenario(s) differ from expected.json)")
-        if getattr(a, "standalone", False) and not bad and done == len(names):
+        if getattr(a, "standalone", False) and not bad and done == len(names) and ED != "ysf":   # the record is Ys VI's
             standalone_record(a, names, bdir)
         return 1 if bad else 0
     return 0 if done == len(names) else 1

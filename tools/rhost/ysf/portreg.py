@@ -40,6 +40,7 @@ def num(s):
 def strip_c(t):
     t = re.sub(r"/\*.*?\*/", " ", t, flags=re.S)
     t = re.sub(r"//[^\n]*", " ", t)
+    t = re.sub(r"\(\s*__attribute__\s*\(\(thiscall\)\)\s*\*", "(*", t)          # a member never gated by its type here ("own")
     return re.sub(r"^[ \t]*#(?:[^\n\\]|\\.|\\\n)*", " ", t, flags=re.M)   # the preprocessor's lines (both sides of an #if stay)
 
 

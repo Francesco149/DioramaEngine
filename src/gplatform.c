@@ -56,7 +56,15 @@ uint8_t os_at_least(uint16_t major, uint16_t minor, uint16_t sp)
     return K->ver_verify(&v, VER_MINORVERSION | VER_MAJORVERSION | VER_SERVICEPACKMAJOR, m) != 0;   /* 0x406723 */
 }
 
-/* FUN_00408180 (SEH): the platform start-up —
+/* what the two games differ in: the Steam application, the title */
+#ifdef DE_GAME_YSF
+#define PF_APP 0x329d8u
+#define PF_TITLE "Ys: The Oath in Felghana"
+#else
+#define PF_APP 0x4c4dcu
+#define PF_TITLE "Ys VI: The Ark of Napishtim"
+#endif
+/* FUN_00408180 / YSF_00407770 (SEH): the platform start-up —
  * the flags 0x56eeac / 0x56eead = whether steam_api.dll / Galaxy.dll open ("r": fopen, fclose); IsDebuggerPresent (its
  * result unread); the cloud / stats objects 0. Steam found: the API started (SteamAPI_Init) and the app (312540) owned
  * (the context's +0x18: vtable +0x18) — else 0x56eeae = 1 —, then its stats requested (+0x14: vtable +0), the remote
@@ -91,7 +99,7 @@ uint8_t platform_startup(void)
         if (!K->steam_init()) *R->steam_off = 1;                       /* 0x408240 */
         else {
             void *apps = at(K->steam_ctx(R->steam_ctx_key), 0x18);
-            if (!((vfn_u32)vt(apps, 0x18))(apps, 0x4c4dcu)) *R->steam_off = 1;   /* BIsSubscribedApp(312540) */
+            if (!((vfn_u32)vt(apps, 0x18))(apps, PF_APP)) *R->steam_off = 1;   /* BIsSubscribedApp(312540) */
             else if (!*R->steam_off) {
                 void *us = at(K->steam_ctx(R->steam_ctx_key), 0x14);
                 ((vfn0)vt(us, 0))(us);                                 /* 0x408298 */
@@ -128,7 +136,7 @@ uint8_t platform_startup(void)
     else *R->lang = 0;
     const char *steam = (*R->steam && !*R->steam_off) ? " (Steam)" : "";
     char title[1024];
-    K->sprintf_(title, "%s%s%s", "Ys VI: The Ark of Napishtim", steam, "");   /* 0x40847d */
+    K->sprintf_(title, "%s%s%s", PF_TITLE, steam, "");   /* 0x40847d */
     K->set_title(*R->hwnd, title);                                     /* 0x40848f */
     return 1;
 }
@@ -174,7 +182,7 @@ int32_t platform_stats(void)
     return 1;
 }
 
-/* FUN_004bfc80 (SEH): an achievement's state into *got — Steam running: the context's +0x14 (vtable +0x18: name, got),
+/* FUN_004bfc80 / YSF_00502560 (SEH): an achievement's state into *got — Steam running: the context's +0x14 (vtable +0x18: name, got),
  * its result kept; Galaxy signed in: the user's id (User 0x4bb420: vtable +8) and Stats (0x4bb440: vtable +0x1C: the name
  * as a std::string's (0x4bf000 / 0x409620), got, 0x5b9550, the id by value), then *got cleared when Steam said no. AL
  * *got (the rest of EAX: rhost composes retail's) */

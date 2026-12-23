@@ -212,3 +212,23 @@ game over itself runs in town-shop / boss-1 / game-over-*: see the table).
 exe): maps (`.YCO` collision, `.SOB` objects, `S_BOXn.XSO` chest scripts — the drivers parse these already), the
 script bytecode (`src/gscript_vm.c`), the effect / actor tables, `castinfo.dat`, the movie streams (MPEG-1). A format doc
 cites the port function that reads each field.
+
+## Felghana (`DE_ED=ysf`; started 2026-12-23)
+Tools: `DE_ED=ysf RHOST_TARGET=farm rhost.py standalone-survey PLAYS` → `$DIORAMA_EPHE/standalone/worklist-ysf.tsv`, `gates-ysf.tsv`, `runs-ysf/`;
+`farm.py scen --ed ysf PLAY --standalone`. The skeleton (`rh_sa.c`: data-only map, INT3, thunks, seal, audit) needed no change: every row of
+`tools/rhost/ysf/ports/*.json` becomes a thunk (`replace:*`).
+- ☑ **C runtime** (`ports/crt.json`, 166 rows; `src/crt_*.c` + `rh_msvccrt.inc` shared): `tools/xgame/crtmap.py` maps every address from Ys VI's exe by the
+  bodies' bytes and writes `src/crt_va_ysf.h` + the json (without `--write` it checks both). A new literal in the CRT port: `CRT_VA(0x…u)`, rerun it. The entry
+  0x5325f4 → `crt_entry`; WinMain and the `__xc` / `__xi` tables are called at retail's ESP (`hooks.c` `gate_call`). `ports/crtx.json`: what
+  Ys VI's port has no row for (`src/ysf/crtx.c`; log10 / sin / cos: `src/ysf/crtm_ysf.inc`).
+- ☑ **Platform with no DLL** (`ports/platform.json`): start-up and `platform_ach_get` shared (`src/gplatform.c`), 17 achievement functions + Galaxy's listeners in
+  `src/ysf/platform.c`: back at the first test, both flags 0. Steam's side = PORT-DEBT(platform-glue). The leaderboards 0x506340 .. 0x506710 have no
+  row: they dereference 0x595340, which only Steam makes.
+- ☐ **Left**, by who: app_main 0x4086c0 / WinMain 0x4089f0, the projectile 0x4f7fd0, boss5, boss7 (being ported); **the `__xc` initializers** (0x54eda0, 0x54f5e0,
+  0x54ea90, 0x54ffc0, 0x550190 / 1e0 / 230 …: twins in `src/gminit.c`) and element constructors they hand the vector iterator (0x401180); **the atexit
+  teardowns** (0x504560, 0x5502b0 .. 0x550470, 0x550570 / 580, 0x550610, 0x550700 / 710 / 720: `src/gteardown.c`); GoXx's banner 0x500d60, spin 0x501560,
+  image 0x500c80; SSTP's send 0x507190; the error paths (`_CxxThrowException` 0x5337db: app_main's catch; string / vector too long 0x50ccf0, 0x52ef07, 0x52ef3f).
+- ☐ The gate: `corpus --check --standalone` with a record of its own (Ys VI's `tools/ci/standalone_gate.json` keeps its meaning: `standalone_record` must
+  refuse `DE_ED=ysf` until then), `prove_no_retail_code.py` for the second exe.
+- Traps: the hook glue gives the caller's x87 state back — a port that sets the control word needs it stored in `f->in.fpu` (`rep_msvccrt` does);
+  Felghana's `__xi` table is in another order than Ys VI's (pair by bytes, never by position); DSOUND is imported by ordinal: `init` lines read the slots 0x551020 / 0x55101c.

@@ -156,7 +156,7 @@
   "g_ysys_calls.heap_del": "iat:HeapDestroy",
   "g_ysys_calls.fopen": "0x52fdc0",
   "g_ysys_calls.fclose": "0x52fe4e",
-  "g_ysys_calls.di_create": "0x544e6e",
+  "g_ysys_calls.di_create": "own",
   "g_ysys_calls.throw_": "0x5337db",
   "g_ysys_calls.bad_alloc_info": "0x56f080",
   "g_system_calls.ver": "iat:GetVersionExA",
@@ -193,5 +193,5 @@
   "0x50f6ce": "an error's text; the throw follows",
   "0x50f83a": "an error's text; the throw follows"
  },
- "init": ["g_gquitdev_calls.ec_env = (void (*)(gm_eaxl *, const float *))eaxl_env;"]
+ "init": ["Y_VA(g_ysys_calls.di_create, G32(0x551014u))", "g_gquitdev_calls.ec_env = (void (*)(gm_eaxl *, const float *))eaxl_env;"]
 }
