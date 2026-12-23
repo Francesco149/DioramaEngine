@@ -43,7 +43,8 @@ python3 tools/rhost/rhost.py corpus --check --standalone --target farm --no-reco
 
 Headless equals the real device's `expected.json` (device loss and window modes included): a farm-only difference is a
 host property to pin, never a second expectation. `record`, `port`, `standalone-play`, `glyphs`, `--bless` of the
-reference stay on Windows. What it needs, none of it
+reference stay on Windows. The farm's game copies are locked
+(`chattr +i`, by `farm.py game ED`): every run shares them. What it needs, none of it
 committed (`$DIORAMA_EPHE/`):
 - `exe/d3dx9_43.dll`, `exe/msvcrt.dll`: the box's `C:\Windows\SysWOW64` copies (sha256 pinned in `farm.py`);
 - `glyphs/dx9.glyphs`: `rhost.py glyphs` (one boot on Windows, ~4 min, 395 MB): every character × every `<scale:>`

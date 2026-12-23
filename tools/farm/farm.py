@@ -114,8 +114,10 @@ def stage_ref_dlls():
 
 def game(a):
     src = GAMES[a.ed]
-    rc(ssh(f"mkdir -p {R}/de-rhost/game/{a.ed}"), "mkdir")
-    rsync([os.path.join(src, f) for f in GAME_FILES[a.ed]] + [f"{HOST}:{R}/de-rhost/game/{a.ed}/"], "game copy")
+    d = f"{R}/de-rhost/game/{a.ed}"
+    rc(ssh(f"mkdir -p {d} && chattr -R -i {d}"), "mkdir")
+    rsync([os.path.join(src, f) for f in GAME_FILES[a.ed]] + [f"{HOST}:{d}/"], "game copy")
+    rc(ssh(f"chattr -R +i {d}"), "lock")                              # every run shares it: an altered call once deleted common.ini
 
 
 def sync(a=None):
