@@ -269,6 +269,7 @@ void actor_move(gplayer *a)
         gray ray1, ray2;
         gsweep sw;
         ray_init(&ray1, p, *g_ray_dir);
+        ray1.kind = 0;                                                   /* retail 0x42e792 tests it without a hit too: its stack's (quirk 107) */
         const uint8_t hit1 = ray_cast_a(&ray1);
         if (!a->unk_46f) {
             if (a->on_ground) {

@@ -1038,3 +1038,9 @@ in turn, of which only those up to the first hit were cast (`0x4548c5` .. `0x454
 ## 106. Felghana: the three of states 60 .. 62: who may do what
 0x45fdd0 (the third) makes the great attack's ring (effect 188) and starts the rain at its 65th call whether or not the others stand; the first two do it only when none before them lives. Hurt, each
 says one line, and when the die shows 0 a second one at once (0x45d90b, then 0x45d92e).
+
+## 107. Felghana: the ice test reads the ground kind of a ray that hit nothing
+
+`0x42e792` (the motion step, `actor_move`): an actor on its feet with no floor under it within the ray is tested for ice (kind 10) by `[esp+261h]`, which only a hit writes: what an earlier call
+left there; its normal, by which it would slide, likewise. In 48 plays retail never found a 10. The port sets the kind to 0 before the cast: no ice. (Found by a build whose stack happened to hold a 10: newgame-boot,
+frame 3347, an enemy of state 52.)
