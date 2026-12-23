@@ -180,9 +180,9 @@ proof: `MAP\S_02\S_0202\TALKORUHA3.XSO`, 32 Japanese strings; attached by `S_020
 game: f
 kind: leftover
 
-If you speak to Elena in one house at a point of the story when she should not be there, a script has an answer ready: a Japanese line that says, roughly, "This is a bug. Please report the map and the character's name. Flag: 3, start of the second quarry event." It was a note to the testers. Aida has one too, and hers was translated: "Bug. Report map/chara name."
+If you speak to Elena in one house at a point of the story when she should not be there, a script has an answer ready: a Japanese line that says, roughly, "This is a bug. Please report the map and the character's name. Flag: 3, start of the second quarry event." It was a note to the testers. Some thirty more stand in other people's scripts, and those were translated: "Bug. Report map/chara name. Flag: 9 - Epilogue."
 
-You will not hear Elena's by playing normally: the line waits for a story flag, and once that flag is set the house no longer puts her in the room. For Aida we did not trace the conditions.
+You will not hear Elena's by playing normally: the line waits for a story flag, and once that flag is set the house no longer puts her in the room. For the others we did not trace the conditions.
 
 proof: `MAP\S_01\S_0140\TALKELENA3.XSO` string 0, shown at 0:13 when flag 198 is 1 (test at 0:8); `S_0140.XSO` 0:91 skips the lines that place Elena when it is. `S_0130\TALKAIDA.XSO` 0:485 on.
 
