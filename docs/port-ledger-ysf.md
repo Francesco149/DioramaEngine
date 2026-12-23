@@ -6,7 +6,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1488 game functions / 651,077 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (53.40% of bytes); + 0 library functions; 1486 with a row.
+**1501 game functions / 670,077 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (54.95% of bytes); + 0 library functions; 1499 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
@@ -660,6 +660,16 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x456380` | `rdata_ref_004631c0_456380` | 282 | game | `enemy`: `yenemy_52` | src/ysf/enemy.c |
 | `0x4564a0` | `sub_4564A0` | 123 | game | `enemy`: `yen_ai53` | src/ysf/enemy.h, src/ysf/enemy3.c |
 | `0x456520` | `Update_456520` | 282 | game | `enemy`: `yenemy_53` | src/ysf/enemy.c |
+| `0x456640` | `sub_456640` | 2678 | game | `enemy`: `yen_ai54` | src/ysf/enemy.h, src/ysf/enemy1.c |
+| `0x4570d0` | `Update_4570D0` | 282 | game | `enemy`: `yenemy_54` | src/ysf/enemy.c |
+| `0x4571f0` | `sub_4571F0` | 1170 | game | `enemy`: `yen_ai55` | src/ysf/enemy.h, src/ysf/enemy4.c |
+| `0x457690` | `Update_457690` | 282 | game | `enemy`: `yenemy_55` | src/ysf/enemy.c |
+| `0x4577b0` | `sub_4577B0` | 2899 | game | `enemy`: `yen_ai56` | src/ysf/enemy.h, src/ysf/enemy4.c |
+| `0x458310` | `Update_458310` | 282 | game | `enemy`: `yenemy_56` | src/ysf/enemy.c |
+| `0x458430` | `sub_458430` | 352 | game | `enemy`: `yen_ai57` | src/ysf/enemy.h, src/ysf/enemy4.c |
+| `0x458590` | `Update_458590` | 282 | game | `enemy`: `yenemy_57` | src/ysf/enemy.c |
+| `0x4586b0` | `sub_4586B0` | 1087 | game | `enemy`: `yen_ai58` | src/ysf/enemy.h, src/ysf/enemy4.c |
+| `0x458af0` | `state58_of_42E310_458AF0` | 282 | game | `enemy`: `yenemy_58` | src/ysf/enemy.c |
 | `0x479ce0` | `sub_479CE0` | 313 | game | `damage`: `view_sees` | src/ysf/damage.c |
 | `0x479e20` | `gobase_init_479E20` | 165 | game | `textsub`: `gobase_init` | src/geffect.c |
 | `0x479ed0` | `coll_test_479ED0` | 775 | game | `damage`: `coll_test` | src/gactpush.c |
@@ -943,7 +953,9 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4d5130` | `sub_4D5130` | 47 | game | `mendraw`: `ym_pic_first` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4d5160` | `sub_4D5160` | 85 | game | `mendraw`: `ym_pic_rec` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4d5b40` | `sub_4D5B40` | 1862 | game | `mendraw`: `ym_book_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4d7520` | `sub_4D7520` | 1157 | game | `mendraw`: `ym_help_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d79b0` | `sub_4D79B0` | 91 | game | `mendraw`: `ym_help_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4d7dc0` | `sub_4D7DC0` | 280 | game | `mendraw`: `ym_help_load` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d7ee0` | `rs_color_mul_4D7EE0` | 323 | game | `mendraw`: `rs_color_mul_m` | src/rsprite.c |
 | `0x4d9010` | `sub_4D9010` | 154 | game | `mendraw`: `ysh_draw` | src/ysf/menu.h, src/ysf/shpdraw.c |
 | `0x4d9920` | `sub_4D9920` | 59 | game | `mendraw`: `ysh_cmd_draw` | src/ysf/menu.h, src/ysf/shpdraw.c |
@@ -979,6 +991,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4edf40` | `xx_light_init_4EDF40` | 85 | game | `effect`: `yxx_light_init` | src/ysf/effect.c, src/ysf/effect.h |
 | `0x4f2ef0` | `rs_upload_camera2_4F2EF0` | 110 | game | `drawlist`: `rs_upload_camera2` | src/rxform.c |
 | `0x4f5ee0` | `xx_projectile_4F5EE0` | 390 | game | `xx2`: `xx_projectile` | src/ysf/xx2.c |
+| `0x4f6090` | `sub_4F6090` | 7967 | game | `xx2`: `yxx_proj_setup` | src/ysf/xx2.c, src/ysf/xx2.h |
 | `0x501720` | `xx_attack_setup_501720` | 426 | game | `boss`: `xx_attack_setup` | src/gxxnew.c |
 | `0x501960` | `fsin_501960` | 9 | game | `input`: `input_fsin` | src/rinput.c |
 | `0x506ad0` | `sub_506AD0` | 382 | game | `boss`: `mirror_target` | src/gres.c |

@@ -292,9 +292,6 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
   (`g_gscr_wnd.wt_*` in `dialog.json`): left `own`, the first line of talk crashed.
 - `rs_fit_x`'s row (0x513440) took its value as a float; retail loads a qword (`fld QWORD PTR [esp+8]`): a whole number's low half is 0, the event pictures' left and right were 0 off 4:3. No 4:3 run and no
   shadow of them calls it. A D3D-only difference in a `wide-*` play: `--hook replace:MODULE.*` for each module, then each function (10 s a run) names it.
-- The camp menu is Ys VI's `rmenu.c` / `gmlist.c` / `gmitem.c` (the `rm_*` panels, their `*_reset`), each panel object folded in at a fixed address. `main2_open` (0x4c3da0; Ys VI `gmisc.c`) calls the
-  resets in Ys VI's order: 0x4c4a00 the tabs (object 0x5ec4f8), 0x4c5c90 the first grid, .. : name the pages by it. `ysf/main2.c` has the window's update and end and the tab bar's draw. The menu's draw
-  0x4c48d0 passes the stats (15 dwords, 0x5c437c) by value to 0x4cc6a0: `check` counts 6: port 0x4cc6a0 first, then no gate is needed.
 - **A boss, end to end** (`ysf/boss.h`): the head to +0x274 is one for bosses 1, 2, 4, 8 (3 and 7: another 0x10 of models before the controller; 5: + 4); the set-up, the end and
   most of the update are its pieces (`yboss_models`, `_volumes`, `_part`, `_mirror`, `_free`, `_script`, `_ease`, `_glow`, `_points`, `_debris`, `_seen`, `_queue`, `_reflect`): retail has
   them inlined in each. Own: the parts' tables, the AI, what a motion does at a frame, the draw. Which play: boss 1 `leg-03`, 2 `leg-15`, 3 `leg-19`, 4 / 5 / 7 `ta-bosses`; GoBoss8
@@ -305,6 +302,12 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
 - **Sub 17's set-up (`ysf/xx2.c`)**: the block is Ys VI's `gxx_proj` and five dwords (`yxx_proj`: the side, the homing's target, the start height, the light). GoXx past its volume lies 8 bytes
   later than `gxx.h` says (`hit_next` +0x138, `atk_add` +0x13C; DEF +0xE8): go through `gplayer`'s fields. Boss parts by pool: BOSS1 +0x2D8 x 4, BOSS2 +0x31C x 2, BOSS3 +0x554 x 6, BOSS4 +0x2D4 x 4,
   BOSS5 +0x360 x 4, BOSS7 +0x830 x 35, BOSS8 +0x2D0.
+- The camp menu is Ys VI's `rmenu.c` / `gmlist.c` / `gmitem.c`, each page an object at a fixed address: **`ysf/menu.h` names them all** (`g_ym.*`). Done: every draw (`mendraw.c`, `shpdraw.c`),
+  the opening and the set-ups (`menreset.c`) but the settings' 0x4d1340, the pictures' 0x4d3e50, the book's 0x4d5490. Left: the input 0x4c3f80 and the pages' updates it calls (0x4c5360 tabs, 0x4c6530
+  equipment, 0x4c7b70 items, 0x4c9dd0 places, 0x4ce2c0 saves, 0x4cecf0 / 0x4cf530 / 0x4cfe10 questions = `gmlist.c`'s panels with other addresses, 0x4d1b20, 0x4d31b0, 0x4d38f0, 0x4d4380, 0x4d6290,
+  0x4d7a10; 14 stack dwords = the input slot by value), the shade 0x4d2450 (Ys VI `rm_menu_frame`) and the shop's 0x4d2ac0. 0x5fc69c is the help's chosen number, 0x5fc6a0 the page shown.
+- **A page's set-up = constant stores: do not read them, run them**: `tools/port/chanreset.py` (its docstring) prints each channel's rectangle, uv, sprite, colours. Read the pseudocode for the conditions
+  only (arguments, tables, `count`). 18 functions, 16 KB, no divergence at the first build.
 
 ## 8. Not yours
 
