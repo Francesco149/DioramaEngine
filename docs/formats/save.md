@@ -1,5 +1,12 @@
 # Save files (`ys6_NN.nacci`; Felghana `ysf_NN.nacci`: last section)
 
+Checked 2026-12-23: 168 Ys VI and 43 Felghana saves (rhost profiles) decoded by this page, CRCs, header and summary
+fields; Felghana's header writer against `0x420d20`'s pseudocode. Open: version 3 files (none seen); Ys VI's offsets
+against the exe (port, hash-equal over the corpus); 5 older files in `$DIORAMA_EPHE/saves`, writer unknown, fail the header CRC.
+
+A save slot: one file holding the game's whole persistent block (level, flags, items, place), behind a header the save
+list is drawn from. Written by the save menu, read by the load menu; both parts enciphered and CRC-checked.
+
 > Source: the port of the save / load / summary / delete functions (`src/gsave.c`: `FUN_0043c3d0`, `FUN_0043ca80`,
 > `FUN_0043c740`, `FUN_0043c2c0`), verified by rhost hybrid 2026-11-24 (the port's written files hash equal to retail's
 > over the 15-scenario corpus). NN = page × 8 + slot (00..63), in the save directory (`0x4c72b0`: AppData, or the game dir
@@ -25,8 +32,8 @@ Little-endian.
 | 0xB4..0x96B | the game block from +0xB4, enciphered with the body seed |
 
 Summary (plain, file offsets): 0x30 a 0 byte (then leftover block bytes); 0x34 level; 0x38 / 0x3C / 0x40 HP / max HP / Exp
-(float → int, truncated); 0x44 gold; 0x48 difficulty + 1; 0x50 Catastrophe; 0x54 a copy of block +4 (a read replaces it
-with the file's version: 3 tints the slot); 0x60 `MM/DD/YYYY`; 0x6B `hh:mm:ss`; 0x74 the place's name (0x30 bytes, from
+(float → int, truncated); 0x44 gold; 0x48 difficulty + 1; 0x50 Catastrophe; 0x54 a copy of block +4 (0 in every save seen;
+a read replaces it with the file's version: 3 tints the slot); 0x60 `MM/DD/YYYY`; 0x6B `hh:mm:ss`; 0x74 the place's name (0x30 bytes, from
 0x577d10).
 
 - **Tool:** `tools/formats/nacci.py show|patch` (decode / encode keeping the seeds: byte-identical on every save in the corpus;
@@ -50,7 +57,7 @@ with the file's version: 3 tints the slot); 0x60 `MM/DD/YYYY`; 0x6B `hh:mm:ss`; 
 
 ## Felghana (`ysf_NN.nacci`)
 
-> Source: `ysf_win_dx9.exe` 0x420d20 (save), 0x4213e0 (load), 0x4218c0 (summary), disassembly + runs 2026-12-22. Not ported yet.
+> Source: `ysf_win_dx9.exe` 0x420d20 (save), 0x4213e0 (load), 0x4218c0 (summary), disassembly + runs 2026-12-22.
 
 Exactly **0x1C28 bytes** = the game block `0x5c4118`; file offset + 0x5c4118 = the global. Cipher, CRC-32 and `random_bits(11, 21)` as
 Ys VI. Header 0xBC bytes; **CRC and seed swapped against Ys VI** (0x0C / 0x10). One version, one size.
