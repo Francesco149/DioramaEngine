@@ -20,7 +20,7 @@ static int32_t bad_handle(int32_t fh)      /* the shared prologue checks: −2 s
     return 0;
 }
 
-/* FUN_00504720 (__ioinit): the first ioinfo array (32 entries), the handles inherited through STARTUPINFO.lpReserved2
+/* FUN_00504720 / YSF_00537896 (__ioinit): the first ioinfo array (32 entries), the handles inherited through STARTUPINFO.lpReserved2
  * (cbReserved2), then stdin / stdout / stderr from GetStdHandle (none: osfhnd −2, FDEV); SetHandleCount(_nhandle) */
 int32_t crt_ioinit(void)
 {
@@ -102,7 +102,7 @@ int32_t crt_ioinit(void)
     return 0;
 }
 
-/* FUN_0051c92d (__lock_fhandle): the entry's critical section, initialized on first use under _LOCKTAB_LOCK */
+/* FUN_0051c92d / YSF_005419f1 (__lock_fhandle): the entry's critical section, initialized on first use under _LOCKTAB_LOCK */
 int32_t crt_lock_fhandle(int32_t fh)
 {
     crt_ioinfo *p = crt_pioinfo(fh);
@@ -119,13 +119,13 @@ int32_t crt_lock_fhandle(int32_t fh)
     return ok;
 }
 
-/* FUN_0051c9cd (_unlock_fhandle) */
+/* FUN_0051c9cd / YSF_00541a91 (_unlock_fhandle) */
 void crt_unlock_fhandle(int32_t fh)
 {
     g_crtio_calls.ul_leave(&crt_pioinfo(fh)->lock);
 }
 
-/* FUN_0051c9f4 (_alloc_osfhnd): the first free entry (FOPEN clear) of the allocated arrays, its lock taken; none →
+/* FUN_0051c9f4 / YSF_00541ab8 (_alloc_osfhnd): the first free entry (FOPEN clear) of the allocated arrays, its lock taken; none →
  * a new array of 32 (its first entry), _nhandle += 32; −1 when all 64 arrays are full or an allocation fails */
 int32_t crt_alloc_osfhnd(void)
 {
@@ -179,7 +179,7 @@ int32_t crt_alloc_osfhnd(void)
     return fh;
 }
 
-/* FUN_0051c7af (_set_osfhnd): a console app (__app_type 1) also sets the std handle of fh 0 / 1 / 2 */
+/* FUN_0051c7af / YSF_00541873 (_set_osfhnd): a console app (__app_type 1) also sets the std handle of fh 0 / 1 / 2 */
 int32_t crt_set_osfhnd(int32_t fh, intptr_t h)
 {
     if (fh >= 0 && fh < *g_crtio.nhandle && crt_pioinfo(fh)->osfhnd == -1) {
@@ -196,7 +196,7 @@ int32_t crt_set_osfhnd(int32_t fh, intptr_t h)
     return -1;
 }
 
-/* FUN_0051c830 (_free_osfhnd) */
+/* FUN_0051c830 / YSF_005418f4 (_free_osfhnd) */
 int32_t crt_free_osfhnd(int32_t fh)
 {
     if (fh >= 0 && fh < *g_crtio.nhandle && (crt_pioinfo(fh)->osfile & CRT_FOPEN) && crt_pioinfo(fh)->osfhnd != -1) {
@@ -213,14 +213,14 @@ int32_t crt_free_osfhnd(int32_t fh)
     return -1;
 }
 
-/* FUN_0051c8b6 (_get_osfhandle) */
+/* FUN_0051c8b6 / YSF_0054197a (_get_osfhandle) */
 intptr_t crt_get_osfhandle(int32_t fh)
 {
     if (bad_handle(fh)) return -1;
     return crt_pioinfo(fh)->osfhnd;
 }
 
-/* FUN_00504fbd (_close_nolock): CloseHandle unless stdout and stderr share one handle (then the second close of the
+/* FUN_00504fbd / YSF_00537467 (_close_nolock): CloseHandle unless stdout and stderr share one handle (then the second close of the
  * pair is skipped); the entry freed and its osfile cleared either way */
 int32_t crt_close_nolock(int32_t fh)
 {
@@ -240,7 +240,7 @@ int32_t crt_close_nolock(int32_t fh)
     return 0;
 }
 
-/* FUN_00505059 (_close) */
+/* FUN_00505059 / YSF_00537503 (_close) */
 int32_t crt_close(int32_t fh)
 {
     if (bad_handle(fh)) return -1;
@@ -256,7 +256,7 @@ int32_t crt_close(int32_t fh)
     return r;
 }
 
-/* FUN_0051c6ce (_commit): FlushFileBuffers under the handle's lock; a failure → doserrno = its error, EBADF, −1
+/* FUN_0051c6ce / YSF_00541c52 (_commit): FlushFileBuffers under the handle's lock; a failure → doserrno = its error, EBADF, −1
  * (retail's __try / __finally unlocks) */
 int32_t crt_commit(int32_t fh)
 {
@@ -287,7 +287,7 @@ int32_t crt_commit(int32_t fh)
     return r;
 }
 
-/* FUN_00521850 (__termconout, the __xp pre-terminator 0x52b60c): the console handles (0x56d834, 0x56d830) closed unless
+/* FUN_00521850 / YSF_0054450e (__termconout, the __xp pre-terminator 0x52b60c): the console handles (0x56d834, 0x56d830) closed unless
  * −1 / −2 (never opened) */
 void crt_termconout(void)
 {
@@ -297,7 +297,7 @@ void crt_termconout(void)
     if (h != -1 && h != -2) g_crtio_calls.tc_close((HANDLE)h);
 }
 
-/* FUN_00512f95 (_lseek_nolock): SetFilePointer (32-bit), FEOFLAG cleared on success */
+/* FUN_00512f95 / YSF_0053e9c6 (_lseek_nolock): SetFilePointer (32-bit), FEOFLAG cleared on success */
 int32_t crt_lseek_nolock(int32_t fh, int32_t pos, uint32_t method)
 {
     HANDLE h = (HANDLE)crt_get_osfhandle(fh);
@@ -315,7 +315,7 @@ int32_t crt_lseek_nolock(int32_t fh, int32_t pos, uint32_t method)
     return (int32_t)np;
 }
 
-/* FUN_0051300a (_lseek) */
+/* FUN_0051300a / YSF_0053ea3b (_lseek) */
 int32_t crt_lseek(int32_t fh, int32_t pos, uint32_t method)
 {
     if (bad_handle(fh)) return -1;
@@ -353,7 +353,7 @@ int64_t crt_lseeki64_nolock(int32_t fh, int64_t pos, uint32_t method)
     return (int64_t)(((uint64_t)(uint32_t)hi << 32) | lo);
 }
 
-/* FUN_005128d6 (_read_nolock): ReadFile, then for FTEXT handles the translation in place — ANSI / UTF-8: CRLF → LF, a
+/* FUN_005128d6 / YSF_0053e307 (_read_nolock): ReadFile, then for FTEXT handles the translation in place — ANSI / UTF-8: CRLF → LF, a
  * lone CR kept, ^Z = EOF (FEOFLAG; a device passes it), a buffer-final CR decided by one more byte (devices / pipes keep
  * it in pipech; files seek back unless it was LF); FCRLF = the buffer began with LF. UTF-8: the bytes go to a scratch
  * buffer of max(4, n/2), are translated, a split trailing sequence is held back (pipech) or seeked back, then
@@ -604,7 +604,7 @@ einval:
     return -1;
 }
 
-/* FUN_00512e98 (_read) */
+/* FUN_00512e98 / YSF_0053e8c9 (_read) */
 int32_t crt_read(int32_t fh, void *buf, uint32_t n)
 {
     if (bad_handle(fh)) return -1;
@@ -865,13 +865,13 @@ int32_t crt_sopen_helper(const char *path, int32_t oflag, int32_t shflag, int32_
     return r;
 }
 
-/* FUN_0051d577 (_sopen_s) */
+/* FUN_0051d577 / YSF_00541353 (_sopen_s) */
 int32_t crt_sopen_s(int32_t *pfh, const char *path, int32_t oflag, int32_t shflag, int32_t pmode)
 {
     return crt_sopen_helper(path, oflag, shflag, pmode, pfh, 1);
 }
 
-/* FUN_00521280 (_get_fmode) */
+/* FUN_00521280 / YSF_00544055 (_get_fmode) */
 int32_t crt_get_fmode(int32_t *pmode)
 {
     if (pmode == NULL) {

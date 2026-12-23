@@ -117,21 +117,21 @@ typedef uint32_t (WINAPI *crt_fn2)(uint32_t, uint32_t);
 
 /* ================================ errno ================================ */
 
-/* FUN_00501280 (_errno): the thread's _terrno, or the static ErrnoNoMem 0x56c6b0 without _tiddata */
+/* FUN_00501280 / YSF_00534c5c (_errno): the thread's _terrno, or the static ErrnoNoMem 0x56c6b0 without _tiddata */
 int32_t *crt_errno(void)
 {
     uint8_t *p = crt_getptd_noexit();
     return p ? (int32_t *)(p + PTD_ERRNO) : g_crt.errno_noptd;
 }
 
-/* FUN_00501293 (__doserrno) */
+/* FUN_00501293 / YSF_00534c6f (__doserrno) */
 uint32_t *crt_doserrno(void)
 {
     uint8_t *p = crt_getptd_noexit();
     return p ? (uint32_t *)(p + PTD_DOSERRNO) : g_crt.doserrno_noptd;
 }
 
-/* FUN_0050123e (_get_errno_from_oserr): errtable's 45 pairs, then ERROR_WRITE_PROTECT..ERROR_SHARING_BUFFER_EXCEEDED
+/* FUN_0050123e / YSF_00534c1a (_get_errno_from_oserr): errtable's 45 pairs, then ERROR_WRITE_PROTECT..ERROR_SHARING_BUFFER_EXCEEDED
  * (19..36) → EACCES, ERROR_INVALID_STARTING_CODESEG..ERROR_INFLOOP_IN_RELOC_CHAIN (188..202) → ENOEXEC, else EINVAL */
 int32_t crt_get_errno_from_oserr(uint32_t oserr)
 {
@@ -141,7 +141,7 @@ int32_t crt_get_errno_from_oserr(uint32_t oserr)
     return oserr - 188u <= 0xeu ? 8 : CRT_EINVAL;
 }
 
-/* FUN_005012a6 (_dosmaperr) */
+/* FUN_005012a6 / YSF_00534c82 (_dosmaperr) */
 void crt_dosmaperr(uint32_t oserr)
 {
     *crt_doserrno() = oserr;
@@ -160,7 +160,7 @@ static uint8_t *ptd_peek(LPVOID (WINAPI *tlsget)(DWORD))
     return CRT_P(CALL1(fgv, *g_crt.flsindex));
 }
 
-/* FUN_004fe8a4 (_encode_pointer): the ptd's cached EncodePointer (+0x1f8), else kernel32's; none: p unchanged */
+/* FUN_004fe8a4 / YSF_00534fc1 (_encode_pointer): the ptd's cached EncodePointer (+0x1f8), else kernel32's; none: p unchanged */
 uint32_t crt_encode_pointer(uint32_t p)
 {
     FARPROC f;
@@ -175,10 +175,10 @@ uint32_t crt_encode_pointer(uint32_t p)
     return f ? CALL1(CRT_A(f), p) : p;
 }
 
-/* FUN_004fe916 (_encoded_null) */
+/* FUN_004fe916 / YSF_00535033 (_encoded_null) */
 uint32_t crt_encoded_null(void) { return crt_encode_pointer(0); }
 
-/* FUN_004fe91f (_decode_pointer): the mirror of _encode_pointer (+0x1fc, "DecodePointer") */
+/* FUN_004fe91f / YSF_0053503c (_decode_pointer): the mirror of _encode_pointer (+0x1fc, "DecodePointer") */
 uint32_t crt_decode_pointer(uint32_t p)
 {
     FARPROC f;
@@ -208,7 +208,7 @@ HMODULE crt_waiting_on_module_handle(LPCWSTR name)
 
 /* ================================ locks ================================ */
 
-/* FUN_00503784 (__crtInitCritSecAndSpinCount): VC9's __try around InitializeCriticalSectionAndSpinCount (a
+/* FUN_00503784 / YSF_005363e2 (__crtInitCritSecAndSpinCount): VC9's __try around InitializeCriticalSectionAndSpinCount (a
  * STATUS_NO_MEMORY raise → SetLastError(ERROR_NOT_ENOUGH_MEMORY), FALSE). PORT-DEBT(crt-seh-critsec, simplified, 0x503784): the __except — on NT 6+
  * the call reports failure by its return value; the raise path is not reproduced) */
 BOOL crt_init_critsec(CRITICAL_SECTION *cs, DWORD spin)
@@ -247,7 +247,7 @@ void crt_mtdeletelocks(void)
         if (g_crt.locktable[i].cs && g_crt.locktable[i].kind == 1) C.dl_delete(g_crt.locktable[i].cs);
 }
 
-/* FUN_00502afb (_mtinitlocknum): a lock made on first use — 0x18 bytes of _malloc_crt, under _LOCKTAB_LOCK (a racing
+/* FUN_00502afb / YSF_00535b12 (_mtinitlocknum): a lock made on first use — 0x18 bytes of _malloc_crt, under _LOCKTAB_LOCK (a racing
  * thread's block freed) */
 int32_t crt_mtinitlocknum(int32_t n)
 {
@@ -277,20 +277,20 @@ int32_t crt_mtinitlocknum(int32_t n)
     return ok;
 }
 
-/* FUN_00502bbe (_lock) */
+/* FUN_00502bbe / YSF_00535bd5 (_lock) */
 void crt_lock(int32_t n)
 {
     if (!g_crt.locktable[n].cs && !crt_mtinitlocknum(n)) crt_amsg_exit(17);
     C.lk_enter(g_crt.locktable[n].cs);
 }
 
-/* FUN_00502acc (_unlock) */
+/* FUN_00502acc / YSF_00535afb (_unlock) */
 void crt_unlock(int32_t n)
 {
     C.ul_leave(g_crt.locktable[n].cs);
 }
 
-/* FUN_004f6cbb (_lockexit) / FUN_004f6cc4 (_unlockexit) */
+/* FUN_004f6cbb / YSF_0052f190 (_lockexit) / FUN_004f6cc4 / YSF_0052f199 (_unlockexit) */
 void crt_lockexit(void) { crt_lock(CRT_EXIT_LOCK1); }
 void crt_unlockexit(void) { crt_unlock(CRT_EXIT_LOCK1); }
 
@@ -299,7 +299,7 @@ void crt_unlockexit(void) { crt_unlock(CRT_EXIT_LOCK1); }
 /* FUN_004fe991 (__crtTlsAlloc@4): FlsAlloc's stand-in without FLS (the callback ignored) */
 static DWORD WINAPI s_crt_tls_alloc(void *cb) { return C.ta_alloc(); }
 
-/* FUN_004fe9ba (__set_flsgetvalue): the TLS slot holds FlsGetValue (decoded); restored when a thread finds it empty */
+/* FUN_004fe9ba / YSF_005350d7 (__set_flsgetvalue): the TLS slot holds FlsGetValue (decoded); restored when a thread finds it empty */
 void *crt_set_flsgetvalue(void)
 {
     void *v = C.fg_tlsget(*g_crt.tlsindex);
@@ -310,22 +310,22 @@ void *crt_set_flsgetvalue(void)
     return v;
 }
 
-/* FUN_004fe99a (__fls_getvalue@4): FlsGetValue through the TLS slot */
+/* FUN_004fe99a / YSF_005350b7 (__fls_getvalue@4): FlsGetValue through the TLS slot */
 void *crt_fls_getvalue(uint32_t idx)
 {
     return CRT_P(CALL1(CRT_A(C.fv_tlsget(*g_crt.tlsindex)), idx));
 }
 
-/* FUN_004fe9ee (__fls_setvalue@8): the decoded gpFlsSetValue */
+/* FUN_004fe9ee / YSF_0053510b (__fls_setvalue@8): the decoded gpFlsSetValue */
 BOOL crt_fls_setvalue(uint32_t idx, void *v)
 {
     return (BOOL)CALL2(crt_decode_pointer(*g_crt.pfls_setvalue), idx, CRT_A(v));
 }
 
-/* FUN_004fe9b4 (__get_flsindex) */
+/* FUN_004fe9b4 / YSF_005350d1 (__get_flsindex) */
 uint32_t crt_get_flsindex(void) { return *g_crt.flsindex; }
 
-/* FUN_004fea48 (_initptd): the defaults of a fresh (zeroed) _tiddata: _XcptActTab, holdrand 1, the cached
+/* FUN_004fea48 / YSF_00535165 (_initptd): the defaults of a fresh (zeroed) _tiddata: _XcptActTab, holdrand 1, the cached
  * Encode/DecodePointer, ownlocale 1, the setlocale caches' "C", the mbcinfo __initialmbcinfo (+1 under _MB_CP_LOCK),
  * the locinfo (the caller's, else __ptlocinfo) + a locale reference under _SETLOCALE_LOCK */
 void crt_initptd(uint8_t *ptd, uint8_t *locinfo)
@@ -352,7 +352,7 @@ void crt_initptd(uint8_t *ptd, uint8_t *locinfo)
     crt_unlock(CRT_SETLOCALE_LOCK);
 }
 
-/* FUN_004feb2f (_getptd_noexit): the thread's _tiddata from FLS, made (calloc_crt(1, 0x214) + _initptd, tid, handle −1)
+/* FUN_004feb2f / YSF_0053524c (_getptd_noexit): the thread's _tiddata from FLS, made (calloc_crt(1, 0x214) + _initptd, tid, handle −1)
  * on first use; GetLastError preserved */
 uint8_t *crt_getptd_noexit(void)
 {
@@ -376,7 +376,7 @@ uint8_t *crt_getptd_noexit(void)
     return ptd;
 }
 
-/* FUN_004feba8 (_getptd) */
+/* FUN_004feba8 / YSF_005352c5 (_getptd) */
 uint8_t *crt_getptd(void)
 {
     uint8_t *p = crt_getptd_noexit();
@@ -384,7 +384,7 @@ uint8_t *crt_getptd(void)
     return p;
 }
 
-/* FUN_004febc2 (_freefls@4): FlsAlloc's callback — the ptd's blocks (+0x24 +0x2c +0x34 +0x3c +0x40 +0x44 +0x48, a
+/* FUN_004febc2 / YSF_005352df (_freefls@4): FlsAlloc's callback — the ptd's blocks (+0x24 +0x2c +0x34 +0x3c +0x40 +0x44 +0x48, a
  * non-default _XcptActTab), its mbcinfo reference (freed at 0 unless __initialmbcinfo), its locale reference (freed
  * at 0 unless __ptlocinfo / __initiallocinfo), then the ptd */
 void WINAPI crt_freefls(void *block)
@@ -518,7 +518,7 @@ void crt_invoke_watson(void)
     __builtin_unreachable();
 }
 
-/* FUN_004fbee8 (_invalid_parameter): the installed handler (none in this game: _set_invalid_parameter_handler is never
+/* FUN_004fbee8 / YSF_00532244 (_invalid_parameter): the installed handler (none in this game: _set_invalid_parameter_handler is never
  * called), else 0x5e7808 = 0 and _invoke_watson */
 void crt_invalid_parameter(void)
 {
@@ -656,18 +656,18 @@ static void doexit(uint32_t code, int32_t quick, int32_t retcaller)
     crt_exit_process(code);
 }
 
-/* FUN_00502c17 (_RTC_Terminate, _cinit's atexit entry — doexit calls it through its VA): __rtc_taa..__rtc_tzz (0x54da54,
+/* FUN_00502c17 / YSF_00535c2e (_RTC_Terminate, _cinit's atexit entry — doexit calls it through its VA): __rtc_taa..__rtc_tzz (0x54da54,
  * empty). crt_start.c's run_entry keeps its own copy for the _initterm path. */
 void crt_rtc_terminate(void) { crt_initterm(g_crt.rtc_ta, g_crt.rtc_tz, C.rt_call); }
 
 void crt_exit(int32_t code) { doexit((uint32_t)code, 0, 0); __builtin_unreachable(); }   /* FUN_004f6f37 */
-void crt__exit(int32_t code) { doexit((uint32_t)code, 1, 0); __builtin_unreachable(); }  /* FUN_004f6f4d */
+void crt__exit(int32_t code) { doexit((uint32_t)code, 1, 0); __builtin_unreachable(); }  /* FUN_004f6f4d / YSF_0052f3aa */
 void crt_cexit(void) { doexit(0, 0, 1); }                                                 /* FUN_004f6f63 */
 void crt_c_exit(void) { doexit(0, 1, 1); }                                                /* FUN_004f6f72 */
 
 /* ================================ atexit ================================ */
 
-/* FUN_004fa4a7 (__initonexit, an xi entry): the onexit table = 32 slots of _calloc_crt, begin = end (encoded) */
+/* FUN_004fa4a7 / YSF_0052f60e (__initonexit, an xi entry): the onexit table = 32 slots of _calloc_crt, begin = end (encoded) */
 int32_t crt_initonexit(void)
 {
     uint32_t *t = crt_calloc_crt(0x20u, 4);
@@ -702,7 +702,7 @@ static uint32_t onexit_nolock(uint32_t fn)
     return fn;
 }
 
-/* FUN_004fa4d8 (_onexit) */
+/* FUN_004fa4d8 / YSF_0052f63f (_onexit) */
 uint32_t crt_onexit(uint32_t fn)
 {
     crt_lockexit();
@@ -711,7 +711,7 @@ uint32_t crt_onexit(uint32_t fn)
     return r;
 }
 
-/* FUN_004fa514 (atexit): 0 on success, −1 */
+/* FUN_004fa514 / YSF_0052f67b (atexit): 0 on success, −1 */
 int32_t crt_atexit(uint32_t fn)
 {
     return (crt_onexit(fn) != 0) - 1;
@@ -719,10 +719,10 @@ int32_t crt_atexit(uint32_t fn)
 
 /* ================================ misc ================================ */
 
-/* FUN_004fb12b (srand) */
+/* FUN_004fb12b / YSF_00531773 (srand) */
 void crt_srand(uint32_t seed) { PTD32(crt_getptd(), PTD_HOLDRAND) = seed; }
 
-/* FUN_004fb13d (rand): holdrand · 214013 + 2531011, bits 16..30 */
+/* FUN_004fb13d / YSF_00531785 (rand): holdrand · 214013 + 2531011, bits 16..30 */
 int32_t crt_rand(void)
 {
     uint8_t *p = crt_getptd();
@@ -731,7 +731,7 @@ int32_t crt_rand(void)
     return (int32_t)((v >> 16) & 0x7fffu);
 }
 
-/* FUN_004f90ae (_set_se_translator): the ptd's +0x80 */
+/* FUN_004f90ae / YSF_0053146f (_set_se_translator): the ptd's +0x80 */
 uint32_t crt_set_se_translator(uint32_t fn)
 {
     uint32_t old = PTD32(crt_getptd(), PTD_TRANSLATOR);
@@ -739,7 +739,7 @@ uint32_t crt_set_se_translator(uint32_t fn)
     return old;
 }
 
-/* FUN_004fcd52 (_set_new_handler): under _HEAP_LOCK, the old one decoded, the new one encoded */
+/* FUN_004fcd52 / YSF_00532867 (_set_new_handler): under _HEAP_LOCK, the old one decoded, the new one encoded */
 uint32_t crt_set_new_handler(uint32_t fn)
 {
     crt_lock(CRT_HEAP_LOCK);
@@ -749,7 +749,7 @@ uint32_t crt_set_new_handler(uint32_t fn)
     return old;
 }
 
-/* FUN_004fccfe (_set_new_mode): 0 / 1 (old returned), else EINVAL, −1 */
+/* FUN_004fccfe / YSF_005328c5 (_set_new_mode): 0 / 1 (old returned), else EINVAL, −1 */
 int32_t crt_set_new_mode(uint32_t mode)
 {
     if (mode < 2) {

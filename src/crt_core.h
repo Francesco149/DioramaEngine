@@ -15,6 +15,13 @@
  * Function names: crt_<retail name>; each definition's leading comment cites FUN_00xxxxxx. */
 #pragma once
 #include <stdint.h>
+/* a retail address of the C runtime as this edition has it (written: Ys VI's) */
+#ifdef DE_GAME_YSF
+#include "crt_va_ysf.h"   /* generated: tools/xgame/crtmap.py */
+#define CRT_VA(va) CRT_YSF_##va
+#else
+#define CRT_VA(va) va
+#endif
 #include <windows.h>
 
 #define CRT_A(p) ((uint32_t)(uintptr_t)(p))   /* a pointer as retail's 32-bit value */

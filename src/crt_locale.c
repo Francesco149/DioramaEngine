@@ -96,7 +96,7 @@ crt_locale_calls g_crtloc_calls = {
 
 static crt_setloc *setloc(void) { return (crt_setloc *)(crt_getptd() + PTD_SETLOC_DATA); }
 
-/* FUN_004f6fcf (_LocaleUpdate::_LocaleUpdate, thiscall): an explicit locale is copied; NULL = the thread's, brought up to
+/* FUN_004f6fcf / YSF_0052facf (_LocaleUpdate::_LocaleUpdate, thiscall): an explicit locale is copied; NULL = the thread's, brought up to
  * date with the global one unless the thread owns its locale; the ptd's _PER_TLOC bit 2 is set for the scope (updated) */
 crt_locupd *crt_locale_update(crt_locupd *u, const crt_localeinfo *loc)
 {
@@ -515,7 +515,7 @@ char *crt_setlocale_nolock(crt_locinfo *l, int32_t cat, const char *s)
     return (all_ok || nset) ? crt_setlocale_get_all(l) : 0;
 }
 
-/* FUN_004fa27d (setlocale) */
+/* FUN_004fa27d / YSF_005312ff (setlocale) */
 char *crt_setlocale(int32_t cat, const char *s)
 {
     char *r = 0;
@@ -1029,7 +1029,7 @@ int32_t crt_test_default_language(uint32_t lcid, int32_t primary, crt_setloc *sl
     return crt_get_primary_len(s) != (int32_t)crt_strlen(s);
 }
 
-/* FUN_00507ae8 (CountryEnumProc, stdcall): the country (abbreviated or English name) matches and is its own default */
+/* FUN_00507ae8 / YSF_005391fc (CountryEnumProc, stdcall): the country (abbreviated or English name) matches and is its own default */
 BOOL CALLBACK crt_country_enum_proc(LPSTR s)
 {
     crt_setloc *sl = setloc();
@@ -1047,7 +1047,7 @@ BOOL CALLBACK crt_country_enum_proc(LPSTR s)
     return !(sl->iLcidState & 4);
 }
 
-/* FUN_00507bf4 (LangCountryEnumProc, stdcall) */
+/* FUN_00507bf4 / YSF_00539308 (LangCountryEnumProc, stdcall) */
 BOOL CALLBACK crt_langcountry_enum_proc(LPSTR s)
 {
     crt_setloc *sl = setloc();
@@ -1098,7 +1098,7 @@ fail:
     return TRUE;
 }
 
-/* FUN_00507dc6 (LanguageEnumProc, stdcall): the language (abbreviated: LOCALE_SABBREVLANGNAME, else the English name)
+/* FUN_00507dc6 / YSF_005394da (LanguageEnumProc, stdcall): the language (abbreviated: LOCALE_SABBREVLANGNAME, else the English name)
  * matches; an English-name match must be its language's default (TestDefaultLanguage); the primary-part match likewise */
 BOOL CALLBACK crt_language_enum_proc(LPSTR s)
 {

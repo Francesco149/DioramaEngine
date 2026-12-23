@@ -14,18 +14,18 @@
  * standalone, retail itself under the hybrid) */
 static void rtc_terminate(void);
 static const struct { uint32_t va; int32_t (*fn)(void); } s_ported[] = {
-    { 0x4f8b30u, crt_initstdio },            /* __initstdio */
-    { 0x4fa4a7u, crt_initonexit },           /* __initonexit */
-    { 0x501a24u, crt_init_sse2_available },      /* __sse2_available = __get_sse2_info() */
-    { 0x503ee7u, crt_initmbctable },         /* __initmbctable */
-    { 0x50b3c1u, crt_sse2_mathfcns_init },   /* __sse2_mathfcns_init */
-    { 0x5116a3u, crt_init_cxx_uef },             /* SetUnhandledExceptionFilter(__CxxUnhandledExceptionFilter) */
+    { CRT_VA(0x4f8b30u), crt_initstdio },            /* __initstdio */
+    { CRT_VA(0x4fa4a7u), crt_initonexit },           /* __initonexit */
+    { CRT_VA(0x501a24u), crt_init_sse2_available },      /* __sse2_available = __get_sse2_info() */
+    { CRT_VA(0x503ee7u), crt_initmbctable },         /* __initmbctable */
+    { CRT_VA(0x50b3c1u), crt_sse2_mathfcns_init },   /* __sse2_mathfcns_init */
+    { CRT_VA(0x5116a3u), crt_init_cxx_uef },             /* SetUnhandledExceptionFilter(__CxxUnhandledExceptionFilter) */
 };
 static uint32_t run_entry(uint32_t va, crt_entry_call call)
 {
     for (unsigned i = 0; i < sizeof s_ported / sizeof s_ported[0]; i++)
         if (s_ported[i].va == va) return (uint32_t)s_ported[i].fn();
-    if (va == 0x502c17u) {
+    if (va == CRT_VA(0x502c17u)) {
         rtc_terminate();
         return 0;
     }
@@ -54,14 +54,14 @@ int32_t crt_initterm_e(const uint32_t *a, const uint32_t *z, crt_entry_call call
 static void rtc_initialize(void) { crt_initterm(g_crt.rtc_ia, g_crt.rtc_iz, C.rt_call); }
 static void rtc_terminate(void) { crt_initterm(g_crt.rtc_ta, g_crt.rtc_tz, C.rt_call); }
 
-/* FUN_00501a24 (an xi entry): __sse2_available = __get_sse2_info() */
+/* FUN_00501a24 / YSF_005366e2 (an xi entry): __sse2_available = __get_sse2_info() */
 int32_t crt_init_sse2_available(void)
 {
     *g_crt.sse2_available = (uint32_t)crt_get_sse2_info();
     return 0;
 }
 
-/* FUN_005116a3 (an xi entry): SetUnhandledExceptionFilter(__CxxUnhandledExceptionFilter 0x511661) */
+/* FUN_005116a3 / YSF_0053d77e (an xi entry): SetUnhandledExceptionFilter(__CxxUnhandledExceptionFilter 0x511661) */
 int32_t crt_init_cxx_uef(void)
 {
     C.xu_setuef((LPTOP_LEVEL_EXCEPTION_FILTER)CRT_P(g_crt.cxx_uef));
@@ -235,7 +235,7 @@ static void set_fpsr_sse2(uint32_t m)
     __asm__ volatile("ldmxcsr %0" : : "m"(m));
 }
 
-/* FUN_004f8054 (_control87): x87 — the abstract word of fstcw, (new & mask) | (old & ~mask), written (fldcw) and read
+/* FUN_004f8054 / YSF_0052f7c0 (_control87): x87 — the abstract word of fstcw, (new & mask) | (old & ~mask), written (fldcw) and read
  * back only when it changed; with __sse2_available the MXCSR the same way (mask & 0x308031F), and the two words
  * combined (|), _EM_AMBIGUOUS 0x80000000 when they disagree in 0x8031F */
 uint32_t crt_control87(uint32_t nv, uint32_t mask)
@@ -262,7 +262,7 @@ uint32_t crt_control87(uint32_t nv, uint32_t mask)
     return r;
 }
 
-/* FUN_005042dd (_controlfp_s): the denormal-control bit is masked out of `mask`; invalid bits → the current word to
+/* FUN_005042dd / YSF_005365c4 (_controlfp_s): the denormal-control bit is masked out of `mask`; invalid bits → the current word to
  * *cur, EINVAL + _invalid_parameter */
 int32_t crt_controlfp_s(uint32_t *cur, uint32_t nv, uint32_t mask)
 {
@@ -324,7 +324,7 @@ int32_t crt_get_sse2_info(void)
     return (edx & 0x4000000u) && has_osfxsr_set();
 }
 
-/* FUN_0050b3c1 (__sse2_mathfcns_init, an xi entry): __use_sse2_mathfcns = __get_sse2_info() (src/crtm.c's SSE2 bodies) */
+/* FUN_0050b3c1 / YSF_0053d653 (__sse2_mathfcns_init, an xi entry): __use_sse2_mathfcns = __get_sse2_info() (src/crtm.c's SSE2 bodies) */
 int32_t crt_sse2_mathfcns_init(void)
 {
     *g_crt.use_sse2_mathfcns = 0;
@@ -620,7 +620,7 @@ int32_t crt_tmain_startup(void)
     return ret;
 }
 
-/* FUN_004fc75b (the PE entry): __security_init_cookie, then __tmainCRTStartup (jmp: never returns here) */
+/* FUN_004fc75b / YSF_005325f4 (the PE entry): __security_init_cookie, then __tmainCRTStartup (jmp: never returns here) */
 void crt_entry(void)
 {
     C.ep_cookie();   /* crt_security_init_cookie (rhost: its deterministic stand-in — the default cookie kept) */

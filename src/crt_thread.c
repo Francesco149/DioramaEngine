@@ -6,7 +6,7 @@
 
 #define C g_crt_calls
 
-/* FUN_004fd38b (_beginthreadex): NULL routine → EINVAL; ptd = _calloc_crt(1, 0x214) + _initptd(the creator's locinfo),
+/* FUN_004fd38b / YSF_00532ff8 (_beginthreadex): NULL routine → EINVAL; ptd = _calloc_crt(1, 0x214) + _initptd(the creator's locinfo),
  * handle −1, +0x54 routine, +0x58 argument; CreateThread(_threadstartex, ptd) (tid out: the caller's, else a dummy);
  * failure → the ptd freed, errno from GetLastError */
 uint32_t crt_beginthreadex(void *sec, uint32_t stack, uint32_t start, void *arg, uint32_t flags, uint32_t *tid)
@@ -35,7 +35,7 @@ uint32_t crt_beginthreadex(void *sec, uint32_t stack, uint32_t start, void *arg,
     return 0;
 }
 
-/* FUN_004fd28a (_endthreadex): the TLS hook (.rdata 0x53bfb8 → nullsub: nothing), the thread's ptd freed, ExitThread */
+/* FUN_004fd28a / YSF_00532ef7 (_endthreadex): the TLS hook (.rdata 0x53bfb8 → nullsub: nothing), the thread's ptd freed, ExitThread */
 void crt_endthreadex(uint32_t code)
 {
     uint8_t *ptd = crt_getptd_noexit();
@@ -53,7 +53,7 @@ static __attribute__((noreturn)) void callthreadstartex(void)
     crt_endthreadex(r);
 }
 
-/* FUN_004fd308 (_threadstartex@4): FLS getter restored; a ptd already there (made by a DLL notification) takes the
+/* FUN_004fd308 / YSF_00532f75 (_threadstartex@4): FLS getter restored; a ptd already there (made by a DLL notification) takes the
  * routine / argument / handle and the passed block is freed; else the passed block is installed (failure: ExitThread
  * (GetLastError)) and gets its tid; the TLS hook (.rdata 0x53bfb4 → nullsub: nothing); _callthreadstartex */
 DWORD WINAPI crt_threadstartex(void *param)

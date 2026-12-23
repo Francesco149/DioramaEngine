@@ -24,7 +24,7 @@ static void fos_zero(crt_fos *fos, uint16_t sign)
     fos->man[1] = 0;
 }
 
-/* FUN_00520592 ($I10_OUTPUT): ld (by value) → fos: sign, decimal exponent, up to 21 rounded significant digits (flags
+/* FUN_00520592 / YSF_0054453b ($I10_OUTPUT): ld (by value) → fos: sign, decimal exponent, up to 21 rounded significant digits (flags
  * bit 0 = SO_FFORMAT: ndigits counts after the point). Returns 1 a number, 0 INF / IND / NaN ("1#INF" …, exp 1). */
 int32_t crt_i10_output(uint32_t manlo, uint32_t manhi, uint16_t expw, int32_t ndigits, uint32_t flags, crt_fos *fos)
 {
@@ -112,7 +112,7 @@ int32_t crt_i10_output(uint32_t manlo, uint32_t manhi, uint16_t expw, int32_t nd
     return 1;
 }
 
-/* FUN_0051c1e0 (__dtold): a double → the 80-bit layout (explicit integer bit; a denormal normalized, its exponent from
+/* FUN_0051c1e0 / YSF_0054429d (__dtold): a double → the 80-bit layout (explicit integer bit; a denormal normalized, its exponent from
  * 0x3c01 down; ±0 keeps the sign) */
 void crt_dtold(uint32_t *ld, const uint32_t *dbl)
 {
@@ -148,7 +148,7 @@ void crt_dtold(uint32_t *ld, const uint32_t *dbl)
     memcpy((uint8_t *)ld + 8, &w, 2);
 }
 
-/* FUN_0051c298 (_fltout2): the double's 17 significant digits ($I10_OUTPUT, no F format) → flt, the digits copied into
+/* FUN_0051c298 / YSF_00544355 (_fltout2): the double's 17 significant digits ($I10_OUTPUT, no F format) → flt, the digits copied into
  * resultstr (strcpy_s: _invoke_watson on failure) */
 crt_strflt *crt_fltout2(uint32_t lo, uint32_t hi, crt_strflt *flt, char *resultstr, uint32_t size)
 {
@@ -164,7 +164,7 @@ crt_strflt *crt_fltout2(uint32_t lo, uint32_t hi, crt_strflt *flt, char *results
     return flt;
 }
 
-/* FUN_0051c121 (_fptostr): '0' + `digits` digits of the mantissa (zeros past its end) into buf, rounded half up on the
+/* FUN_0051c121 / YSF_005441de (_fptostr): '0' + `digits` digits of the mantissa (zeros past its end) into buf, rounded half up on the
  * next digit; a carry into the leading '0' bumps decpt, else the '0' is dropped. EINVAL / ERANGE (too small) reported. */
 int32_t crt_fptostr(char *buf, uint32_t size, int32_t digits, crt_strflt *pflt)
 {
@@ -267,7 +267,7 @@ fail:
     return err;
 }
 
-/* FUN_00501d52 (_cftoe_l): %e — ndec + 1 significant digits */
+/* FUN_00501d52 / YSF_005425a8 (_cftoe_l): %e — ndec + 1 significant digits */
 int32_t crt_cftoe_l(const uint32_t *dbl, char *buf, uint32_t size, int32_t ndec, int32_t caps, const crt_localeinfo *loc)
 {
     crt_strflt flt;
@@ -287,7 +287,7 @@ int32_t crt_cftoe_l(const uint32_t *dbl, char *buf, uint32_t size, int32_t ndec,
     }
     return cftoe2_l(buf, size, ndec, caps, &flt, 0, loc);
 }
-int32_t crt_cftoe(const uint32_t *dbl, char *buf, uint32_t size, int32_t ndec, int32_t caps)   /* FUN_00501e22 */
+int32_t crt_cftoe(const uint32_t *dbl, char *buf, uint32_t size, int32_t ndec, int32_t caps)   /* FUN_00501e22 / YSF_00542678 */
 {
     return crt_cftoe_l(dbl, buf, size, ndec, caps, NULL);
 }
@@ -335,7 +335,7 @@ static int32_t cftof2_l(crt_strflt *pflt, char *buf, uint32_t size, int32_t ndec
     return 0;
 }
 
-/* FUN_005022cc (_cftof_l): %f — ndec digits after the point */
+/* FUN_005022cc / YSF_00542b02 (_cftof_l): %f — ndec digits after the point */
 int32_t crt_cftof_l(const uint32_t *dbl, char *buf, uint32_t size, int32_t ndec, const crt_localeinfo *loc)
 {
     crt_strflt flt;
@@ -359,7 +359,7 @@ int32_t crt_cftof(const uint32_t *dbl, char *buf, uint32_t size, int32_t ndec)  
     return crt_cftof_l(dbl, buf, size, ndec, NULL);
 }
 
-/* FUN_005023a4 (_cftog_l): %g — ndec significant digits; exponent form below 1e-4 or from 10^ndec (after rounding),
+/* FUN_005023a4 / YSF_00542bbd (_cftog_l): %g — ndec significant digits; exponent form below 1e-4 or from 10^ndec (after rounding),
  * else fixed (one digit dropped when the rounding carried into a new leading digit) */
 int32_t crt_cftog_l(const uint32_t *dbl, char *buf, uint32_t size, int32_t ndec, int32_t caps, const crt_localeinfo *loc)
 {
@@ -389,7 +389,7 @@ int32_t crt_cftog(const uint32_t *dbl, char *buf, uint32_t size, int32_t ndec, i
     return crt_cftog_l(dbl, buf, size, ndec, caps, NULL);
 }
 
-/* FUN_00501e42 (_cftoa_l): %a — 0x1.hhhp±d (a denormal 0x0.hhh with exponent −1022, zero p+0), ndec hex digits rounded
+/* FUN_00501e42 / YSF_00542698 (_cftoa_l): %a — 0x1.hhhp±d (a denormal 0x0.hhh with exponent −1022, zero p+0), ndec hex digits rounded
  * up on a dropped nibble above 8; INF / NaN through _cftoe(…, 0) re-headed "0x…p" */
 int32_t crt_cftoa_l(const uint32_t *dbl, char *buf, uint32_t size, int32_t ndec, int32_t caps, const crt_localeinfo *loc)
 {
@@ -505,7 +505,7 @@ int32_t crt_cftoa(const uint32_t *dbl, char *buf, uint32_t size, int32_t ndec, i
     return crt_cftoa_l(dbl, buf, size, ndec, caps, NULL);
 }
 
-/* FUN_005024be (_cfltcvt_l, _cfltcvt_tab[6]: _output_l's converter) */
+/* FUN_005024be / YSF_00542cb7 (_cfltcvt_l, _cfltcvt_tab[6]: _output_l's converter) */
 int32_t crt_cfltcvt_l(const uint32_t *dbl, char *buf, uint32_t size, int32_t fmt, int32_t prec, int32_t caps,
                       const crt_localeinfo *loc)
 {
@@ -518,19 +518,19 @@ int32_t crt_cfltcvt_l(const uint32_t *dbl, char *buf, uint32_t size, int32_t fmt
     default: return crt_cftog_l(dbl, buf, size, prec, caps, loc);
     }
 }
-int32_t crt_cfltcvt(const uint32_t *dbl, char *buf, uint32_t size, int32_t fmt, int32_t prec, int32_t caps)   /* FUN_00502546 */
+int32_t crt_cfltcvt(const uint32_t *dbl, char *buf, uint32_t size, int32_t fmt, int32_t prec, int32_t caps)   /* FUN_00502546 / YSF_00542d3f */
 {
     return crt_cfltcvt_l(dbl, buf, size, fmt, prec, caps, NULL);
 }
 
-/* FUN_004fd1a2 (tolower): the ASCII map until setlocale ran (__locale_changed), then _tolower_l(c, NULL) */
+/* FUN_004fd1a2 / YSF_00532b43 (tolower): the ASCII map until setlocale ran (__locale_changed), then _tolower_l(c, NULL) */
 int32_t crt_tolower(int32_t c)
 {
     if (*g_crtloc.locale_changed) return crt_tolower_l(c, NULL);
     return (uint32_t)(c - 'A') <= 25u ? c + 32 : c;
 }
 
-/* FUN_00501a31 (_forcdecpt_l, _cfltcvt_tab[9]: '#' with precision 0): the locale's decimal point inserted after the
+/* FUN_00501a31 / YSF_00542287 (_forcdecpt_l, _cfltcvt_tab[9]: '#' with precision 0): the locale's decimal point inserted after the
  * leading digits (before an 'e'; past a "0x" prefix) */
 void crt_forcdecpt_l(char *buf, const crt_localeinfo *loc)
 {
@@ -552,9 +552,9 @@ void crt_forcdecpt_l(char *buf, const crt_localeinfo *loc)
     } while (*buf++ != 0);
     crt_locale_update_end(&lu);
 }
-void crt_forcdecpt(char *buf) { crt_forcdecpt_l(buf, NULL); }   /* FUN_00501bbd */
+void crt_forcdecpt(char *buf) { crt_forcdecpt_l(buf, NULL); }   /* FUN_00501bbd / YSF_00542413 */
 
-/* FUN_00501aa4 (_cropzeros_l, _cfltcvt_tab[8]: %g without '#'): trailing zeros after the decimal point removed (the
+/* FUN_00501aa4 / YSF_005422fa (_cropzeros_l, _cfltcvt_tab[8]: %g without '#'): trailing zeros after the decimal point removed (the
  * point too when nothing is left), an exponent part kept */
 void crt_cropzeros_l(char *buf, const crt_localeinfo *loc)
 {
@@ -576,7 +576,7 @@ void crt_cropzeros_l(char *buf, const crt_localeinfo *loc)
     }
     crt_locale_update_end(&lu);
 }
-void crt_cropzeros(char *buf) { crt_cropzeros_l(buf, NULL); }   /* FUN_00501bd0 */
+void crt_cropzeros(char *buf) { crt_cropzeros_l(buf, NULL); }   /* FUN_00501bd0 / YSF_00542426 */
 
-/* FUN_00501b26 (_positive, _cfltcvt_tab[4]): fldz; fcomp — 1 for +x and ±0, 0 for −x and NaN */
+/* FUN_00501b26 / YSF_0054237c (_positive, _cfltcvt_tab[4]): fldz; fcomp — 1 for +x and ±0, 0 for −x and NaN */
 int32_t crt_positive(const double *d) { return *d >= 0.0; }

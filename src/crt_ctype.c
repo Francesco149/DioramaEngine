@@ -264,7 +264,7 @@ char *crt_convert_codepage(uint32_t from, uint32_t to, const char *s, int32_t *n
     return blk;
 }
 
-/* FUN_0050f4cc (_isctype_l): c in −1..255 → pctype[c] & mask; else the (lead, trail) or single byte through
+/* FUN_0050f4cc / YSF_0053ca1c (_isctype_l): c in −1..255 → pctype[c] & mask; else the (lead, trail) or single byte through
  * __crtGetStringTypeA (MB_ERR_INVALID_CHARS) */
 int32_t crt_isctype_l(int32_t c, int32_t mask, const crt_localeinfo *loc)
 {
@@ -299,7 +299,7 @@ int32_t crt_isctype_l(int32_t c, int32_t mask, const crt_localeinfo *loc)
     return 0;
 }
 
-/* FUN_005124c0 (_isleadbyte_l): pctype[(uint8_t)c] & _LEADBYTE */
+/* FUN_005124c0 / YSF_0053e0f2 (_isleadbyte_l): pctype[(uint8_t)c] & _LEADBYTE */
 int32_t crt_isleadbyte_l(int32_t c, const crt_localeinfo *loc)
 {
     crt_locupd u;
@@ -321,14 +321,14 @@ int32_t crt_isdigit_l(int32_t c, const crt_localeinfo *loc)
     return r;
 }
 
-/* FUN_0051897f (isdigit): __locale_changed → the thread's locale, else __initiallocinfo's pctype (0x56ce08) */
+/* FUN_0051897f / YSF_00540724 (isdigit): __locale_changed → the thread's locale, else __initiallocinfo's pctype (0x56ce08) */
 int32_t crt_isdigit(int32_t c)
 {
     if (*R.locale_changed) return crt_isdigit_l(c, 0);
     return R.initiallocinfo->pctype[c] & CRT_DIGIT;
 }
 
-/* FUN_004fd08d (_tolower_l): c < 0x100: pclmap[c] when _UPPER (via _isctype_l when mb_cur_max > 1); else a DBCS pair
+/* FUN_004fd08d / YSF_00532a2e (_tolower_l): c < 0x100: pclmap[c] when _UPPER (via _isctype_l when mb_cur_max > 1); else a DBCS pair
  * (lead per _isleadbyte_l) or a single byte (errno EILSEQ) through __crtLCMapStringA LCMAP_LOWERCASE (1 byte out: it;
  * 2: lead << 8 | trail); the input when nothing maps */
 int32_t crt_tolower_l(int32_t c, const crt_localeinfo *loc)
@@ -370,7 +370,7 @@ int32_t crt_tolower_l(int32_t c, const crt_localeinfo *loc)
     return c;
 }
 
-/* FUN_004f8cdf (__ascii_stricmp) */
+/* FUN_004f8cdf / YSF_0052ff4a (__ascii_stricmp) */
 int32_t crt_ascii_stricmp(const char *a, const char *b)
 {
     int32_t f, l;
@@ -383,7 +383,7 @@ int32_t crt_ascii_stricmp(const char *a, const char *b)
     return f - l;
 }
 
-/* FUN_004f8d18 (_stricmp_l): NULL → EINVAL, INT_MAX; the C ctype (lc_handle[CTYPE] 0) → __ascii_stricmp, else per byte
+/* FUN_004f8d18 / YSF_0052ff83 (_stricmp_l): NULL → EINVAL, INT_MAX; the C ctype (lc_handle[CTYPE] 0) → __ascii_stricmp, else per byte
  * _tolower_l */
 int32_t crt_stricmp_l(const char *a, const char *b, const crt_localeinfo *loc)
 {
@@ -410,7 +410,7 @@ int32_t crt_stricmp_l(const char *a, const char *b, const crt_localeinfo *loc)
     return r;
 }
 
-/* FUN_004f8ded (_stricmp): __locale_changed → _stricmp_l(NULL); else __ascii_stricmp with the NULL checks.
+/* FUN_004f8ded / YSF_00530058 (_stricmp): __locale_changed → _stricmp_l(NULL); else __ascii_stricmp with the NULL checks.
  * src/crt.c crt_stricmp = this function's result for valid arguments under "jpn" / "C" (A..Z only fold either way); it
  * skips the NULL → EINVAL / INT_MAX path and the per-byte _tolower_l (its _LocaleUpdate / errno side effects: none for
  * bytes < 0x100) */
@@ -485,7 +485,7 @@ int32_t crt_strnicmp_x(const char *a, const char *b, uint32_t n)
     return crt_ascii_strnicmp(a, b, n);
 }
 
-/* FUN_004fca3e (strtoxl): flags 1 unsigned, 2 negative, 4 overflow, 8 a digit read. Leading isspace (mb_cur_max > 1:
+/* FUN_004fca3e / YSF_005325fe (strtoxl): flags 1 unsigned, 2 negative, 4 overflow, 8 a digit read. Leading isspace (mb_cur_max > 1:
  * _isctype_l), a sign, base 0 → 8 / 10 / 16 by "0" / "0x"; digits / letters by pctype (_DIGIT, _ALPHA = 0x103; letters
  * folded with an ASCII toupper, as signed chars); overflow → ERANGE with ULONG_MAX / LONG_MAX / LONG_MIN; no digit → 0
  * and *end = s */
@@ -574,20 +574,20 @@ uint32_t crt_strtoxl(const crt_localeinfo *loc, const char *s, const char **end,
     return v;
 }
 
-/* FUN_004fcc6d (strtol): before any setlocale __initiallocalestructinfo (0x56ce20), after it the thread's locale */
+/* FUN_004fcc6d / YSF_0053282d (strtol): before any setlocale __initiallocalestructinfo (0x56ce20), after it the thread's locale */
 int32_t crt_strtol(const char *s, char **end, int32_t base)
 {
     if (*R.locale_changed) return (int32_t)crt_strtoxl(0, s, (const char **)end, base, 0);
     return (int32_t)crt_strtoxl(R.initiallocalestructinfo, s, (const char **)end, base, 0);
 }
 
-/* FUN_004f6bab (atol) */
+/* FUN_004f6bab / YSF_0052f0bd (atol) */
 int32_t crt_atol(const char *s) { return crt_strtol(s, 0, 10); }
 
 /* the decimal point crt_fltin.c's __strgtold12_l compares with (retail reads it inline: locinfo → lconv → [0][0]) */
 char crt_fltin_decpt(const crt_localeinfo *loc) { return loc->locinfo->lconv[0][0]; }
 
-/* FUN_004fbb5d (_atof_l): NULL → EINVAL, the invalid-parameter handler, 0.0; else isspace skipped (the table when
+/* FUN_004fbb5d / YSF_00531cff (_atof_l): NULL → EINVAL, the invalid-parameter handler, 0.0; else isspace skipped (the table when
  * mb_cur_max ≤ 1, else _isctype_l: under retail's "jpn" locale mb_cur_max is 2), _fltin2 on the rest (its strlen passed,
  * unused), its dval — the flags ignored (no ERANGE) */
 double crt_atof_l(const char *s, const crt_localeinfo *loc)
@@ -612,7 +612,7 @@ double crt_atof_l(const char *s, const crt_localeinfo *loc)
     return d;
 }
 
-/* FUN_004fbc08 (atof) */
+/* FUN_004fbc08 / YSF_00531daa (atof) */
 double crt_atof(const char *s) { return crt_atof_l(s, NULL); }
 
 /* FUN_0050af39 (strncmp): unsigned byte difference at the first mismatch / NUL within n */

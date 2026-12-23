@@ -1182,7 +1182,22 @@ def standalone_hooks():
     CRT's rows included (docs/plans/standalone.md step 3). RHOST_DROP_HOOKS=a,b (diagnostic: reproduce a trap a port
     fixed — the gate without those rows; the corpus record refuses it)"""
     drop = {h for h in os.environ.get("RHOST_DROP_HOOKS", "").split(",") if h}
+    if ED == "ysf":
+        return ysf_hooks(drop)
     return [h for h in REPLACE_HOOKS if h not in drop]
+
+
+def ysf_rows():
+    """Felghana's rows: name → VA (tools/rhost/ysf/ports/*.json)"""
+    out = {}
+    for p in sorted(glob.glob(os.path.join(HERE, "ysf", "ports", "*.json"))):
+        for fn, d in json.load(open(p)).get("functions", {}).items():
+            out[fn] = int(d["va"], 16)
+    return out
+
+
+def ysf_hooks(drop=()):
+    return ["*"] if not drop else [h for h in ysf_rows() if h not in drop]
 
 
 def cmd_standalone_spec(a):
@@ -1247,13 +1262,15 @@ def src_cited():
     """retail VAs the port cites (FUN_00xxxxxx in src/): a function the survey reaches that is cited has a port but no hook row"""
     cited = set()
     sd = os.path.join(ROOT, "src")
-    for fn in os.listdir(sd):
+    CITE = r"YSF_00([0-9a-f]{6})" if ED == "ysf" else r"FUN_00([0-9a-f]{6})"
+    for fn in os.listdir(sd) + ([os.path.join("ysf", f) for f in os.listdir(os.path.join(sd, "ysf"))] if ED == "ysf" else []):
         if fn.endswith((".c", ".h")):
-            cited.update(int(m, 16) for m in re.findall(r"FUN_00([0-9a-f]{6})", open(os.path.join(sd, fn), errors="replace").read()))
+            cited.update(int(m, 16) for m in re.findall(CITE, open(os.path.join(sd, fn), errors="replace").read()))
     return cited
 
 
 SA_DIR = os.path.join(EPHE, "standalone")
+SA_ED = "-ysf" if ED == "ysf" else ""   # runs-ysf/, worklist-ysf.tsv, gates-ysf.tsv
 
 
 def cmd_standalone_survey(a):
@@ -1273,7 +1290,7 @@ def cmd_standalone_survey(a):
             if not os.path.exists(os.path.join(src, "survey.txt")):
                 print(f"  {n}: no survey.txt (see {src}/rhost.log)")
                 continue
-            dst = os.path.join(SA_DIR, "runs", n)
+            dst = os.path.join(SA_DIR, "runs" + SA_ED, n)
             os.makedirs(dst, exist_ok=True)
             for f in ("survey.txt", "gates.txt", "rhost.log"):
                 if os.path.exists(os.path.join(src, f)):
@@ -1287,12 +1304,12 @@ def cmd_standalone_survey(a):
 
 
 def survey_aggregate(a):
-    rd = os.path.join(SA_DIR, "runs")
+    rd = os.path.join(SA_DIR, "runs" + SA_ED)
     scen = sorted(d for d in os.listdir(rd) if os.path.exists(os.path.join(rd, d, "survey.txt"))) if os.path.isdir(rd) else []
     if not scen:
         raise SystemExit("no survey results yet")
     fns, cited, hsym = Funcs(a.edition), src_cited(), host_symbols()
-    hooked = {}
+    hooked = {va: n for n, va in ysf_rows().items()} if ED == "ysf" else {}   # Ys VI: from the logs, below
     W = {}   # va → dict
     G = {}   # (target, site) → [calls, scenarios, first]
     for n in scen:
@@ -1336,7 +1353,7 @@ def survey_aggregate(a):
     front = lambda w: bool(w["kinds"] & {"gate", "port", "stub", "sys", "dll"})
     rows.sort(key=lambda r: (not front(r[4]), -len(r[4]["scen"]), -r[2]))
     os.makedirs(SA_DIR, exist_ok=True)
-    wl = os.path.join(SA_DIR, "worklist.tsv")
+    wl = os.path.join(SA_DIR, f"worklist{SA_ED}.tsv")
     with open(wl, "w") as f:
         f.write("va\tname\tsize\tlib\tcited\tcallers\tentries\tn_scen\tfirst\tretail_caller\tport_caller\tscenarios\n")
         for va, name, size, lib, w in rows:
@@ -1344,7 +1361,7 @@ def survey_aggregate(a):
             f.write(f"{va:08x}\t{name}\t{size}\t{int(lib)}\t{int(va in cited)}\t{','.join(sorted(w['kinds']))}\t{ent}\t"
                     f"{len(w['scen'])}\t{w['first'][0]}@{w['first'][1]}\t"
                     f"{fns.label(w['rret']) if w['rret'] else ''}\t{hsym(w['pret']) if w['pret'] else ''}\t{','.join(w['scen'])}\n")
-    gt = os.path.join(SA_DIR, "gates.tsv")
+    gt = os.path.join(SA_DIR, f"gates{SA_ED}.tsv")
     gl = sorted(G.items(), key=lambda kv: -kv[1][0])
     with open(gt, "w") as f:
         f.write("target\ttarget_name\ttarget_kind\ttarget_hooked\tsite\tcalls\tn_scen\tfirst\n")

@@ -14,8 +14,9 @@
 #include "crt_fltin.h"
 #include "strutil.h"
 #include "gplitem.h"
-#define IAT(T, va) (*(T *const *)(uintptr_t)(va))
-#define RV(T, va) ((T)(uintptr_t)(va))
+#define MV(va) CRT_VA(va)                       /* the address in this edition (crt_core.h; Felghana: src/crt_va_ysf.h) */
+#define IAT(T, va) (*(T *const *)(uintptr_t)MV(va))
+#define RV(T, va) ((T)(uintptr_t)MV(va))
 static void crt_core_bind(int sa)
 {
     crt_core_refs *r = &g_crt;
@@ -74,7 +75,7 @@ static void crt_core_bind(int sa)
     r->nomem_once = RV(uint32_t *, 0x5e6d44u);
     r->nomem_obj = RV(uint8_t *, 0x5e6d38u);
     r->ti_badalloc = RV(const void *, 0x54dce8u);
-    r->badalloc_dtor = 0x52a95au;
+    r->badalloc_dtor = MV(0x52a95au);
     r->image_base = RV(const uint8_t *, 0x400000u);
     r->xi_a = RV(const uint32_t *, 0x52b5e8u); r->xi_z = RV(const uint32_t *, 0x52b604u);
     r->xc_a = RV(const uint32_t *, 0x52b47cu); r->xc_z = RV(const uint32_t *, 0x52b5e4u);
@@ -88,14 +89,14 @@ static void crt_core_bind(int sa)
     r->rterrs = RV(const int32_t *, 0x56c458u);
     r->nmsg_buf = RV(char *, 0x5e6d70u);
     if (!sa) {
-        r->freefls = 0x4febc2u;
-        r->crt_tls_alloc = 0x4fe991u;
-        r->threadstartex = 0x4fd308u;
+        r->freefls = MV(0x4febc2u);
+        r->crt_tls_alloc = MV(0x4fe991u);
+        r->threadstartex = MV(0x4fd308u);
     }
-    r->exit_ = 0x4f6f4du;                  /* stored encoded in .data (0x56c080): retail's VA in both modes (its row: the port) */
-    r->terminate_ = 0x50026du;            /* unported (the EH runtime): reached only by terminate() */
-    r->rtc_terminate = 0x502c17u;         /* run_entry() maps it onto the port */
-    r->cxx_uef = 0x511661u;               /* unported: runs only on an unhandled exception */
+    r->exit_ = MV(0x4f6f4du);                  /* stored encoded in .data (0x56c080): retail's VA in both modes (its row: the port) */
+    r->terminate_ = MV(0x50026du);            /* unported (the EH runtime): reached only by terminate() */
+    r->rtc_terminate = MV(0x502c17u);         /* run_entry() maps it onto the port */
+    r->cxx_uef = MV(0x511661u);               /* unported: runs only on an unhandled exception */
 
     crt_core_calls *c = &g_crt_calls;
     c->hi_create = IAT(__typeof__(*c->hi_create), 0x52b0c4u);
@@ -289,19 +290,26 @@ static void crt_stdio_bind(void)
 
 /* ---- gates ---- */
 static long g_mcg[4];
+#ifdef DE_GAME_YSF
+static uint32_t g_mc_entry;
+#endif
 static uint32_t mc_entry_esp(void)   /* E, or 0: no context / entered off retail's stack (plain call) */
 {
+#ifdef DE_GAME_YSF
+    uint32_t e = g_mc_entry;
+#else
     if (!g_gc_n || g_gc_kind[g_gc_n - 1] != GC_CRTENTRY) return 0;
     uint32_t e = g_gc_esp[g_gc_n - 1];
+#endif
     return e >= RETAIL_STACK_LO ? e : 0;
 }
 static int WINAPI b_mc_winmain(HINSTANCE h, HINSTANCE p, LPSTR cmd, int show)
 {
     uint32_t e = mc_entry_esp();
     g_mcg[0]++;
-    if (!e) return ((int (WINAPI *)(HINSTANCE, HINSTANCE, LPSTR, int))(uintptr_t)0x40abe0u)(h, p, cmd, show);
+    if (!e) return ((int (WINAPI *)(HINSTANCE, HINSTANCE, LPSTR, int))(uintptr_t)MV(0x40abe0u))(h, p, cmd, show);
     const uint32_t a[4] = { A(h), A(p), A(cmd), (uint32_t)show };
-    return (int)gate_call(0x40abe0u, e - 0x7cu, 0, a, 4);   /* the body ESP: the arguments below it */
+    return (int)gate_call(MV(0x40abe0u), e - 0x7cu, 0, a, 4);   /* the body ESP: the arguments below it */
 }
 static uint32_t b_mc_xc(uint32_t va)   /* _initterm's `call eax` 0x4f6cdd (the __xc table, from _cinit) */
 {
@@ -315,15 +323,17 @@ static uint32_t b_mc_xi(uint32_t va)   /* _initterm_e's `call ecx` 0x4f6d01 (the
     g_mcg[2]++;
     return e ? gate_call(va, e - 0x9cu, 0, NULL, 0) : crt_call_va(va);
 }
-static void b_mc_cookie(void) { *(uint32_t *)(uintptr_t)0x56c068u = ~*(uint32_t *)(uintptr_t)0x56c064u; }   /* rhost.c
+static void b_mc_cookie(void) { *(uint32_t *)(uintptr_t)MV(0x56c068u) = ~*(uint32_t *)(uintptr_t)MV(0x56c064u); }   /* rhost.c
                                            * my_security_init_cookie: the default cookie kept (deterministic) */
 
+#ifndef DE_GAME_YSF
 /* the vorbisfile callbacks (src/gaudio.c ga_cb_*: the game's thunks 0x4ee070 / 0x4ee080 / 0x4ee0a0 / 0x4ee0b0 jmp to the
  * CRT): straight to the ported stdio (no gates: they run on the sound fiber too) */
 static uint32_t b_mc_fread(void *b, uint32_t s, uint32_t n, void *f) { g_mcg[3]++; return crt_fread(b, s, n, f); }
 static int32_t b_mc_fseek(void *f, int32_t off, int32_t wh) { return crt_fseek(f, off, wh); }
 static int32_t b_mc_fclose(void *f) { return crt_fclose(f); }
 static int32_t b_mc_ftell(void *f) { return crt_ftell(f); }
+#endif
 static void msvccrt_bind(void)
 {
     int sa = O.standalone;
@@ -334,6 +344,7 @@ static void msvccrt_bind(void)
     g_crt_calls.ci_xc = b_mc_xc;
     g_crt_calls.ci_xi = b_mc_xi;
     g_crt_calls.ep_cookie = b_mc_cookie;
+#ifndef DE_GAME_YSF   /* Felghana: the registry, tools/rhost/ysf/ports, binds theirs */
     /* the port's own callers of the CRT: straight to the ports (one CRT state: retail's) */
     g_sys.new_arr = crt_new_arr;
     g_sys.delete_arr = crt_delete_arr;
@@ -347,19 +358,34 @@ static void msvccrt_bind(void)
     g_gaudio_calls.cb_fseek = b_mc_fseek;
     g_gaudio_calls.cb_fclose = b_mc_fclose;
     g_gaudio_calls.cb_ftell = b_mc_ftell;
+#endif
 }
 #undef IAT
 #undef RV
+#undef MV
 
 /* ---- the rows (rh_msvccrt_rows.h): cdecl unless the row pops (stdcall / thiscall: ECX) ---- */
+#ifdef DE_GAME_YSF   /* its rows: ysf/ports/crt.json (tools/xgame/crtmap.py --ports), each naming its case below by Ys VI's address */
+#define MC_ECX f->in.ecx
+#define MC_ESP f->in.esp
+#define r_st0 r_st
+#define MC_KEY mc_key
+static void rep_msvccrt(hframe *f, uint32_t mc_key)
+#else
+#define MC_ECX f->ecx
+#define MC_ESP f->esp
+#define MC_KEY f->h->va
 static long g_mcr[MC_N];
+static void rep_msvccrt(hframe *f)
+#endif
 #define P(x) ((void *)(uintptr_t)(x))
 #define R(x) (f->r_eax = (uint32_t)(uintptr_t)(x))
-static void rep_msvccrt(hframe *f)
 {
     const uint32_t *a = f->a;
+#ifndef DE_GAME_YSF
     g_mcr[f->h - &H[H_MC_FIRST]]++;
-    switch (f->h->va) {
+#endif
+    switch (MC_KEY) {
     /* the heap */
     case 0x50e45fu: R(crt_heap_init((int32_t)a[0])); break;
     case 0x4fb061u: R(crt_malloc(a[0])); break;
@@ -412,8 +438,8 @@ static void rep_msvccrt(hframe *f)
     case 0x4fe99au: R(crt_fls_getvalue(a[0])); break;
     case 0x4fe9eeu: R(crt_fls_setvalue(a[0], P(a[1]))); break;
     case 0x4fe9b4u: R(crt_get_flsindex()); break;
-    case 0x4d31e0u: crt_zero_reset(P(f->ecx)); break;
-    case 0x4e8cd0u: R(crt_zero_init(P(f->ecx))); break;
+    case 0x4d31e0u: crt_zero_reset(P(MC_ECX)); break;
+    case 0x4e8cd0u: R(crt_zero_init(P(MC_ECX))); break;
     case 0x4f8054u: R(crt_control87(a[0], a[1])); break;
     case 0x5042ddu: R(crt_controlfp_s(P(a[0]), a[1], a[2])); break;
     case 0x50b3c1u: R(crt_sse2_mathfcns_init()); break;
@@ -440,11 +466,11 @@ static void rep_msvccrt(hframe *f)
     case 0x4fd28au: crt_endthreadex(a[0]);
     /* locale / mbcs / ctype */
     case 0x4fa27du:   /* retail's frames below its entry ESP hold the qualified-locale names (crt_locale.c) */
-        g_crt_setlocale_esp = f->esp >= RETAIL_STACK_LO ? f->esp : 0;
+        g_crt_setlocale_esp = MC_ESP >= RETAIL_STACK_LO ? MC_ESP : 0;
         R(crt_setlocale((int32_t)a[0], P(a[1])));
         g_crt_setlocale_esp = 0;
         break;
-    case 0x4f6fcfu: R(crt_locale_update(P(f->ecx), P(a[0]))); break;
+    case 0x4f6fcfu: R(crt_locale_update(P(MC_ECX), P(a[0]))); break;
     case 0x4f7123u: R(crt_mbschr(P(a[0]), a[1])); break;
     case 0x4f71f6u: R(crt_mbsrchr(P(a[0]), a[1])); break;
     case 0x4f7067u: R(crt_mbschr_l(P(a[0]), a[1], P(a[2]))); break;
@@ -487,7 +513,7 @@ static void rep_msvccrt(hframe *f)
     case 0x4fda4cu: R(crt_ftell(P(a[0]))); break;
     case 0x4fd8afu: R(crt_ftell_nolock(P(a[0]))); break;
     case 0x5049c2u: R(crt_fileno(P(a[0]))); break;
-    case 0x4f6444u: R(crt_sprintf_args(P(a[0]), P(a[1]), (const uint32_t *)P(f->esp + 12u))); break;
+    case 0x4f6444u: R(crt_sprintf_args(P(a[0]), P(a[1]), (const uint32_t *)P(MC_ESP + 12u))); break;
     case 0x51e3b4u: R(crt_itoa_s((int32_t)a[0], P(a[1]), a[2], (int32_t)a[3])); break;
     case 0x4f8b30u: R(crt_initstdio()); break;
     case 0x504720u: R(crt_ioinit()); break;
@@ -549,16 +575,26 @@ static void rep_msvccrt(hframe *f)
     case 0x4fd1a2u: R(crt_tolower((int32_t)a[0])); break;
     /* the entry: never returns (exit → ExitProcess) */
     case 0x4fc75bu:
-        gc_push(GC_CRTENTRY, f->esp);
+#ifdef DE_GAME_YSF
+        g_mc_entry = MC_ESP;
+#else
+        gc_push(GC_CRTENTRY, MC_ESP);
+#endif
         crt_entry();
-    default: rh_fatal("rep_msvccrt: no row %08x", f->h->va);
+    default: rh_fatal("rep_msvccrt: no row %08x", MC_KEY);
     }
+#ifdef DE_GAME_YSF
+    __asm__ volatile("fnstcw %0" : "=m"(*(uint16_t *)f->in.fpu));   /* the glue gives the caller its x87 state back: with the control word as it is now */
+#undef r_st0
+#endif
 }
 #undef P
 #undef R
+#ifndef DE_GAME_YSF
 static void msvccrt_rows(void)   /* rh_hooks_install */
 {
     for (int k = 0; k < MC_N; k++)
         H[H_MC_FIRST + k] = (hook_t){ MC_ROWS[k].name, MC_ROWS[k].va, MC_ROWS[k].pops, NULL, NULL, rep_msvccrt, .entry = 1,
                                       .fret = MC_ROWS[k].fret };
 }
+#endif

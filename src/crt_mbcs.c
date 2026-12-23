@@ -164,7 +164,7 @@ int32_t crt_setmbcp_nolock(int32_t cpin, crt_mbcinfo *m)
     return 0;
 }
 
-/* FUN_00503d4d (_setmbcp): a malloc_crt(0x220) copy of the thread's mbcinfo set to the code page; installed for the
+/* FUN_00503d4d / YSF_00536d59 (_setmbcp): a malloc_crt(0x220) copy of the thread's mbcinfo set to the code page; installed for the
  * thread and (not _PER_TLOC, __globallocalestatus bit 0 clear) globally with the legacy _mbctype / _mbcasemap copies */
 int32_t crt_setmbcp(int32_t cpin)
 {
@@ -206,7 +206,7 @@ int32_t crt_setmbcp(int32_t cpin)
     return r;
 }
 
-/* FUN_00503ee7 (__initmbctable): once, _setmbcp(_MB_CP_ANSI) */
+/* FUN_00503ee7 / YSF_00536ef3 (__initmbctable): once, _setmbcp(_MB_CP_ANSI) */
 int32_t crt_initmbctable(void)
 {
     if (!*g_crt.mbctype_initialized) {
@@ -216,7 +216,7 @@ int32_t crt_initmbctable(void)
     return 0;
 }
 
-/* FUN_004f7067 (_mbschr_l): SBCS → strchr; DBCS: a lead byte pairs with its trail (c compared as lead << 8 | trail), a
+/* FUN_004f7067 / YSF_0052fb56 (_mbschr_l): SBCS → strchr; DBCS: a lead byte pairs with its trail (c compared as lead << 8 | trail), a
  * lead before NUL ends the search (NULL); c = 0 finds the terminator */
 unsigned char *crt_mbschr_l(const unsigned char *s, uint32_t c, const crt_localeinfo *loc)
 {
@@ -261,10 +261,10 @@ out:
     return r;
 }
 
-/* FUN_004f7123 (_mbschr) */
+/* FUN_004f7123 / YSF_0052fc12 (_mbschr) */
 unsigned char *crt_mbschr(const unsigned char *s, uint32_t c) { return crt_mbschr_l(s, c, 0); }
 
-/* FUN_004f713a (_mbsrchr_l): SBCS → strrchr; DBCS: the last match (pairs as above); a lead before NUL: the NUL itself
+/* FUN_004f713a / YSF_0052fc29 (_mbsrchr_l): SBCS → strrchr; DBCS: the last match (pairs as above); a lead before NUL: the NUL itself
  * when nothing matched yet (c = 0 likewise matches the terminator) */
 unsigned char *crt_mbsrchr_l(const unsigned char *s, uint32_t c, const crt_localeinfo *loc)
 {
@@ -306,7 +306,7 @@ unsigned char *crt_mbsrchr_l(const unsigned char *s, uint32_t c, const crt_local
     return r;
 }
 
-/* FUN_004f71f6 (_mbsrchr) */
+/* FUN_004f71f6 / YSF_0052fce5 (_mbsrchr) */
 unsigned char *crt_mbsrchr(const unsigned char *s, uint32_t c) { return crt_mbsrchr_l(s, c, 0); }
 
 /* FUN_0051fe01 (x_ismbbtype_l): kmask on _mbctype[c + 1], or cmask on the locale's pctype[c] (low byte of c) */
@@ -322,7 +322,7 @@ int32_t crt_x_ismbbtype_l(const crt_localeinfo *loc, uint32_t c, int32_t cmask, 
     return r;
 }
 
-/* FUN_0052000d (_ismbblead) */
+/* FUN_0052000d / YSF_00543a8b (_ismbblead) */
 int32_t crt_ismbblead(uint32_t c) { return crt_x_ismbbtype_l(0, c, 0, 4); }
 
 /* FUN_0051fff4 (_ismbblead_l) */
@@ -412,5 +412,5 @@ unsigned char *crt_mbstok_l(unsigned char *s, const unsigned char *delim, const 
     return crt_mbstok_s_l(s, delim, (unsigned char **)(crt_getptd() + PTD_MTOKEN), loc);
 }
 
-/* FUN_004fc25e (_mbstok) */
+/* FUN_004fc25e / YSF_00531dde (_mbstok) */
 unsigned char *crt_mbstok(unsigned char *s, const unsigned char *delim) { return crt_mbstok_l(s, delim, 0); }

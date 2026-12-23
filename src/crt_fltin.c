@@ -9,7 +9,7 @@ void crt_invalid_parameter(void);     /* crt_core.h (FUN_004fbee8) */
 /* retail's tables (rhost binds them); the plain build has none — PORT-DEBT(crt-plain-defaults) covers it */
 crt_fltin_refs g_crtfltin = { NULL, NULL, NULL };
 
-/* FUN_0051fc33 (__mtold12): manlen decimal digits (values, not characters; a rounded one may be 10) → ld12: ×10 + digit
+/* FUN_0051fc33 / YSF_00543851 (__mtold12): manlen decimal digits (values, not characters; a rounded one may be 10) → ld12: ×10 + digit
  * on the 96-bit mantissa (__shl_12 ×2, __add_12, __shl_12, __add_12), then normalized: whole 16-bit words while the top
  * dword is 0, then bit by bit until bit 15 of the top dword (the 80-bit mantissa's MSB) is set; exponent 0x404e − shifts */
 void crt_mtold12(const char *man, uint32_t manlen, uint8_t *ld12)
@@ -94,7 +94,7 @@ static void shr_man(uint32_t *man, int32_t n)
     for (int32_t k = 2; k >= 0; k--) man[k] = k < words ? 0 : man[k - words];
 }
 
-/* FUN_0051f078 (_ld12tod = _ld12cvt on the double's FpFormatDescriptor, .data 0x56d4d4): the 80-bit value's 64-bit
+/* FUN_0051f078 / YSF_00542dc9 (_ld12tod = _ld12cvt on the double's FpFormatDescriptor, .data 0x56d4d4): the 80-bit value's 64-bit
  * mantissa + the extension word (man[2] = ext << 16) rounded to 53 bits (round_man); zero exponent: 0 (a nonzero
  * mantissa flushed to 0: underflow); exponent below min − precision: 0 (underflow); ≤ min: a denormal (the unrounded
  * mantissa shifted by min − the exponent BEFORE the rounding's carry, rounded again, shifted by exp_width + 1:
@@ -157,7 +157,7 @@ int32_t crt_ld12tod(const uint8_t *ld12, uint32_t *d)
 static inline int is19(char c) { return (uint8_t)(c - '1') <= 8u; }
 static inline int is09(char c) { return c >= '0' && c <= '9'; }
 
-/* FUN_0050fbbf (__strgtold12_l): " \t\n\r" skipped, then retail's state machine — 0 start, 1 leading zeros, 2 after the
+/* FUN_0050fbbf / YSF_0053cad4 (__strgtold12_l): " \t\n\r" skipped, then retail's state machine — 0 start, 1 leading zeros, 2 after the
  * sign, 3 integer digits, 4 fraction digits, 5 a point first (a digit must follow), 6 after D / d / E / e, 7 the exponent's
  * sign, 8 its leading zeros, 9 its digits (capped at 5201), 11 a sign after the mantissa (the implicit E, when asked).
  * Up to 25 significant digits are kept (more: integer digits bump the exponent, fraction digits are dropped); with 25 the
@@ -336,7 +336,7 @@ store:
     return r;
 }
 
-/* FUN_0050f425 (_fltin2): __strgtold12_l (mult12 0, implicit E off) then _ld12tod; flags 0x200 no digits (dval +0), 0x80
+/* FUN_0050f425 / YSF_0053c975 (_fltin2): __strgtold12_l (mult12 0, implicit E off) then _ld12tod; flags 0x200 no digits (dval +0), 0x80
  * overflow (either step), 0x100 underflow (either step); nbytes = the characters used. len is not used (retail's too) */
 crt_flt *crt_fltin2(crt_flt *flt, const char *s, int32_t len, int32_t scale, int32_t decpt, const crt_localeinfo *loc)
 {

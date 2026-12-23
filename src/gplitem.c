@@ -133,7 +133,7 @@ uint8_t pl_revive(void)
     return 1;
 }
 
-/* FUN_004fb86c (_itoa): v in radix (10: signed, a '-' first; otherwise unsigned), digits past 9 lower-case letters; buf */
+/* FUN_004fb86c / YSF_00531b39 (_itoa): v in radix (10: signed, a '-' first; otherwise unsigned), digits past 9 lower-case letters; buf */
 char *crt_itoa(int32_t v, char *buf, int32_t radix)
 {
     char *p = buf;

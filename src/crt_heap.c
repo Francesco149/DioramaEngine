@@ -11,7 +11,7 @@
 #define C g_crt_calls
 #define HEAP ((HANDLE)CRT_P(*g_crt.crtheap))
 
-/* FUN_0050e45f (_heap_init) */
+/* FUN_0050e45f / YSF_0053bfd9 (_heap_init) */
 int32_t crt_heap_init(int32_t mt)
 {
     HANDLE h = C.hi_create(mt == 0, 0x1000u, 0);
@@ -21,14 +21,14 @@ int32_t crt_heap_init(int32_t mt)
     return 1;
 }
 
-/* FUN_004fcd9e (_callnewh): the decoded new handler's verdict (none: 0) */
+/* FUN_004fcd9e / YSF_0053289d (_callnewh): the decoded new handler's verdict (none: 0) */
 int32_t crt_callnewh(uint32_t n)
 {
     uint32_t h = crt_decode_pointer(*g_crt.pnhheap);
     return h && ((int (*)(uint32_t))CRT_P(h))(n) != 0;
 }
 
-/* FUN_004fb061 (malloc): > _HEAP_MAXREQ (0xffffffe0) → _callnewh, ENOMEM; no heap → R6030 + exit(255); HeapAlloc(n or
+/* FUN_004fb061 / YSF_005317f6 (malloc): > _HEAP_MAXREQ (0xffffffe0) → _callnewh, ENOMEM; no heap → R6030 + exit(255); HeapAlloc(n or
  * 1); on failure the new handler is consulted only under _newmode (never set: operator new consults it itself) */
 void *crt_malloc(uint32_t n)
 {
@@ -63,7 +63,7 @@ void *crt_malloc(uint32_t n)
     }
 }
 
-/* FUN_004fb15f (free): HeapFree; failure → errno from GetLastError (doserrno untouched) */
+/* FUN_004fb15f / YSF_0053199f (free): HeapFree; failure → errno from GetLastError (doserrno untouched) */
 void crt_free(void *p)
 {
     if (!p) return;
@@ -74,7 +74,7 @@ void crt_free(void *p)
     }
 }
 
-/* FUN_00513151 (_calloc_impl): num · size overflow → ENOMEM + _invalid_parameter; HeapAlloc(HEAP_ZERO_MEMORY, total
+/* FUN_00513151 / YSF_0053eb17 (_calloc_impl): num · size overflow → ENOMEM + _invalid_parameter; HeapAlloc(HEAP_ZERO_MEMORY, total
  * or 1); failure: *perr = ENOMEM (errno is the caller's business) */
 void *crt_calloc_impl(uint32_t num, uint32_t size, int32_t *perr)
 {
@@ -102,7 +102,7 @@ void *crt_calloc_impl(uint32_t num, uint32_t size, int32_t *perr)
     }
 }
 
-/* FUN_004fdf74 (calloc) */
+/* FUN_004fdf74 / YSF_00533706 (calloc) */
 void *crt_calloc(uint32_t num, uint32_t size)
 {
     int32_t err = 0;
@@ -111,7 +111,7 @@ void *crt_calloc(uint32_t num, uint32_t size)
     return p;
 }
 
-/* FUN_0051c438 (realloc), the system-heap path: NULL → malloc; 0 → free, NULL; HeapReAlloc(0); failure: without
+/* FUN_0051c438 / YSF_0054094d (realloc), the system-heap path: NULL → malloc; 0 → free, NULL; HeapReAlloc(0); failure: without
  * _newmode errno from GetLastError (0x51c640), with it the new handler (declined: errno from GetLastError, 0x51c5b3);
  * > _HEAP_MAXREQ: _callnewh, ENOMEM */
 void *crt_realloc(void *p, uint32_t n)
@@ -142,7 +142,7 @@ void *crt_realloc(void *p, uint32_t n)
     return NULL;
 }
 
-/* FUN_0050b040 (_msize): NULL → EINVAL + _invalid_parameter, −1; else HeapSize */
+/* FUN_0050b040 / YSF_00536521 (_msize): NULL → EINVAL + _invalid_parameter, −1; else HeapSize */
 uint32_t crt_msize(void *p)
 {
     if (!p) {
@@ -161,7 +161,7 @@ static uint32_t next_wait(uint32_t w)
     return n > *g_crt.maxwait ? 0xffffffffu : n;
 }
 
-/* FUN_00504c07 (_malloc_crt) */
+/* FUN_00504c07 / YSF_00536442 (_malloc_crt) */
 void *crt_malloc_crt(uint32_t n)
 {
     uint32_t w = 0;
@@ -175,7 +175,7 @@ void *crt_malloc_crt(uint32_t n)
     return p;
 }
 
-/* FUN_00504c4c (_calloc_crt) */
+/* FUN_00504c4c / YSF_00536487 (_calloc_crt) */
 void *crt_calloc_crt(uint32_t num, uint32_t size)
 {
     uint32_t w = 0;
@@ -189,7 +189,7 @@ void *crt_calloc_crt(uint32_t num, uint32_t size)
     return p;
 }
 
-/* FUN_00504c98 (_realloc_crt) */
+/* FUN_00504c98 / YSF_005364d3 (_realloc_crt) */
 void *crt_realloc_crt(void *blk, uint32_t n)
 {
     uint32_t w = 0;
@@ -203,7 +203,7 @@ void *crt_realloc_crt(void *blk, uint32_t n)
     return p;
 }
 
-/* FUN_004f87fa (operator new): malloc until it succeeds or the new handler declines; then std::bad_alloc — built once
+/* FUN_004f87fa / YSF_0052fee5 (operator new): malloc until it succeeds or the new handler declines; then std::bad_alloc — built once
  * into 0x5e6d38 (bit 0 of 0x5e6d44; its destructor atexit'd), copied, thrown (_CxxThrowException: the EH runtime is
  * unported — call fields) */
 void *crt_new(uint32_t n)
@@ -223,16 +223,16 @@ void *crt_new(uint32_t n)
     C.nw_throw(exc, g_crt.ti_badalloc);
 }
 
-/* FUN_004f5c68 (operator new[]): operator new */
+/* FUN_004f5c68 / YSF_0052eead (operator new[]): operator new */
 void *crt_new_arr(uint32_t n) { return crt_new(n); }
 
-/* FUN_004f5f4d (operator delete): free */
+/* FUN_004f5f4d / YSF_0052f0b2 (operator delete): free */
 void crt_delete(void *p) { crt_free(p); }
 
-/* FUN_004f5e66 (operator delete[]): operator delete */
+/* FUN_004f5e66 / YSF_0052efaf (operator delete[]): operator delete */
 void crt_delete_arr(void *p) { crt_delete(p); }
 
-/* FUN_004fac2a (_aligned_offset_malloc): align a power of two (≥ 4), off < n; the block's address stored in the dword
+/* FUN_004fac2a / YSF_005318c0 (_aligned_offset_malloc): align a power of two (≥ 4), off < n; the block's address stored in the dword
  * before the aligned pointer (gap = (−off) & 3 bytes kept for the pointer's own alignment) */
 void *crt_aligned_offset_malloc(uint32_t n, uint32_t align, uint32_t off)
 {
@@ -259,16 +259,16 @@ void *crt_aligned_offset_malloc(uint32_t n, uint32_t align, uint32_t off)
     return CRT_P(r);
 }
 
-/* FUN_004fad47 (_aligned_malloc) */
+/* FUN_004fad47 / YSF_00531988 (_aligned_malloc) */
 void *crt_aligned_malloc(uint32_t n, uint32_t align) { return crt_aligned_offset_malloc(n, align, 0); }
 
-/* FUN_004fad2d (_aligned_free): the block address at ((p & ~3) − 4) */
+/* FUN_004fad2d / YSF_0053196e (_aligned_free): the block address at ((p & ~3) − 4) */
 void crt_aligned_free(void *p)
 {
     if (p) crt_free(CRT_P(*(uint32_t *)CRT_P((CRT_A(p) & ~3u) - 4)));
 }
 
-/* FUN_004fdad0 (_freea): a heap-marked _malloca block (marker 0xDDDD 8 bytes below) is freed; a stack one (0xCCCC) not */
+/* FUN_004fdad0 / YSF_00532cbf (_freea): a heap-marked _malloca block (marker 0xDDDD 8 bytes below) is freed; a stack one (0xCCCC) not */
 void crt_freea(void *p)
 {
     if (p && *(uint32_t *)((uint8_t *)p - 8) == 0xddddu) crt_free((uint8_t *)p - 8);

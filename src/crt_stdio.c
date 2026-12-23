@@ -48,7 +48,7 @@ crt_stdio_calls g_crtio_calls = {
 #define ANYBUF(f) ((f)->flag & (CRT_IOMYBUF | CRT_IONBF | CRT_IOYOURBUF))
 #define BIGBUF(f) ((f)->flag & (CRT_IOMYBUF | CRT_IOYOURBUF))
 
-/* FUN_004f8b30 (__initstdio): _nstream (0 → 512, at least 20), __piob = _calloc_crt(_nstream, 4) (fallback 20), its first
+/* FUN_004f8b30 / YSF_005301cc (__initstdio): _nstream (0 → 512, at least 20), __piob = _calloc_crt(_nstream, 4) (fallback 20), its first
  * 20 entries = &_iob[i]; _iob[0..2]._file = −2 where the lowio handle is −1 / −2 / 0. Returns 0 or _RT_STDIOINIT (26). */
 int32_t crt_initstdio(void)
 {
@@ -68,7 +68,7 @@ int32_t crt_initstdio(void)
     return 0;
 }
 
-/* FUN_004f8c01 (_lock_file): an _iob stream takes lock _STREAM_LOCKS + index (and sets _IOLOCKED), any other its _FILEX
+/* FUN_004f8c01 / YSF_0053029d (_lock_file): an _iob stream takes lock _STREAM_LOCKS + index (and sets _IOLOCKED), any other its _FILEX
  * critical section */
 void crt_lock_file(crt_file *f)
 {
@@ -80,7 +80,7 @@ void crt_lock_file(crt_file *f)
     }
 }
 
-/* FUN_004f8c42 (_lock_file2) */
+/* FUN_004f8c42 / YSF_005302de (_lock_file2) */
 void crt_lock_file2(int32_t i, crt_file *f)
 {
     if (i >= CRT_IOB_ENTRIES) {
@@ -91,7 +91,7 @@ void crt_lock_file2(int32_t i, crt_file *f)
     }
 }
 
-/* FUN_004f8c74 (_unlock_file) */
+/* FUN_004f8c74 / YSF_00530310 (_unlock_file) */
 void crt_unlock_file(crt_file *f)
 {
     if (f < g_crtio.iob || f > &g_crtio.iob[CRT_IOB_ENTRIES - 1]) {
@@ -102,7 +102,7 @@ void crt_unlock_file(crt_file *f)
     }
 }
 
-/* FUN_004f8cb0 (_unlock_file2) */
+/* FUN_004f8cb0 / YSF_0053034c (_unlock_file2) */
 void crt_unlock_file2(int32_t i, crt_file *f)
 {
     if (i >= CRT_IOB_ENTRIES) {
@@ -113,7 +113,7 @@ void crt_unlock_file2(int32_t i, crt_file *f)
     }
 }
 
-/* FUN_005049c2 (_fileno) */
+/* FUN_005049c2 / YSF_005375d0 (_fileno) */
 int32_t crt_fileno(crt_file *f)
 {
     if (f == NULL) {
@@ -124,7 +124,7 @@ int32_t crt_fileno(crt_file *f)
     return f->file;
 }
 
-/* FUN_00504dd7 (_flush): a write stream's pending bytes through _write (a short write: _IOERR, −1); a read+write stream
+/* FUN_00504dd7 / YSF_00537633 (_flush): a write stream's pending bytes through _write (a short write: _IOERR, −1); a read+write stream
  * drops _IOWRT after; the buffer emptied either way */
 int32_t crt_flush(crt_file *f)
 {
@@ -146,7 +146,7 @@ int32_t crt_flush(crt_file *f)
     return r;
 }
 
-/* FUN_00505126 (_freebuf): an in-use stream's own buffer (_IOMYBUF) freed, the buffer fields cleared */
+/* FUN_00505126 / YSF_00537602 (_freebuf): an in-use stream's own buffer (_IOMYBUF) freed, the buffer fields cleared */
 void crt_freebuf(crt_file *f)
 {
     if (INUSE(f) && (f->flag & CRT_IOMYBUF)) {
@@ -158,7 +158,7 @@ void crt_freebuf(crt_file *f)
     }
 }
 
-/* FUN_004f8e3f (_fclose_nolock) */
+/* FUN_004f8e3f / YSF_0052fdd7 (_fclose_nolock) */
 int32_t crt_fclose_nolock(crt_file *f)
 {
     int32_t r = -1;
@@ -181,7 +181,7 @@ int32_t crt_fclose_nolock(crt_file *f)
     return r;
 }
 
-/* FUN_004f8eb6 (fclose): a string stream only cleared (EOF); else under the stream lock */
+/* FUN_004f8eb6 / YSF_0052fe4e (fclose): a string stream only cleared (EOF); else under the stream lock */
 int32_t crt_fclose(crt_file *f)
 {
     int32_t r = -1;
@@ -200,7 +200,7 @@ int32_t crt_fclose(crt_file *f)
     return r;
 }
 
-/* FUN_00504e3f (_fflush_nolock): NULL = every write stream (_flsall(FFLUSHNULL)); else _flush, then _commit for a
+/* FUN_00504e3f / YSF_0053769b (_fflush_nolock): NULL = every write stream (_flsall(FFLUSHNULL)); else _flush, then _commit for a
  * "c" (_IOCOMMIT) stream */
 int32_t crt_fflush_nolock(crt_file *f)
 {
@@ -210,7 +210,7 @@ int32_t crt_fflush_nolock(crt_file *f)
     return 0;
 }
 
-/* FUN_00504e87 (_flsall): under _IOB_SCAN_LOCK, every in-use __piob stream under its lock (_lock_file2): FLUSHALL (1)
+/* FUN_00504e87 / YSF_005376e3 (_flsall): under _IOB_SCAN_LOCK, every in-use __piob stream under its lock (_lock_file2): FLUSHALL (1)
  * flushes each, returns how many succeeded; FFLUSHNULL (0) flushes the write streams, returns −1 if one failed
  * (retail's __try / __finally unlocks; PORT-DEBT(crt-seh)) */
 int32_t crt_flsall(int32_t flushflag)
@@ -235,10 +235,10 @@ int32_t crt_flsall(int32_t flushflag)
     return flushflag == 1 ? count : err;
 }
 
-/* FUN_00504fb4 (_flushall) */
+/* FUN_00504fb4 / YSF_005377bd (_flushall) */
 int32_t crt_flushall(void) { return crt_flsall(1); }
 
-/* FUN_00504d38 (_fcloseall): under _IOB_SCAN_LOCK, the streams from 3 on: the in-use ones fclose'd (counted); a _FILEX
+/* FUN_00504d38 / YSF_00537aea (_fcloseall): under _IOB_SCAN_LOCK, the streams from 3 on: the in-use ones fclose'd (counted); a _FILEX
  * slot (≥ 20) loses its lock and block either way */
 int32_t crt_fcloseall(void)
 {
@@ -258,7 +258,7 @@ int32_t crt_fcloseall(void)
     return count;
 }
 
-/* FUN_004f8be1 (_endstdio, the __xp pre-terminator 0x52b610): _flushall; in a returning exit (_exitflag: _cexit) also
+/* FUN_004f8be1 / YSF_0053027d (_endstdio, the __xp pre-terminator 0x52b610): _flushall; in a returning exit (_exitflag: _cexit) also
  * _fcloseall; __piob freed */
 void crt_endstdio(void)
 {
@@ -267,7 +267,7 @@ void crt_endstdio(void)
     crt_free(*g_crtio.piob);
 }
 
-/* FUN_00505420 (_getstream): under _IOB_SCAN_LOCK the first __piob slot not in use and not locked (its lock taken: the
+/* FUN_00505420 / YSF_005371da (_getstream): under _IOB_SCAN_LOCK the first __piob slot not in use and not locked (its lock taken: the
  * _iob ones through _lock_file2 after _mtinitlocknum for 3..19), or the first empty slot gets a new _FILEX (its lock
  * initialized and entered); the stream returned locked, reset (_IOLOCKED kept, _file −1). NULL: none free. */
 crt_file *crt_getstream(void)
@@ -312,7 +312,7 @@ crt_file *crt_getstream(void)
     return r;
 }
 
-/* FUN_00505157 (_openfile): the mode string → _open flags + stream flags (r / w / a, then + b t c n S R T D N, ","
+/* FUN_00505157 / YSF_00536f11 (_openfile): the mode string → _open flags + stream flags (r / w / a, then + b t c n S R T D N, ","
  * ccs=UTF-8 / UTF-16LE / UNICODE), _sopen_s(…, _S_IREAD | _S_IWRITE), ++_cflush, the stream filled. NULL + EINVAL on
  * a bad mode. */
 crt_file *crt_openfile(const char *name, const char *mode, int32_t shflag, crt_file *f)
@@ -425,7 +425,7 @@ einval:
     return NULL;
 }
 
-/* FUN_004f8f32 (_fsopen): an empty name → EINVAL without the invalid-parameter report (inside retail's __try: the
+/* FUN_004f8f32 / YSF_0052fcfc (_fsopen): an empty name → EINVAL without the invalid-parameter report (inside retail's __try: the
  * __finally still unlocks the stream it took); no free stream → EMFILE */
 crt_file *crt_fsopen(const char *name, const char *mode, int32_t shflag)
 {
@@ -450,13 +450,13 @@ crt_file *crt_fsopen(const char *name, const char *mode, int32_t shflag)
     return r;
 }
 
-/* FUN_004f8ff6 (fopen): _fsopen(name, mode, _SH_DENYNO) */
+/* FUN_004f8ff6 / YSF_0052fdc0 (fopen): _fsopen(name, mode, _SH_DENYNO) */
 crt_file *crt_fopen(const char *name, const char *mode)
 {
     return crt_fsopen(name, mode, 0x40);
 }
 
-/* FUN_00519acc (_getbuf): ++_cflush; a 4 KB _malloc_crt buffer (_IOMYBUF), or the 2-byte _charbuf (_IONBF) */
+/* FUN_00519acc / YSF_005402e9 (_getbuf): ++_cflush; a 4 KB _malloc_crt buffer (_IOMYBUF), or the 2-byte _charbuf (_IONBF) */
 void crt_getbuf(crt_file *f)
 {
     ++*g_crtio.cflush;
@@ -473,7 +473,7 @@ void crt_getbuf(crt_file *f)
     f->cnt = 0;
 }
 
-/* FUN_005127ab (_filbuf): refill through _read (EOF: _IOEOF, error: _IOERR, both −1); text + FEOFLAG on a read-only
+/* FUN_005127ab / YSF_0053e1dc (_filbuf): refill through _read (EOF: _IOEOF, error: _IOERR, both −1); text + FEOFLAG on a read-only
  * stream: _IOCTRLZ; a 512-byte own buffer (after fseek) grows back to 4 KB; the first byte returned */
 int32_t crt_filbuf(crt_file *f)
 {
@@ -506,7 +506,7 @@ int32_t crt_filbuf(crt_file *f)
     return (uint8_t)*f->ptr++;
 }
 
-/* FUN_004fd4c6 (_fread_nolock_s): from the buffer, whole multiples of the buffer size straight through _read, the rest
+/* FUN_004fd4c6 / YSF_005330a8 (_fread_nolock_s): from the buffer, whole multiples of the buffer size straight through _read, the rest
  * through _filbuf; bufsize SIZE_MAX (fread) = unchecked; a too-small buffer: zero-filled, ERANGE, 0 */
 uint32_t crt_fread_nolock_s(void *buf, uint32_t bufsize, uint32_t esize, uint32_t n, crt_file *f)
 {
@@ -572,7 +572,7 @@ einval:
     return 0;
 }
 
-/* FUN_004fd6ed (fread_s) */
+/* FUN_004fd6ed / YSF_005332b2 (fread_s) */
 uint32_t crt_fread_s(void *buf, uint32_t bufsize, uint32_t esize, uint32_t n, crt_file *f)
 {
     if (esize == 0 || n == 0) return 0;
@@ -588,13 +588,13 @@ uint32_t crt_fread_s(void *buf, uint32_t bufsize, uint32_t esize, uint32_t n, cr
     return r;
 }
 
-/* FUN_004fd783 (fread): fread_s(buf, SIZE_MAX, …) — the Vorbis read callback (0x4ee070 jmp) */
+/* FUN_004fd783 / YSF_00533348 (fread): fread_s(buf, SIZE_MAX, …) — the Vorbis read callback (0x4ee070 jmp) */
 uint32_t crt_fread(void *buf, uint32_t esize, uint32_t n, crt_file *f)
 {
     return crt_fread_s(buf, 0xffffffffu, esize, n, f);
 }
 
-/* FUN_004fd8af (_ftell_nolock): the handle's position less what the buffer still holds; text mode counts each LF of
+/* FUN_004fd8af / YSF_00533474 (_ftell_nolock): the handle's position less what the buffer still holds; text mode counts each LF of
  * the buffer twice (its CR), past the end the ^Z, otherwise the CR the look-ahead consumed (FCRLF) */
 int32_t crt_ftell_nolock(crt_file *f)
 {
@@ -642,7 +642,7 @@ int32_t crt_ftell_nolock(crt_file *f)
     return filepos + (int32_t)offset;
 }
 
-/* FUN_004fda4c (ftell) — the Vorbis tell callback (0x4ee0b0 jmp) */
+/* FUN_004fda4c / YSF_00533611 (ftell) — the Vorbis tell callback (0x4ee0b0 jmp) */
 int32_t crt_ftell(crt_file *f)
 {
     if (f == NULL) {
@@ -656,7 +656,7 @@ int32_t crt_ftell(crt_file *f)
     return r;
 }
 
-/* FUN_004fd7a0 (_fseek_nolock): SEEK_CUR made absolute through _ftell_nolock, the buffer flushed / dropped, a read+write
+/* FUN_004fd7a0 / YSF_00533365 (_fseek_nolock): SEEK_CUR made absolute through _ftell_nolock, the buffer flushed / dropped, a read+write
  * stream back to neither direction, an own read buffer shrunk to 512 bytes (_filbuf grows it again) */
 int32_t crt_fseek_nolock(crt_file *f, int32_t off, int32_t whence)
 {
@@ -675,7 +675,7 @@ int32_t crt_fseek_nolock(crt_file *f, int32_t off, int32_t whence)
     return crt_lseek(crt_fileno(f), off, (uint32_t)whence) == -1 ? -1 : 0;
 }
 
-/* FUN_004fd82a (fseek) — the Vorbis seek callback (0x4ee080 → its call at 0x4ee08f) */
+/* FUN_004fd82a / YSF_005333ef (fseek) — the Vorbis seek callback (0x4ee080 → its call at 0x4ee08f) */
 int32_t crt_fseek(crt_file *f, int32_t off, int32_t whence)
 {
     if (f == NULL || (uint32_t)whence > 2) {
@@ -1110,7 +1110,7 @@ einval:
     return -1;
 }
 
-/* FUN_004f6444 (sprintf) on retail's argument area: a string FILE on the stack (_IOWRT | _IOSTRG, count 0x7fffffff),
+/* FUN_004f6444 / YSF_0052f00b (sprintf) on retail's argument area: a string FILE on the stack (_IOWRT | _IOSTRG, count 0x7fffffff),
  * _output_l, the terminating NUL (through _flsbuf only if the count ran out) */
 int32_t crt_sprintf_args(char *buf, const char *fmt, const uint32_t *args)
 {
@@ -1186,27 +1186,27 @@ fail:
     return e;
 }
 
-/* FUN_0051e3b4 (_itoa_s): negative only in radix 10 */
+/* FUN_0051e3b4 / YSF_00542060 (_itoa_s): negative only in radix 10 */
 int32_t crt_itoa_s(int32_t val, char *buf, uint32_t size, int32_t radix)
 {
     if (radix == 10 && val < 0) return crt_xtoa_s((uint32_t)val, buf, size, 10, 1);
     return crt_xtoa_s((uint32_t)val, buf, size, (uint32_t)radix, 0);
 }
 
-/* FUN_004f6966 (__cfltcvt_init): the float-conversion table, raw retail VAs (_initp_misc_cfltcvt_tab 0x502569 encodes
+/* FUN_004f6966 / YSF_0053c009 (__cfltcvt_init): the float-conversion table, raw retail VAs (_initp_misc_cfltcvt_tab 0x502569 encodes
  * them later); their rows land on crt_fltcvt.c (_fassign 0x501b84 / _fassign_l 0x501b42: scanf's side, unported and
  * unreached — PORT-DEBT(crt-fassign, stub, 0x501b42)) */
 void crt_cfltcvt_init(void)
 {
     uint32_t *t = g_crtio.cfltcvt_tab;
-    t[0] = 0x502546u;   /* _cfltcvt */
-    t[1] = 0x501bd0u;   /* _cropzeros (VC9 cmiscdat.c order) */
-    t[2] = 0x501b84u;   /* _fassign */
-    t[3] = 0x501bbdu;   /* _forcdecpt */
-    t[4] = 0x501b26u;   /* _positive */
-    t[5] = 0x502546u;   /* _cfltcvt */
-    t[6] = 0x5024beu;   /* _cfltcvt_l (output_l's [6]) */
-    t[7] = 0x501b42u;   /* _fassign_l */
-    t[8] = 0x501aa4u;   /* _cropzeros_l */
-    t[9] = 0x501a31u;   /* _forcdecpt_l */
+    t[0] = CRT_VA(0x502546u);   /* _cfltcvt */
+    t[1] = CRT_VA(0x501bd0u);   /* _cropzeros (VC9 cmiscdat.c order) */
+    t[2] = CRT_VA(0x501b84u);   /* _fassign */
+    t[3] = CRT_VA(0x501bbdu);   /* _forcdecpt */
+    t[4] = CRT_VA(0x501b26u);   /* _positive */
+    t[5] = CRT_VA(0x502546u);   /* _cfltcvt */
+    t[6] = CRT_VA(0x5024beu);   /* _cfltcvt_l (output_l's [6]) */
+    t[7] = CRT_VA(0x501b42u);   /* _fassign_l */
+    t[8] = CRT_VA(0x501aa4u);   /* _cropzeros_l */
+    t[9] = CRT_VA(0x501a31u);   /* _forcdecpt_l */
 }

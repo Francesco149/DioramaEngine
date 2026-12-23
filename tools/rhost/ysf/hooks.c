@@ -408,6 +408,24 @@ uint64_t __cdecl ysf_gate(uint32_t idx, uint32_t ret, const uint32_t *a)
 #define Y_VA(lv, va) do { _Static_assert(sizeof(lv) == 4, "a bind is one pointer"); const uint32_t v_ = (va); memcpy((void *)&(lv), &v_, 4); } while (0)
 #define Y_IAT(lv, name) do { void *p_ = iat_lookup(name); if (!p_) rh_fatal("bind: retail does not import %s", name); Y_VA(lv, A(p_)); } while (0)
 #include "port_headers.inc"
+/* the C runtime's rows and binds, shared with Ys VI (rh_msvccrt.inc): WinMain and the initializer tables are called at retail's ESP */
+static uint32_t gate_call(uint32_t to, uint32_t sp, uint32_t ecx, const uint32_t *a, int n)
+{
+    uint32_t here; __asm__ volatile("movl %%esp, %0" : "=r"(here));
+    rh_scrub_gate(sp);
+    const uint32_t esp = sp - 4u * (uint32_t)n;
+    for (int i = 0; i < n; i++) G32(esp + 4u * (uint32_t)i) = a[i];
+    memset(&ysf_go, 0, sizeof ysf_go);
+    ysf_go.r[1] = ecx; ysf_go.esp = esp; ysf_go.to = to;
+    const uint32_t old = ysf_hook_top;
+    if (here >= HOOK_LO && here < HOOK_TOP) ysf_hook_top = (here - 512) & ~15u;
+    if (ysf_hostn >= 64) rh_fatal("gates nested deeper than 64");
+    RH_GATE_NOTE(to);
+    ysf_gate_go();
+    ysf_hook_top = old;
+    return ysf_go.oeax;
+}
+#include "rh_msvccrt.inc"
 #include "port_gates.inc"     /* the stubs, G[], g_gate_n[] */
 #include "port_run.inc"       /* one run function per row */
 static hook_t H[] = {
