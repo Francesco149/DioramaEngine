@@ -390,6 +390,8 @@ It must say *the play ends as the pure run*; if it says the farm's game files ch
 - A jump into the middle of another case's test: `cmp eax, 32h; jmp 4fdb84` lands on that case's `jb`, `symdis.py` prints the other case's constant (90 for 50). List the targets that lie behind a `cmp` before you believe a shared tail.
 - **Every behaviour of the projectile in 25 seconds** (as the subs above): leg-08's spring 0x302b1740 made a sub-17 at frame 3000 (all fields, then + 0x10 = 0x110013), its effect one of the looping 0x300a9b60 + 0x1e0 i
   (+0x194 := 0x1ff0000), its owner the townsman 0x30003aa0. One behaviour a play, 300 frames: an effect that has ended frees the object, and what is made next in its place takes the pokes.
+  With the seventh boss alive (34 .. 37): `ta-bosses`, frame 55002, his live shots 0x302b52a0, 0x302bc240, 0x302be5e0, 0x302b4200 (keep their effects), the ball's owner his part 0x302c1a20, homing (f18 = 6.28, i17 = 1).
+  Dumps of the pure plays show the ball struck by the player, by the boss, and the tenth stroke's blow. Altered calls do not get there: their sampled calls lie before his fight, and 36 without him faults in retail.
 - `g_imgtex` lies one image further on for the flare (38, Ys VI 37): `IMGTEX_FLARE` in `rgoxx.h`; the fan's puffs 29.
 - IDA prints `NAN` for **any** NaN pattern stored as a dword: 0xffffffff *and* 0xff808080 (a dimmed row). Look at the `mov` before writing WHITE. `off_559AAC` with `v1[i]` is the table itself, not a pointer to one.
 - An update that takes the input slot by value: `"args": [], "nstk": 14, "call": "f(*(const ginput *)&f->a[0], (int32_t *)f->a[13])"`. A gate to such a function fails in `P check` when it reads fewer dwords than
