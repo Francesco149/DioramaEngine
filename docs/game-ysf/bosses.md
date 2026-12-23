@@ -66,6 +66,8 @@ Story "loss": Garland at `S_5699` cannot be won [A][G].
 
 ## 8 Gildias `S_4599`
 - Terra tackle a leg → he falls → sword/Boost the face. Repeat.
+- [RD leg-27] Normal: HP 3000; beaten at Lv 29 (HP 227, gear Max). Grab-and-throw puts Adol far above the arena and hurts on
+  landing. Kill gives ~16 k EXP.
 - Bite; breath traps in ice (double jump out before the tail); wing gust + ice (jump); stomp ice lines.
 - Mid HP: dive with falling ice (double jump then Terra toward a leg [G]). Low (~600 [G], 1/3 [J]): grab from the air →
   run / double jump; Ventus at the dive dodges [J].

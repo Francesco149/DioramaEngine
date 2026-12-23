@@ -47,7 +47,7 @@ Remap: `config_dx9.exe`; `config.ini` keys `Assign{KEY_*}`. Mouse/pad tables exi
 - Keyboard only. Options worth setting early: dash auto (`AlwaysDashOK`) once Brocia Serum is used [A][G].
 - Deep falls cost time: F1 No-Fall where a leg says so [A] (changes state; keep it off in traces meant to exercise falls).
 
-## Handover (2026-12-23, after leg-25): where the next leg starts
+## Handover (2026-12-23, after leg-27): where the next leg starts
 Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs chain by `end:`; the side ones branch off a leg.
 | scenario | from | what / ends with |
 |---|---|---|
@@ -74,6 +74,8 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | leg-23 | leg-22 | `S_4006`..`S_4009`, `S_4504`, **Terra Bracelet** (`S_4505`), cracked wall, save room's chest; save **No.34** (`S_4505` "Within", map 148), Lv 27 |
 | leg-24 | leg-22 | the same movie, then `S_4508` → `S_4509` → **Stone Shoes** (`S_4510`, worn), warp back; save **No.35** ("Within"), Lv 28 |
 | leg-25 | leg-24 | `S_4511`, `S_4512`, into `S_4513`, warp back; save **No.36** ("Within"): HP 221, gold 6995, Raval 13 |
+| leg-26 | leg-25 | `S_4513` (snipe farm on the way) → `S_4514` monument, Lv 29; save **No.37** ("Icebound Cave"): HP 227 |
+| **leg-27** | leg-26 | camp pages (accessory, monster book, manual), **Gildias beaten** (Lv 30), cave-in, cabin, warp home; save **No.38** (town road, map 36): HP 233, gold 9501, Raval 13 |
 | ta-ligaty | fresh + clear flags | Time Attack Ligaty (Lv 26), beaten |
 | ta-bosses | fresh + clear flags | Time Attack Death Faleon, Gildias, Schultiger, Zirduros, Chester 2, Dularn 2, Garland, Galbalan (Nightmare too) |
 | title-difficulty | fresh + clear flags | New Game Cancel, Inferno, Return to Title, Easy |
@@ -83,21 +85,29 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | focus-lost | leg-03 (shop's inputs) | three focus losses (title, field, shop): ysnd_pause 0x5144d0 |
 | quit-title-fps1 | quit-title's inputs | ShowFPS=1: 0x41d1b0 |
 
-**Next: leg-26.** `ld R 35` = No.36 (page 5, row 3; `sv R 4` next). Goal: `S_4514` "Ice Caves" monument, then boss 8
-Gildias (`S_4599`, Terra; rec Lv 32, now 28: 6.6 k EXP to 29, so farm on the way; gold 6995 buys no Banded piece yet).
-Way [RD leg-25], map ids `S_4006`..`4009` = 137..140, `S_4504` 147, `4505` 148, `4508`..`4513` = 151..156:
-- "Within" → exit 3 (warps to x 130) → **fight the landing at once** (M530 + M310, `rd fight --radius 30 --magic`) → the
-  opened tunnel at (101.8, 25): raw `{pad(101.9 - px, pz - 40)}*60` (`rd go` says no path past a broken wall) → `S_4508`.
-- `S_4508` → `S_4511`: `rd go exit 2 --plan` + `wps`; the last stretch by one `rd search` (goal `map == 154`, hp >= 120).
-- `S_4511`: fine waypoints up to the floor-8 shelf (-4.5, 17), double jump + whirl east to floor 12, over the gap at
-  x 37-41, over the closed M310 at (45, 20), then `wps` down the far side (all at no HP cost); exit 1 at the bottom.
-- `S_4512`: long `rd search` legs to (-48, 1), charged glide west from (-52, 2) (`gl R -75 2 20`), search to exit 1.
-- `S_4513` (156), **open**: `rd go --plan` finds no path; the first shelf's east edge is walled (x 6.5), the shaft has
-  stacked floors down to -74 (go west / down first), exit 1 → 157 at x 31..37, y -35..-14. Chests TAKARA_00, box001.
-- Stone Shoes side: `S_4509` was entered by falling from `S_4508` (its exit 3, the pit under x 12..100), not by exit 1.
-Left behind: M870 (maps 134 / 135), chest box001 of `S_4503`, two of `S_4004`, `S_4502`, Topaz (not seen as an item),
-the chests of `S_4508` / `S_4511` / `S_4512`, loop `S_4506` / `S_4507`, Anya's game, Hugo / Antonio talk. Gear: Broad
-Sword, Large Shield, Plate Mail all Max; next tier Banded (16-24 k gold).
+**Next: leg-28.** `ld R 37` = No.38 (page 5, row 5; `sv R 6` next). Walkthrough leg 11: warp state is town road `S_1000`:
+Gardner, the town fight, Mayor's Study, then `S_1004` → `S_5000`.. to Death Faleon (rec Lv 34, now 30; 1.2 k EXP to 31).
+Banded pieces (16-24 k) still out of reach (gold 9501).
+**Before the first run: `DE_ED=ysf python3 tools/farm/farm.py build`.** `rd` uses whatever `build/rhost-ysf/rhost.exe` lies
+there: one older than the last merges replayed leg-26's inputs differently in pure retail (one RNG call at a fight frame,
+then everything), so `rd gate` passed and `corpus --check` failed. Same result on four builds made after the merges; cause
+not attributed (retail reading memory the binary's layout reaches is a guess).
+**`S_4513` (156) [RD leg-26]** is a side-view shaft at z -16, floors stacked from y 0 to -74; exit 1 (map 157) at x 34,
+y -33. In from 155: kill the M530 / M370 with Ignis, climb by the eastern floor (y -70 → -64 → -57 → -48 → -40), end with one
+search `map == 157`. From 157 you arrive next to the exit. ~470 EXP a kill, ~18 foes, monument next door: the best farm so far.
+**Sniping** (`rd search` per foe: goal its hp `f32(ADDR+0xd8) <= 0`, avoid any hp loss, `C` shots in the actions) kills
+M530 / M370 at no cost with 33 HP left. ADDR = the first column of `rd map R actors`. Ignis MP refills in < 600 frames.
+**Gildias (`S_4599`, map 159) [RD leg-27]**: beaten at Lv 29, HP 227, gear Max, Terra. HP 3000 = `f32(0x300950f0+0xd8)`
+(pool 5). Repeated searches "boss −300, lose ≤ 40" with `pad` toward its (+0x50, +0x58), `C`, `C*30`, sword strings and
+moves: ~25 calls, ~22 k frames. Its grab throws Adol to py 500 (not a bug; idling after it can be fatal: rewind). Do not
+idle in the fight. Kill: Lv 30, +16 k EXP. After it: walk down to (0, -3), Terra C at the cave-in (-5, 1) → scenes → cabin
+(map 33) → Wing (cursor starts on Redmont; monument "Bridge").
+The climb to `S_4514` (legs 25-26): from `S_4505` exit 3, tunnel jump north at (101.9, 32) → `S_4508`..`S_4512` as
+`git show` of leg-26's trace replays; `rd go exit N --plan` + `wps` works everywhere but broken walls and `S_4513`.
+Left behind: M870 (maps 134 / 135), chests of `S_4503`, `S_4004`, `S_4508` / `S_4511` / `S_4512` / `S_4513` (TAKARA_00 at
+(-52.6, -6), box001 at (4.8, -60)), `S_4502`, loop `S_4506` / `S_4507`, Anya's game, Hugo / Antonio talk, the smith's page
+(0x4dc550: no play opens it; the shop window's state 4 / 5).
+
 **Climbing [RD leg-21].** `rd go` takes double jumps itself (rise 5.8, plain 2.95). Where foes kill on the way: `rd go R exit N
 --plan` prints the way as waypoints, `wps R LOSS x,z,y ..` (ysf.sh) searches each without damage (S_4004: 20 legs, 0 HP).
 Spike pits (floor below the start) can sit on a planned way (S_4503): search to the far side first. A level up heals fully.
