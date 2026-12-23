@@ -1,9 +1,12 @@
 # Collision (`.yco`): the `__S` / `__W` / `__C` sets
 
-> **Status:** every field cites the port function that reads it (ported, rhost-verified; `docs/port-ledger.md`).  \
-> **Last verified:** 2026-11-29 over all 594 `.yco` entries of the shipped archives (`python3 tools/formats/yco.py
-> --check`, results §5).  \
-> **Lead:** `../ys-rendering/docs/FORMAT_SPECS.md` §3.1 — its set meanings, triangle tail and tree are wrong (§6).
+Checked 2026-12-23: `tools/formats/yco.py --check` over every `.yco` of both games (594, 585); header and triangle block
+against `col_parse` `0x4eb110`'s pseudocode. Open: what the queries and their callers do with a hit rests on the port.
+
+A map's or object's collision: a triangle list and an octree over it. Three sets per model: actors' walls and floors
+(`__C`), the surface shadows and effects fall on (`__S`), water (`__W`). Loaded with the model that names them.
+
+**Lead:** `../ys-rendering/docs/FORMAT_SPECS.md` §3.1 — its set meanings, triangle tail and tree are wrong (§6).
 
 ## 1. Who loads which set
 
@@ -113,8 +116,12 @@ all. Max depth 8, max leaf 770 triangles; every triangle is in some leaf; no ind
 Outliers: 206 degenerate triangles (zero area; `__C` 12 files, `__S` 8); 1 normal off its corners' cross product
 (one `__C` file); 2,223 leaf triangles lie outside their leaf's box by more than 1e-3 (27 files) — a cast then misses
 them where they stick out. +0x44 ≠ the highest corner y beyond 1e-4: none. Kinds in `__C`: 1 × 297,940, 2 × 53,467,
-9 × 33,348, 6 × 15,546, 0 × 8,984, 7, 8, 5, 10..14 rarer; `__S` / `__W`: 0 only. Colours: read only from `__S` triangles (`__C` / `__W`
+9 × 33,348, 6 × 15,546, 0 × 8,984, 7, 8, 5, 3, 4, 10..14 rarer; `__S` / `__W`: 0 only. Colours: read only from `__S` triangles (`__C` / `__W`
 colours are unread); `__S` 40 % neutral.
+
+**Felghana** (`DIORAMA_GAME=<its dir>`): 585 files, all parse (268 `__S`, 30 `__W`, 287 `__C`; 2,404,624 triangles; max leaf
+255), same header values. Difference: leaf lists hold triangles far outside the leaf's box, in y only (534,257 of
+2,633,739 references in `__C`); every `__C` triangle is still in a leaf it meets. 440 degenerate, 4 normals off.
 
 ## 6. Against ys-rendering
 
