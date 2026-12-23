@@ -43,7 +43,8 @@ End saves: `tests/scenarios/_saves/<digest>/` (gitignored).
 
 ## Hosts (`RD_HOST`, fixed per run at `rd new`)
 
-- `win` (default): `ssh $RHOST_WIN` (rd's default `win-wifi`). Sessions start in session 0 through WMI
+- `farm` (default): wine on ampere, headless, the reference machine's glyphs: same state hashes as Windows (`tools/rhost/README.md` §Target farm).
+- `win` (only when asked for: `RD_HOST=win` or `RHOST_TARGET=win`): `ssh $RHOST_WIN` (rd's default `win-wifi`). Sessions start in session 0 through WMI
   `Win32_Process.Create` (outside sshd's job; headless needs no desktop), admitted by `Global\de-rhost-admit` +
   `queue\procs.txt` (cap, default 12 de-rhost processes) + ≥ 1.5 GB free RAM + ≤ `RD_WIN_MAX_SESSIONS` (8) rd sessions;
   refused under 20 GB free on C: (`DISK LOW`, exit 5). The port is forwarded by `ssh -L`; the forward lives exactly as long

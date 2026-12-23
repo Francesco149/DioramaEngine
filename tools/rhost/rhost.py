@@ -66,8 +66,8 @@ LOCAL_RUNS = os.environ.get("RHOST_RUNS", os.path.join(EPHE, "rhost-runs"))
 IDA_DIR = os.environ.get("DIORAMA_IDA_LOCAL", os.path.join(EPHE, "decompiled-ida"))
 WIN = os.environ.get("RHOST_WIN", "win")
 # where runs go: "win" = the Windows box (real device unless --headless) | "farm" = tools/farm (wine, always --headless);
-# --target / RHOST_TARGET
-TARGET = os.environ.get("RHOST_TARGET", "win")
+# --target / RHOST_TARGET; without them the farm, and Windows for what only it can do (WIN_ONLY, below)
+TARGET = os.environ.get("RHOST_TARGET", "farm")
 WROOT = "C:\\de-rhost"
 WEXE = os.environ.get("RHOST_WEXE", "de-rhost.exe")   # distinct process name from the siblings' rhost/oss-rhost
 # (RHOST_WEXE: another name in C:\de-rhost\bin, so a parallel worktree's build does not replace the staged one)
@@ -1650,7 +1650,7 @@ def main():
         p.add_argument("--show", action="store_true")
         p.add_argument("--d3d", action="store_true", help="capture the D3D call stream (d3d_stream.txt; det compares it)")
         p.add_argument("-j", "--jobs", type=int, help="runs at once (default 6; farm: 8 of its 10 global slots)")
-        p.add_argument("--target", choices=("win", "farm"), help="where the runs go (default $RHOST_TARGET, else win)")
+        p.add_argument("--target", choices=("win", "farm"), help="where the runs go (default $RHOST_TARGET, else farm; record: win)")
         p.add_argument("--extra")
         p.add_argument("--fetch", action="append", metavar="FILE", help="also fetch this run-dir file (glob ok; repeatable)")
     sub.add_parser("build").set_defaults(fn=cmd_build)
@@ -1709,10 +1709,11 @@ def main():
     common(p); p.set_defaults(fn=cmd_record)
     a = ap.parse_args()
     global TARGET
-    TARGET = getattr(a, "target", None) or TARGET
+    win_only = a.fn in (cmd_record, cmd_port, cmd_standalone_play, cmd_glyphs)   # WIN_ONLY: the desktop, the reference's fonts
+    TARGET = getattr(a, "target", None) or os.environ.get("RHOST_TARGET") or ("win" if win_only else "farm")
     if TARGET not in ("win", "farm"):
         raise SystemExit(f"RHOST_TARGET={TARGET}: win | farm")
-    if TARGET == "farm" and a.fn in (cmd_record, cmd_port, cmd_standalone_play):
+    if TARGET == "farm" and win_only:
         raise SystemExit(f"{a.cmd}: needs the Windows desktop (--target win)")
     if not hasattr(a, "jobs"):
         a.jobs = 1
