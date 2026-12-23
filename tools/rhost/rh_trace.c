@@ -229,8 +229,8 @@ void rh_trace_init(void)
         if (fr && pk) {
             uint32_t frame = strtoul(strchr(fr + 7, ':') + 1, NULL, 0), va = 0;
             char vs[24] = "";
-            if (sscanf(pk + 6, " : \"%x=%23[0-9a-fxA-F-]\"", &va, vs) != 2 || va < 0x557000u || va >= 0x5e8940u || (va & 3))
-                rh_fatal("trace line %d: poke wants \"VA=V\" (a dword of retail's .data)", ln);
+            if (sscanf(pk + 6, " : \"%x=%23[0-9a-fxA-F-]\"", &va, vs) != 2 || ((va < 0x557000u || va >= 0x5e8940u) && (va < 0x30000000u || va >= 0x34000000u)) || (va & 3))
+                rh_fatal("trace line %d: poke wants \"VA=V\" (a dword of retail's .data, or of the heap arena)", ln);
             if (g_kn && frame < g_ke[g_kn - 1].frame) rh_fatal("trace line %d: poke frame %u goes backwards", ln, frame);
             if (g_kn == g_kcap) { g_kcap = g_kcap ? g_kcap * 2 : 8; g_ke = realloc(g_ke, g_kcap * sizeof *g_ke); }
             g_ke[g_kn].frame = frame; g_ke[g_kn].va = va; g_ke[g_kn].v = (uint32_t)strtol(vs, NULL, 0); g_kn++;
