@@ -103,8 +103,12 @@ typedef struct gmotobj_calls {            /* one per retail call site (rhost: re
                                            * − it = the ESP before the site's argument pushes) */
     void (*aim_setup)(gxx *x, const gmo_aim_spec *s);   /* 0x404673 → 0x4b0680 (glocus.c xx_aim_setup; thiscall, retn 4: sub
                                            * 11; 0x4044c0's frame 0x50, its entry 8 below) */
+#ifdef DE_GAME_YSF
+    void *(*tie_setup)(gxx *x, struct gplayer *const *owner);   /* 0x4047b9 → 0x4f3140 (xx_wade_setup) */
+#else
     void (*tie_setup)(gxx *x, struct gplayer *const *owner);   /* 0x40454c → 0x4ae810 (gxxnew.c xx_wade_setup; thiscall, retn 4: sub 12 of *owner;
                                            * 0x50) */
+#endif
     /* ported, with gates of their own (default: the port; rhost gives each its callee's entry context) */
     void *(*fx_orbit)(int32_t id, const float *pos, const float *rot, const float *scale, int32_t under, int32_t side, const void *stats,
                       float h, float i, int32_t j, int32_t k, int32_t l);   /* 0x403da9 → 0x429a20 (fx_spawn; 0x403ca0's frame 0x44) */

@@ -14,6 +14,7 @@
   "ps_update": {"va": "0x414b10", "args": []}
  },
  "binds": {
+  "g_ygstats_calls.ach_get": "port:platform_ach_get", "g_ygstats_calls.ach_level": "port:yach_level",
   "g_ygstats_calls.popup_new": "port:popup_new",
   "g_ygstats_calls.popup_set": "port:ypopup_set",
   "g_ygstats_calls.fx_alloc": "port:yfx_alloc",
@@ -48,10 +49,6 @@
   "g_ygstats.diff_k": "0x55aa28",
   "g_ygstats.diff_k0": "0x55ba68",
   "g_ygstats.kind_recs": "0x5945f8"
- },
- "gates": {
-  "g_ygstats_calls.ach_get": {"site": "0x4141b5", "in": "0x414170", "off": "8:0x8", "to": "0x502560", "args": ["s0", "s1"]},
-  "g_ygstats_calls.ach_level": {"site": "0x414c6a", "in": "0x414b10", "off": "64:0x104", "to": "0x503600", "args": ["esi"]}
  },
  "calls": {
   "0x4141d2": "as 0x4141b5, the next name: the same member",

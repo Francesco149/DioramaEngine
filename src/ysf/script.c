@@ -532,7 +532,7 @@ void yscript_run(gscr *s)
         case 247: K.items3(G.gems, 10, 49, 10, 2, 1, 0, &FL(0), 1.0f, 0.45f, 0.02f, 0.09f, 0.04f, 0.09f, -PI_F, PI_F, 0); continue;
         case 248: K.blood(&FL(0), 5, 0xff550a00u, 24, 1.3f, 1.8f, 1.25f, 1, 0); continue;
         case 249: s->reg = (random_u32() >> 17) % 100u < (uint32_t)d[0]; continue;
-        case 250: if ((x = xx_make())) { uint32_t r[11]; memcpy(r, d, sizeof r); K.xx_climb(x, r); } continue;
+        case 250: if ((x = xx_make())) { float r[11]; memcpy(r, d, sizeof r); K.xx_climb(x, r); } continue;
         case 251: if ((x = xx_make())) K.xx_wakes(x); continue;
         case 252: ycheckpoint(); continue;
         case 253: ysm_anim(STR(0), (uint32_t)d[1], d[2], d[3]); continue;
@@ -540,7 +540,7 @@ void yscript_run(gscr *s)
         case 255: ysa_3a4(d[0], FL(1)); continue;
         case 256: {
             if (!(x = xx_make())) continue;
-            uint32_t r[11];
+            float r[11];
             memcpy(r, d + 3, 32);
             memcpy(r + 8, d, 12);
             K.xx_s24(x, r);
@@ -551,8 +551,10 @@ void yscript_run(gscr *s)
         case 260: WAIT((int32_t)pacer_elapsed_ms() >= d[0]);
         case 261: {
             if (!(x = xx_make())) continue;
-            uint32_t r[9] = { (uint32_t)d[0], (uint32_t)d[1], (uint32_t)d[2], (uint32_t)d[3], (uint32_t)d[4], (uint32_t)d[5], 0, (uint32_t)d[6], 1 };
-            K.xx_flare(x, r);
+            gxx_flare_spec r = { .frames = (uint32_t)d[6], .occl = 1 };
+            memcpy(r.pos, d, 12);
+            memcpy(r.vel, d + 3, 12);
+            K.xx_flare(x, &r);
             continue;
         }
         case 262: s->reg = ysm_in_box(STR(0), FL(1), FL(2), FL(3), FL(4), FL(5), FL(6)); continue;

@@ -28,6 +28,7 @@
   "yta_next": {"va": "0x4e2420", "args": []}
  },
  "binds": {
+  "g_ytam_calls.ach_rush": "port:yach_rush",
   "g_gwndtext.paused": "0x59373b",
   "g_gwndtext.whole": "0x594761",
   "g_gwndtext.follow": "0x594760",
@@ -109,7 +110,6 @@
   "g_ytam_calls.lb_story": {"site": "0x4dfcba", "in": "0x4dfa10", "off": "64:0x80", "to": "0x506340", "args": ["s0"]},
   "g_ytam_calls.lb_page": {"site": "0x4e1044", "in": "0x4e0b80", "off": "0x528", "to": "0x506710", "args": ["edi", "s0"]},
   "g_ytam_calls.persona": {"site": "0x4e1809", "in": "0x4e0b80", "off": "0x528", "to": "arg0.vt+0x1c", "args": ["ecx", "s0", "s1"]},
-  "g_ytam_calls.ach_rush": {"site": "0x4e23ac", "in": "0x4e23a0", "off": "0xc", "to": "0x503af0", "args": []},
   "g_ytam_calls.lb_stage": {"site": "0x4e2379", "in": "0x4e2320", "off": "0xc", "to": "0x506520", "args": ["s0", "s1"]},
   "g_ytam_calls.lb_run": {"site": "0x4e23fb", "in": "0x4e23a0", "off": "0xc", "to": "0x5065f0", "args": ["s0", "s1"]}
  },

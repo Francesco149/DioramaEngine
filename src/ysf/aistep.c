@@ -202,7 +202,7 @@ static void drops(const gplayer *a, const gplayer *t, const yrec *rec, const flo
         const float q = xf32(((long double)u + 1.0 + c) * w);
         if (!(q > (long double)m)) continue;
         const int32_t id = rec->drop[i];
-        C->pickups(at, 1, &id, 1, 0, 0, 0);
+        C->pickups(&id, 1, 1, at, 0, 0, 0);
     }
     if (g_ps->unk_1394) return;
     for (int i = 0; i < 3; i++) {

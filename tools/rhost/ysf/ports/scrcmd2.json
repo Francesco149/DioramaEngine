@@ -52,6 +52,7 @@
   "sky_new": {"va": "0x4be5b0", "args": ["s0"], "pops": 4}
  },
  "binds": {
+  "g_ycmd_calls.pickups": "port:xx_pickups",
   "g_ycmd_calls.sub9_setup": "port:xx_sub9_setup",
   "g_ycmd_calls.xx_held": "port:xx_sprite_setup", "g_ycmd_calls.img_fmt": "port:yimg_kind", "g_ycmd_calls.pic_setup": "port:yxx_pic_setup",
   "g_ycmd_calls.sky_layer": "port:ysky_layers",
@@ -80,9 +81,6 @@
   "g_ycmd.pic_hold": "0x5c1f90",
   "g_ycmd.v2_tex": "0x594e78",
   "g_ycmd.v2_names": "0x558b48"
- },
- "gates": {
-  "g_ycmd_calls.pickups": {"site": "0x4bc683", "in": "0x4bc630", "off": "0xc", "to": "0x4e56e0", "args": ["s0", "edx", "s1", "ecx", "s2", "s3", "s4"]}
  },
  "calls": {
   "0x4bd63e": "a window's class (its vtable's first): gobj_cls reads the byte it returns",

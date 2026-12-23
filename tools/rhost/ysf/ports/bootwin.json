@@ -3,7 +3,10 @@
  "sources": ["gsstp", "gbolt", "ysf/bootwin"],
  "needs": ["gboot", "gpath"],
  "headers": ["gboot.h", "gsstp.h", "gbolt.h", "gpath.h", "ysf/bootwin.h", "ysf/xform.h"],
+ "init": ["Y_VA(g_gsstp_calls.ws_recv, G32(0x551338u))", "Y_VA(g_gsstp_calls.ws_send, G32(0x55133cu))", "Y_VA(g_gsstp_calls.ws_close, G32(0x551340u))", "Y_VA(g_gsstp_calls.ws_startup, G32(0x551344u))", "Y_VA(g_gsstp_calls.ws_cleanup, G32(0x551348u))", "Y_VA(g_gsstp_calls.ws_connect, G32(0x55134cu))", "Y_VA(g_gsstp_calls.ws_socket, G32(0x551350u))", "Y_VA(g_gsstp_calls.ws_shutdown, G32(0x551354u))", "Y_VA(g_gsstp_calls.ws_gethost, G32(0x551358u))", "Y_VA(g_gsstp_calls.ws_inet_addr, G32(0x55135cu))", "Y_VA(g_gsstp_calls.ws_htons, G32(0x551360u))"],
  "functions": {
+  "sstp_send": {"va": "0x507190", "args": ["s0"], "no_shadow": "a socket"},
+  "sstp_post": {"va": "0x506ef0", "args": [], "nstk": 1, "call": "sstp_post(\"127.0.0.1\", 9801, \"Ysf_win\", (const char *)f->a[0], \"\")", "no_shadow": "a socket"},
   "ysteam_ctx": {"va": "0x4059d0", "args": []},
   "ynet_state": {"va": "0x4059f0", "args": ["eax"], "not_results": {"ebx": "0x405a50 and 0x4059f0 never touch ebx: the caller's own"}},
   "cmdline_parse": {"va": "0x405a50", "args": [], "not_results": {"ebx": "0x405a50 and 0x4059f0 never touch ebx: the caller's own"}},

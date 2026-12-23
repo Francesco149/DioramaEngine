@@ -52,7 +52,7 @@ typedef struct yapp_refs {
 } yapp_refs;
 extern yapp_refs g_yapp;
 typedef struct yapp_calls {
-    void (*platform)(void);                                                        /* 0x407b00 -> 0x407770 the platform's start */
+    uint8_t (*platform)(void);                                                       /* 0x407b00 -> 0x407770 the platform's start */
     void (*galaxy_clear)(void);                                                    /* 0x4084d8 -> 0x504870 its listeners */
     HRESULT (WINAPI *co_init)(LPVOID r);
     void (WINAPI *co_uninit)(void);

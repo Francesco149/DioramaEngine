@@ -34,6 +34,7 @@
   "ymot_locus": {"va": "0x435be0", "args": [], "nstk": 1, "pops": 4, "call": "ymot_locus(0, (gplayer *)f->a[0], (const int32_t *)f->in.esi)"}
  },
  "binds": {
+  "g_ypl_calls.ach_spot": "port:yach_spot", "g_ypl_calls.ach_level": "port:yach_level",
   "g_ypl_calls.pickup": "port:yxx_s37_setup",
   "g_ypl_calls.items": "port:xx_items",
   "g_ypl_calls.blood": "port:yxx_blood",
@@ -96,9 +97,5 @@
   "0x4326d4": "the draw, through state 0's gate (g_yai_calls.draw)",
   "0x433927": "the class number's virtual getter, the same for every class: +0x10 read",
   "0x4339bb": "the kill count's (platform): g_ydmg_calls.kill_mark, damage's gate; an alloca frame has no fixed depth"
- },
- "gates": {
-  "g_ypl_calls.ach_spot": {"site": "0x4328ff", "in": "0x432830", "off": "0x5c", "to": "0x503ad0", "args": []},
-  "g_ypl_calls.ach_level": {"site": "0x436fda", "in": "0x435e80", "off": "8:0x6c", "to": "0x503600", "args": ["esi"]}
  }
 }

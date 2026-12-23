@@ -10,6 +10,11 @@
   "yscript_run": {"va": "0x4b63c0", "args": ["s0"], "pops": 4, "no_shadow": "it opens windows (gdi_real), loads maps and music: the hybrid proves it", "call": "({ uint16_t cw; yscript_run((gscr *)f->a[0]); __asm__ volatile(\"fnstcw %0\" : \"=m\"(cw)); memcpy(f->in.fpu, &cw, 2); })"}
  },
  "binds": {
+  "g_ysvm_calls.ach_anya": "port:yach_unlock", "g_ysvm_calls.ach_pikkard": "port:yach_unlock", "g_ysvm_calls.ach_ring": "port:yach_unlock",
+  "g_ysvm_calls.ach_berhardt": "port:yach_unlock", "g_ysvm_calls.ach_black": "port:yach_unlock", "g_ysvm_calls.ach_galbalan": "port:yach_unlock",
+  "g_ysvm_calls.ach_chris": "port:yach_chris", "g_ysvm_calls.ach_elena": "port:yach_elena", "g_ysvm_calls.ach_jewels": "port:yach_jewels",
+  "g_ysvm_calls.ach_kills": "port:yach_kills", "g_ysvm_calls.xx_climb": "port:xx_climb_setup", "g_ysvm_calls.xx_wakes": "port:xx_wakes_setup",
+  "g_ysvm_calls.xx_s24": "port:xx_s24_setup", "g_ysvm_calls.xx_flare": "port:xx_flare_setup",
   "g_ysvm_calls.xx_shade": "port:xx_shade_setup", "g_ysvm_calls.xx_s26": "port:xx_mirror_setup", "g_ysvm_calls.xx_283": "port:xx_ripples_setup",
   "g_ysvm_calls.xx_298": "port:yxx_s37_setup",
   "g_ysvm_calls.xx_293": "port:yxx_s36_setup",
@@ -79,22 +84,6 @@
   "g_ysvm_calls.op_delete": "0x52f0b2",
   "g_ysvm_calls.op_delete_arr": "0x52efaf"
  },
- "gates": {
-  "g_ysvm_calls.ach_anya": {"site": "0x4b843f", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x502900", "args": ["s0"]},
-  "g_ysvm_calls.ach_pikkard": {"site": "0x4b8497", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x502900", "args": ["s0"]},
-  "g_ysvm_calls.ach_ring": {"site": "0x4b84ef", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x502900", "args": ["s0"]},
-  "g_ysvm_calls.ach_berhardt": {"site": "0x4b8547", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x502900", "args": ["s0"]},
-  "g_ysvm_calls.ach_black": {"site": "0x4b859f", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x502900", "args": ["s0"]},
-  "g_ysvm_calls.ach_galbalan": {"site": "0x4b86c1", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x502900", "args": ["s0"]},
-  "g_ysvm_calls.ach_chris": {"site": "0x4b85e1", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x502ea0", "args": []},
-  "g_ysvm_calls.ach_elena": {"site": "0x4b8620", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x503050", "args": []},
-  "g_ysvm_calls.ach_jewels": {"site": "0x4b8709", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x5037a0", "args": []},
-  "g_ysvm_calls.ach_kills": {"site": "0x4b97e4", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x502980", "args": []},
-  "g_ysvm_calls.xx_climb": {"site": "0x4b7fe3", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x4ee970", "args": ["eax", "edx"]},
-  "g_ysvm_calls.xx_wakes": {"site": "0x4b8024", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x4eede0", "args": ["esi"]},
-  "g_ysvm_calls.xx_s24": {"site": "0x4b8122", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x4ef170", "args": ["eax", "edx"]},
-  "g_ysvm_calls.xx_flare": {"site": "0x4b8272", "in": "0x4b63c0", "off": "8:0x413c", "to": "0x4ea5f0", "args": ["eax", "ecx"]}
-     },
  "calls": {
   "0x4b6b43": "a window's class (its vtable's first): gobj_cls reads the byte it returns",
   "0x4b6ba5": "as 0x4b6b43",

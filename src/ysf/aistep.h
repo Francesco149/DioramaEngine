@@ -18,7 +18,7 @@ extern yaistep_refs g_yaistep;
 
 typedef struct yaistep_calls {            /* the unported callees */
     void (*burst)(const float *at, float yaw, float a, float b, float c);          /* 0x4edd50 */
-    void (*pickups)(const float *at, int32_t n, const int32_t *ids, uint32_t count, int32_t a, int32_t b, int32_t c);   /* 0x4e56e0 */
+    void (*pickups)(const int32_t *ids, uint32_t n, uint32_t count, const float *at, int32_t spin, int32_t c, int32_t d);   /* 0x4e56e0 */
     void (*items)(const int32_t *ids, uint32_t n, int32_t base, uint32_t count, int32_t step, int32_t life, int32_t bits, const float *at,
                   float size, float spin, float sp_lo, float sp_hi, float vy_lo, float vy_hi, float a_lo, float a_hi, uint32_t rgb);   /* 0x4e52e0 */
     void (*blood_dead)(const float *at, int32_t a, uint32_t rgb, int32_t n, float b, float c, float d, int32_t e, int32_t f);   /* 0x4ea160 */

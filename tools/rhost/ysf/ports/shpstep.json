@@ -25,6 +25,7 @@
   "ysh_ask_step": {"va": "0x4dcd30", "args": [], "nstk": 15, "pops": 60, "call": "ysh_ask_step(*(const ginput *)&f->a[0], (int32_t *)f->a[13], (const float *)f->a[14])"}
  },
  "binds": {
+  "g_ysh_calls.forged": "port:yach_forged",
   "g_ysh.seq": "0x6066b0",
   "g_ysh.vt": "0x55f4f8",
   "g_ysh.wheel_wait": "0x606668",
@@ -44,8 +45,5 @@
   "g_ysh.follow": "0x594760",
   "g_ysh.cb_draw": "0x4d9010"
  },
- "not_addresses": {"0x404040": "a dark grey the pieces are lit by"},
- "gates": {
-  "g_ysh_calls.forged": {"site": "0x4dd26a", "in": "0x4dcd30", "off": "0x48", "to": "0x5038b0", "args": []}
- }
+ "not_addresses": {"0x404040": "a dark grey the pieces are lit by"}
 }

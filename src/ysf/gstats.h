@@ -26,7 +26,7 @@ typedef struct ygstats_refs {
 extern ygstats_refs g_ygstats;
 
 typedef struct ygstats_calls {            /* the unported callees */
-    int32_t (*ach_get)(const char *name, uint8_t *got);                            /* 0x502560 */
+    uint8_t (*ach_get)(const char *name, uint8_t *got);                            /* 0x502560 */
     void (*ach_level)(int32_t level);                                              /* 0x503600 */
     void *(*popup_new)(void *o);                                                   /* 0x4b5680 */
     void (*popup_set)(void *o, const char *s, uint32_t rgb, float scale);          /* 0x4b57b0 */

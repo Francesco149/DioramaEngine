@@ -385,10 +385,11 @@ void act_tick(gplayer *a)
             a->dust_wait = 5;
             at[1] = xf32((long double)a->ground_y + 0x1.70a3d8p-3);      /* +0x400 the ground (ground_y); (double)0.18f 0x530fb0 */
 #ifdef DE_GAME_YSF
-            if (a->ground_kind == 13) C->dust(5, 402, (int32_t)0xa0606060u, 1, 2, 1, at, 0.35f, 0.32f, 0.012f, 0.0f, 0);
-            else
-#endif
+            if (a->ground_kind == 13) C->dust(5, 0xa0606060u, 1, at, 0.35f, 0.32f, 0.012f, 0.0f, 0);
+            else C->dust(5, 0xc0bda684u, 0, at, 0.35f, 0.32f, 0.012f, 0.0f, 0);
+#else
             C->dust(5, 402, (int32_t)0xc0bda684u, 0, 2, 1, at, 0.35f, 0.32f, 0.012f, 0.0f, 0);   /* 0x52c658 0x530fa8 0x530fac */
+#endif
         }
     }
     if (a->unk_47c) a->unk_47c--;

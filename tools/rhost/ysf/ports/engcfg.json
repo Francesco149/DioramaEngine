@@ -16,6 +16,8 @@
   "yreport_error": {"va": "0x408670", "args": ["esi"]}
  },
  "binds": {
+  "g_yecfg_calls.sstp_send": "port:sstp_send",
+  "g_yapp_calls.platform": "port:platform_startup", "g_yapp_calls.galaxy_clear": "port:ygalaxy_clear", "g_yecfg_calls.ach_get": "port:platform_ach_get",
   "g_yengc.windowed": "0x593376",
   "g_yengc.keys": "0x556998",
   "g_yengc.assign": "0x556db0",
@@ -128,9 +130,5 @@
   "0x406422": "the platform's achievements: through the gate of 0x4062b2"
  },
  "gates": {
-  "g_yapp_calls.platform": {"site": "0x407b00", "in": "0x407ab0", "off": "8:0x2bc", "to": "0x407770", "args": []},
-  "g_yapp_calls.galaxy_clear": {"site": "0x4084d8", "in": "0x408300", "off": "0x1ec", "to": "0x504870", "args": []},
-  "g_yecfg_calls.ach_get": {"site": "0x4062b2", "in": "0x406180", "off": "0x64", "to": "0x502560", "args": ["s0", "s1"]},
-  "g_yecfg_calls.sstp_send": {"site": "0x408685", "in": "0x408670", "off": "8:0x0", "to": "0x507190", "args": ["s0"]}
  }
 }

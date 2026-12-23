@@ -44,6 +44,7 @@
  },
  "init": ["{ extern volatile int rh_movie_lock; g_ysky.movie_lock = &rh_movie_lock; }"],
  "binds": {
+  "g_ysky_calls.achieve": "port:yach_unlock",
   "g_ysky_calls.pics_free": "port:yxx_pics_free",
   "g_ysky_calls.m2_a": "port:ym_tabs_reset",
   "g_ysky_calls.m2_b": "port:ym_equip_reset",
@@ -138,9 +139,6 @@
   "g_ysky.hwnd": "0x593488",
   "g_ysky_calls.op_delete": "0x52f0b2",
   "g_ysky_calls.PostMessageA": "iat:PostMessageA"
- },
- "gates": {
-  "g_ysky_calls.achieve": {"site": "0x4bf719", "in": "0x4bf6e0", "off": "0x4", "to": "0x502900", "args": ["s0"]}
  },
  "dead_stack": {
   "0x4bf640": "the entrance's record: +0 .. +0xB, +0x15 .. +0x63 of its own frame, never written, copied to 0x5c3fa0"

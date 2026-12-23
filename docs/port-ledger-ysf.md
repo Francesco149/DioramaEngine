@@ -6,12 +6,13 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 (`tools/port/pb shadow <module>` is the evidence run).
 
 <!-- game: 2103 functions, 1219354 bytes -->
-**1860 game functions / 1,193,715 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (97.90% of bytes); + 169 library functions; 2025 with a row.
+**2021 game functions / 1,199,712 bytes** cited, of 2,103 non-library functions / 1,219,354 bytes (98.39% of bytes); + 170 library functions; 2187 with a row.
 
 | VA | IDA name | bytes | kind | row | port source |
 |---|---|---|---|---|---|
 | `0x401000` | `ani_get_401000` | 191 | game | `ani`: `ani_get` | src/ani.c |
 | `0x4010c0` | `aso_get_4010C0` | 177 | game | `ani`: `aso_get` | src/gplstate.c |
+| `0x401180` | `ani_file_ctor_401180` | 32 | game | `statics`: `ani_file_ctor` | src/gminit.c |
 | `0x4011a0` | `ani_load_4011A0` | 720 | game | `ani`: `ani_load` | src/ani.c |
 | `0x401470` | `ani_frame_index_401470` | 139 | game | `ani`: `ani_frame_index` | src/ani.c |
 | `0x401500` | `aso_load_401500` | 91 | game | `ani`: `aso_load` | src/gactnew.c |
@@ -282,6 +283,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x419270` | `sub_419270` | 75 | game | `pools`: `quit_21` | src/ysf/pools.c |
 | `0x4192c0` | `AxisTable_433710__Build_4192C0` | 230 | game | `pools`: `build_22` | src/gobj.c |
 | `0x4193b0` | `sub_4193B0` | 75 | game | `pools`: `quit_22` | src/ysf/pools.c |
+| `0x419400` | `?` | 0 | game | `cursor`: `ycursor_ctor` | src/ysf/cursor.c, src/ysf/cursor.h |
 | `0x4194c0` | `cursor_update_4194C0` | 1996 | game | `cursor`: `cursor_update` | src/rcursor.c |
 | `0x419c90` | `cursor_turn_419C90` | 130 | game | `cursor`: `ycursor_turn` | src/ysf/cursor.c, src/ysf/cursor.h |
 | `0x419d20` | `sub_419D20` | 93 | game | `cursor`: `cursor_scale` | src/gboot.c |
@@ -359,6 +361,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x420cb0` | `rs_upload_camera_420CB0` | 110 | game | `drawlist`: `rs_upload_camera` | src/rxform.c |
 | `0x420d20` | `sub_420D20` | 1442 | game | `ripple`: `ysv_save` | src/ysf/ysave.c, src/ysf/ysave.h |
 | `0x4212d0` | `sv_delete_4212D0` | 250 | game | `save`: `ysv_delete` | src/ysf/ysave.c, src/ysf/ysave.h |
+| `0x4213d0` | `?` | 0 | game | `save`: `ysv_ok` | src/ysf/ysave.c, src/ysf/ysave.h |
 | `0x4213e0` | `sv_load_4213E0` | 1238 | game | `save`: `ysv_load` | src/ysf/ysave.c, src/ysf/ysave.h |
 | `0x4218c0` | `sub_4218C0` | 958 | game | `save`: `ysv_info` | src/ysf/ysave.c, src/ysf/ysave.h |
 | `0x421cc0` | `map_dir_421CC0` | 77 | game | `save`: `map_dir` | src/gload.c |
@@ -1071,6 +1074,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4c4a00` | `sub_4C4A00` | 2395 | game | `mendraw`: `ym_tabs_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4c5360` | `sub_4C5360` | 1482 | game | `menstep`: `ym_tabs_step` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4c5950` | `sub_4C5950` | 130 | game | `main2`: `ym2_tabs_draw` | src/ysf/main2.h |
+| `0x4c59e0` | `?` | 0 | game | `mendraw`: `ym_equip_new` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4c5c90` | `sub_4C5C90` | 2199 | game | `mendraw`: `ym_equip_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4c6530` | `sub_4C6530` | 2651 | game | `menstep`: `ym_equip_step` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4c6fa0` | `sub_4C6FA0` | 811 | game | `mendraw`: `ym_equip_tint` | src/ysf/menreset.c, src/ysf/menu.h |
@@ -1089,6 +1093,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4c9da0` | `sub_4C9DA0` | 33 | game | `menstep`: `ym_map_free` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4c9dd0` | `sub_4C9DD0` | 4689 | game | `menstep`: `ym_flags_step` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4cb060` | `sub_4CB060` | 365 | game | `mendraw`: `ym_flags_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4cb1d0` | `?` | 0 | game | `mendraw`: `ym_info_new` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4cb250` | `sub_4CB250` | 652 | game | `mendraw`: `ym_info_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4cb4e0` | `sub_4CB4E0` | 648 | game | `mendraw`: `ysh_info_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4cb770` | `sub_4CB770` | 550 | game | `menstep`: `ym_info_step` | src/ysf/menstep.c, src/ysf/menstep.h |
@@ -1099,16 +1104,20 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4cc6a0` | `sub_4CC6A0` | 3120 | game | `mendraw`: `ym_stats_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4cd2d0` | `sub_4CD2D0` | 416 | game | `mendraw`: `ym_stats_equip` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4cd470` | `sub_4CD470` | 236 | game | `mendraw`: `ym_stats_shop` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4cd580` | `?` | 0 | game | `mendraw`: `ym_saves_new` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4cd690` | `sub_4CD690` | 943 | game | `mendraw`: `ym_saves_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4cda40` | `sub_4CDA40` | 1459 | game | `mendraw`: `ym_saves_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4ce000` | `sub_4CE000` | 693 | game | `mendraw`: `ym_saves_tint` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4ce2c0` | `sub_4CE2C0` | 2044 | game | `menstep`: `ym_saves_step` | src/ysf/menstep.c, src/ysf/menstep.h |
+| `0x4cead0` | `?` | 0 | game | `mendraw`: `ym_ask_c_new` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4ceb80` | `sub_4CEB80` | 363 | game | `mendraw`: `ym_ask_c_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4cecf0` | `sub_4CECF0` | 1453 | game | `menstep`: `ym_ask_c_step` | src/gmlist.c |
 | `0x4cf2b0` | `sub_4CF2B0` | 66 | game | `mendraw`: `ym_ask_c_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4cf300` | `?` | 0 | game | `mendraw`: `ym_ask_a_new` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4cf3b0` | `sub_4CF3B0` | 382 | game | `mendraw`: `ym_ask_a_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4cf530` | `sub_4CF530` | 1603 | game | `menstep`: `ym_ask_a_step` | src/gmlist.c |
 | `0x4cfb90` | `sub_4CFB90` | 66 | game | `mendraw`: `ym_ask_a_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4cfbe0` | `?` | 0 | game | `mendraw`: `ym_ask_b_new` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4cfc90` | `sub_4CFC90` | 382 | game | `mendraw`: `ym_ask_b_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4cfe10` | `sub_4CFE10` | 1514 | game | `menstep`: `ym_ask_b_step` | src/gmlist.c |
 | `0x4d0410` | `sub_4D0410` | 66 | game | `mendraw`: `ym_ask_b_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
@@ -1125,9 +1134,11 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4d2320` | `sub_4D2320` | 302 | game | `mendraw`: `ym_config_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4d2450` | `sub_4D2450` | 1642 | game | `menstep`: `ym_shade` | src/gmlist.c, src/gmlist.h |
 | `0x4d2ac0` | `sub_4D2AC0` | 918 | game | `shpstep`: `ysh_shade` | src/ysf/shpstep.c, src/ysf/shpstep.h |
+| `0x4d2e60` | `?` | 0 | game | `mendraw`: `ym_extra_new` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d2f10` | `sub_4D2F10` | 671 | game | `mendraw`: `ym_extra_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d31b0` | `sub_4D31B0` | 761 | game | `menstep`: `ym_extra_step` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4d34c0` | `sub_4D34C0` | 49 | game | `mendraw`: `ym_extra_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
+| `0x4d3500` | `?` | 0 | game | `mendraw`: `ym_extra2_new` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d35b0` | `sub_4D35B0` | 759 | game | `mendraw`: `ym_extra2_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d38b0` | `sub_4D38B0` | 49 | game | `mendraw`: `ym_extra2_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4d38f0` | `sub_4D38F0` | 1035 | game | `menstep`: `ym_extra2_step` | src/ysf/menstep.c, src/ysf/menstep.h |
@@ -1146,6 +1157,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4d5b40` | `sub_4D5B40` | 1862 | game | `mendraw`: `ym_book_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4d6290` | `sub_4D6290` | 999 | game | `menstep`: `ym_book_step` | src/ysf/menstep.c, src/ysf/menstep.h |
 | `0x4d6690` | `sub_4D6690` | 3412 | game | `menstep`: `ym_book_fill` | src/ysf/menstep.c, src/ysf/menstep.h |
+| `0x4d73f0` | `?` | 0 | game | `mendraw`: `ym_help_new` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d7520` | `sub_4D7520` | 1157 | game | `mendraw`: `ym_help_reset` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d79b0` | `sub_4D79B0` | 91 | game | `mendraw`: `ym_help_draw` | src/ysf/mendraw.c, src/ysf/menu.h |
 | `0x4d7a10` | `sub_4D7A10` | 932 | game | `menstep`: `ym_help_step` | src/ysf/menstep.c, src/ysf/menstep.h |
@@ -1158,21 +1170,26 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x4d8d30` | `GoWndShop2__vf8` | 213 | game | `shpstep`: `ysh_update` | src/ysf/shpstep.c, src/ysf/shpstep.h |
 | `0x4d8e10` | `sh_step_4D8E10` | 500 | game | `shpstep`: `ysh_step` | src/ysf/shpstep.c, src/ysf/shpstep.h |
 | `0x4d9010` | `sub_4D9010` | 154 | game | `mendraw`: `ysh_draw` | src/ysf/menu.h, src/ysf/shpdraw.c |
+| `0x4d90b0` | `?` | 0 | game | `mendraw`: `ysh_cmd_new` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d9170` | `sub_4D9170` | 640 | game | `shpstep`: `ysh_cmd_reset` | src/ysf/shpstep.c, src/ysf/shpstep.h |
 | `0x4d93f0` | `sub_4D93F0` | 1297 | game | `shpstep`: `ysh_cmd_step` | src/ysf/shpstep.c, src/ysf/shpstep.h |
 | `0x4d9920` | `sub_4D9920` | 59 | game | `mendraw`: `ysh_cmd_draw` | src/ysf/menu.h, src/ysf/shpdraw.c |
+| `0x4d9960` | `?` | 0 | game | `mendraw`: `ysh_list_new` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4d9aa0` | `sub_4D9AA0` | 1100 | game | `shpstep`: `ysh_list_reset` | src/ysf/shpstep.c, src/ysf/shpstep.h |
 | `0x4d9ef0` | `sh_list_4D9EF0` | 675 | game | `mendraw`: `sh_list` | src/rshop.c |
 | `0x4da1a0` | `sub_4DA1A0` | 1765 | game | `shpstep`: `ysh_list_step` | src/ysf/shpstep.c, src/ysf/shpstep.h |
 | `0x4da8a0` | `sub_4DA8A0` | 304 | game | `shpstep`: `ysh_list_tint` | src/ysf/shpstep.c, src/ysf/shpstep.h |
+| `0x4da9d0` | `?` | 0 | game | `mendraw`: `ysh_qty_new` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4daa90` | `sub_4DAA90` | 426 | game | `shpstep`: `ysh_qty_reset` | src/ysf/shpstep.c, src/ysf/shpstep.h |
 | `0x4dac40` | `sub_4DAC40` | 2579 | game | `shpstep`: `ysh_qty_step` | src/ysf/shpstep.c, src/ysf/shpstep.h |
 | `0x4db6b0` | `sh_qty_4DB6B0` | 578 | game | `mendraw`: `sh_qty` | src/rshop.c |
+| `0x4db900` | `?` | 0 | game | `mendraw`: `ysh_up_new` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4dba80` | `sub_4DBA80` | 926 | game | `shpstep`: `ysh_up_reset` | src/ysf/shpstep.c, src/ysf/shpstep.h |
 | `0x4dbe20` | `sub_4DBE20` | 1360 | game | `shpstep`: `ysh_up_step` | src/ysf/shpstep.c, src/ysf/shpstep.h |
 | `0x4dc380` | `sub_4DC380` | 454 | game | `shpstep`: `ysh_up_tint` | src/ysf/shpstep.c, src/ysf/shpstep.h |
 | `0x4dc550` | `sub_4DC550` | 1406 | game | `mendraw`: `ysh_up_draw` | src/ysf/menu.h, src/ysf/shpdraw.c |
 | `0x4dcad0` | `sub_4DCAD0` | 89 | game | `shpstep`: `ysh_up_rect` | src/ysf/shpstep.c, src/ysf/shpstep.h |
+| `0x4dcb30` | `?` | 0 | game | `mendraw`: `ysh_ask_new` | src/ysf/menreset.c, src/ysf/menu.h |
 | `0x4dcbe0` | `sub_4DCBE0` | 333 | game | `shpstep`: `ysh_ask_reset` | src/ysf/shpstep.c, src/ysf/shpstep.h |
 | `0x4dcd30` | `sub_4DCD30` | 1772 | game | `shpstep`: `ysh_ask_step` | src/ysf/shpstep.c, src/ysf/shpstep.h |
 | `0x4dd430` | `sub_4DD430` | 66 | game | `mendraw`: `ysh_ask_draw` | src/ysf/menu.h, src/ysf/shpdraw.c |
@@ -1333,11 +1350,14 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x5039e0` | `sub_5039E0` | 239 | game | `platform`: `yach_clear` | src/ysf/platform.c, src/ysf/platform.h |
 | `0x503ad0` | `sub_503AD0` | 27 | game | `platform`: `yach_spot` | src/ysf/platform.c, src/ysf/platform.h |
 | `0x503af0` | `sub_503AF0` | 68 | game | `platform`: `yach_rush` | src/ysf/platform.c, src/ysf/platform.h |
+| `0x504560` | `sub_504560` | 83 | game | `statics`: `yst_listeners_end` | src/ysf/statics.c, src/ysf/statics.h |
 | `0x504870` | `gt_listeners_clear_504870` | 191 | game | `platform`: `ygalaxy_clear` | src/ysf/platform.c, src/ysf/platform.h |
 | `0x506ad0` | `sub_506AD0` | 382 | game | `boss`: `mirror_target` | src/gres.c |
 | `0x506c50` | `mirror_rt_begin_506C50` | 112 | game | `boss`: `mirror_rt_begin` | src/gxx.c |
 | `0x506cc0` | `mirror_pass_506CC0` | 488 | game | `boss`: `mirror_pass` | src/gboss2.c |
 | `0x506eb0` | `mirror_fmt_ok_506EB0` | 50 | game | `boss`: `mirror_fmt_ok` | src/gres.c |
+| `0x506ef0` | `sub_506EF0` | 669 | game | `bootwin`: `sstp_post` | src/gsstp.c |
+| `0x507190` | `sub_507190` | 287 | game | `bootwin`: `sstp_send` | src/gsstp.c |
 | `0x5072b0` | `sl2_load_5072B0` | 285 | game | `platform`: `sl2_load` | src/gmisc2.c |
 | `0x5073d0` | `locus_key_5073D0` | 238 | game | `locus`: `locus_key` | src/glocus.c |
 | `0x5074c0` | `sub_5074C0` | 1602 | game | `locus`: `locus_trail` | src/rlocus.c |
@@ -1386,6 +1406,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x50a320` | `box_order_50A320` | 99 | game | `region`: `box_order` | src/gscr_scene.c |
 | `0x50a390` | `random_discard_50A390` | 46 | game | `crandom`: `random_discard` | src/crandom.c |
 | `0x50a3c0` | `sub_50A3C0` | 263 | game | `bootwin`: `xf_cone_dir` | src/ysf/xform.c, src/ysf/xform.h |
+| `0x50a4d0` | `?` | 0 | game | `statics`: `yst_rng_seed` | src/ysf/statics.c, src/ysf/statics.h |
 | `0x50a520` | `user_save_path_50A520` | 160 | game | `scndata`: `user_save_path` | src/gpath.c |
 | `0x50a5c0` | `window_force_front_50A5C0` | 119 | game | `bootwin`: `window_force_front` | src/gsstp.c |
 | `0x50a640` | `exe_dir_cwd_50A640` | 94 | game | `bootwin`: `exe_dir_cwd` | src/gboot.c |
@@ -1421,6 +1442,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x50c660` | `sub_50C660` | 830 | game | `ini`: `items_insert_n` | src/ginifile.c |
 | `0x50c9a0` | `std__allocator_Item56___allocate_50C9A0` | 75 | game | `ini`: `items_alloc` | src/ginifile.c |
 | `0x50c9f0` | `secs_insert_n_50C9F0` | 760 | game | `ini`: `secs_insert_n` | src/ginifile.c |
+| `0x50ccf0` | `std__string__basic_string_copy_50CCF0` | 115 | game | `stl`: `stl_vec_xlen` | src/ysf/stl.c, src/ysf/stl.h |
 | `0x50cd70` | `secs_alloc_50CD70` | 63 | game | `ini`: `secs_alloc` | src/ginifile.c |
 | `0x50cdb0` | `sec_copy_50CDB0` | 117 | game | `ini`: `sec_copy` | src/ginifile.c |
 | `0x50ce30` | `items_init_copy_50CE30` | 305 | game | `ini`: `items_init_copy` | src/ginifile.c |
@@ -1856,6 +1878,8 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x52e770` | `zi_flush_52E770` | 302 | game | `zinflate`: `zi_flush` | src/zinflate.c |
 | `0x52e8a0` | `zi_fast_52E8A0` | 970 | game | `zinflate`: `zi_fast` | src/zinflate.c |
 | `0x52eead` | `??_U@YAPAXI@Z` | 11 | lib | `crt`: `crt_new_arr` | src/crt_heap.c |
+| `0x52ef07` | `sub_52EF07` | 55 | game | `stl`: `stl_xlen` | src/ysf/stl.c, src/ysf/stl.h |
+| `0x52ef3f` | `std___Xran_52EF3F` | 55 | game | `stl`: `stl_xran` | src/ysf/stl.c, src/ysf/stl.h |
 | `0x52efaf` | `??_V@YAXPAX@Z` | 11 | lib | `crt`: `crt_delete_arr` | src/crt_heap.c |
 | `0x52f00b` | `_sprintf` | 125 | lib | `crt`: `crt_sprintf` | src/crt_stdio.c |
 | `0x52f0b2` | `??3@YAXPAX@Z` | 11 | lib | `crt`: `crt_delete` | src/crt_heap.c |
@@ -1937,6 +1961,7 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x533680` | `_strstr` | 134 | lib | `crtx`: `ycrt_strstr` | src/ysf/crtx.c, src/ysf/crtx.h |
 | `0x533706` | `_calloc` | 64 | lib | `crt`: `crt_calloc` | src/crt_heap.c |
 | `0x533750` | `_strlen` | 139 | lib | `crt`: `crt_strlen` | src/crt_mem.c |
+| `0x5337db` | `__CxxThrowException@8` | 76 | lib | `stl`: `rt_cxx_throw` | src/rterror.c |
 | `0x533df0` | `_strcmp` | 136 | lib | `crt`: `crt_strcmp` | src/crt_mem.c |
 | `0x534c1a` | `__get_errno_from_oserr` | 66 | lib | `crt`: `crt_errno_from_oserr` | src/crt_core.c |
 | `0x534c5c` | `__errno` | 19 | lib | `crt`: `crt_errno` | src/crt_core.c |
@@ -2039,3 +2064,140 @@ Functions of `ysf_win_dx9.exe` the port cites as `YSF_<va>` (src/). *row* = its 
 | `0x545290` | `__CIsin` | 79 | lib | `crtx`: `crt_ci_sin` | src/ysf/crtx.h |
 | `0x5453c0` | `__CIcos` | 79 | lib | `crtx`: `crt_ci_cos` | src/ysf/crtx.h |
 | `0x545730` | `__CIpow` | 84 | lib | `crtx`: `crt_ci_pow` | src/ysf/crtx.c |
+| `0x54ea90` | `gi_item56_54EA90` | 74 | game | `statics`: `yst_atexit_54ea90` | src/ysf/statics.c |
+| `0x54eae0` | `?` | 0 | game | `statics`: `yst_atexit_54eae0` | src/ysf/statics.c, src/ysf/statics.h |
+| `0x54eaf0` | `?` | 0 | game | `statics`: `yst_atexit_54eaf0` | src/ysf/statics.c |
+| `0x54eb00` | `?` | 0 | game | `statics`: `yst_atexit_54eb00` | src/ysf/statics.c |
+| `0x54eb10` | `?` | 0 | game | `statics`: `yst_atexit_54eb10` | src/ysf/statics.c |
+| `0x54eb20` | `?` | 0 | game | `statics`: `yst_atexit_54eb20` | src/ysf/statics.c |
+| `0x54eb30` | `?` | 0 | game | `statics`: `yst_atexit_54eb30` | src/ysf/statics.c |
+| `0x54eb40` | `?` | 0 | game | `statics`: `yst_atexit_54eb40` | src/ysf/statics.c |
+| `0x54eb50` | `?` | 0 | game | `statics`: `yst_atexit_54eb50` | src/ysf/statics.c |
+| `0x54eb60` | `?` | 0 | game | `statics`: `yst_atexit_54eb60` | src/ysf/statics.c |
+| `0x54eb70` | `?` | 0 | game | `statics`: `yst_atexit_54eb70` | src/ysf/statics.c |
+| `0x54eb80` | `?` | 0 | game | `statics`: `yst_atexit_54eb80` | src/ysf/statics.c |
+| `0x54eb90` | `?` | 0 | game | `statics`: `yst_atexit_54eb90` | src/ysf/statics.c |
+| `0x54eba0` | `?` | 0 | game | `statics`: `yst_atexit_54eba0` | src/ysf/statics.c |
+| `0x54ebb0` | `?` | 0 | game | `statics`: `yst_atexit_54ebb0` | src/ysf/statics.c |
+| `0x54ebc0` | `?` | 0 | game | `statics`: `yst_atexit_54ebc0` | src/ysf/statics.c |
+| `0x54ebd0` | `?` | 0 | game | `statics`: `yst_atexit_54ebd0` | src/ysf/statics.c |
+| `0x54ebe0` | `?` | 0 | game | `statics`: `yst_atexit_54ebe0` | src/ysf/statics.c |
+| `0x54ebf0` | `?` | 0 | game | `statics`: `yst_atexit_54ebf0` | src/ysf/statics.c |
+| `0x54ec00` | `?` | 0 | game | `statics`: `yst_atexit_54ec00` | src/ysf/statics.c |
+| `0x54ec10` | `?` | 0 | game | `statics`: `yst_atexit_54ec10` | src/ysf/statics.c |
+| `0x54ec20` | `?` | 0 | game | `statics`: `yst_atexit_54ec20` | src/ysf/statics.c |
+| `0x54ec30` | `?` | 0 | game | `statics`: `yst_atexit_54ec30` | src/ysf/statics.c |
+| `0x54ec40` | `?` | 0 | game | `statics`: `yst_atexit_54ec40` | src/ysf/statics.c |
+| `0x54ec50` | `?` | 0 | game | `statics`: `yst_atexit_54ec50` | src/ysf/statics.c |
+| `0x54ec60` | `?` | 0 | game | `statics`: `yst_atexit_54ec60` | src/ysf/statics.c |
+| `0x54ec70` | `?` | 0 | game | `statics`: `yst_atexit_54ec70` | src/ysf/statics.c, src/ysf/statics.h |
+| `0x54eca0` | `?` | 0 | game | `statics`: `ycursor_ctor_54eca0` | src/ysf/statics.c |
+| `0x54ecb0` | `?` | 0 | game | `statics`: `yst_atexit_54ecb0` | src/ysf/statics.c |
+| `0x54ecc0` | `?` | 0 | game | `statics`: `yst_atexit_54ecc0` | src/ysf/statics.c |
+| `0x54ecd0` | `?` | 0 | game | `statics`: `yst_atexit_54ecd0` | src/ysf/statics.c |
+| `0x54ece0` | `?` | 0 | game | `statics`: `yst_atexit_54ece0` | src/ysf/statics.c, src/ysf/statics.h |
+| `0x54ed10` | `?` | 0 | game | `statics`: `yst_atexit_54ed10` | src/ysf/statics.c, src/ysf/statics.h |
+| `0x54ed40` | `?` | 0 | game | `statics`: `yst_atexit_54ed40` | src/ysf/statics.c, src/ysf/statics.h |
+| `0x54ed70` | `?` | 0 | game | `statics`: `yst_atexit_54ed70` | src/ysf/statics.c |
+| `0x54ed80` | `?` | 0 | game | `statics`: `yst_atexit_54ed80` | src/ysf/statics.c |
+| `0x54ed90` | `?` | 0 | game | `statics`: `yst_atexit_54ed90` | src/ysf/statics.c |
+| `0x54eda0` | `sub_54EDA0` | 2108 | game | `statics`: `yst_ring_a` | src/ysf/statics.c, src/ysf/statics.h |
+| `0x54f5e0` | `sub_54F5E0` | 2108 | game | `statics`: `yst_ring_b` | src/ysf/statics.c, src/ysf/statics.h |
+| `0x54fe20` | `?` | 0 | game | `statics`: `ymenu_sprites_init_54fe20` | src/ysf/statics.c |
+| `0x54fe30` | `?` | 0 | game | `statics`: `ym_equip_new_54fe30` | src/ysf/statics.c |
+| `0x54fe40` | `?` | 0 | game | `statics`: `ym_items_new_54fe40` | src/ysf/statics.c |
+| `0x54fe50` | `?` | 0 | game | `statics`: `ym_flags_new_54fe50` | src/ysf/statics.c |
+| `0x54fe60` | `?` | 0 | game | `statics`: `ym_info_new_54fe60` | src/ysf/statics.c |
+| `0x54fe70` | `?` | 0 | game | `statics`: `ym_saves_new_54fe70` | src/ysf/statics.c |
+| `0x54fe80` | `?` | 0 | game | `statics`: `ym_ask_a_new_54fe80` | src/ysf/statics.c |
+| `0x54fe90` | `?` | 0 | game | `statics`: `ym_ask_b_new_54fe90` | src/ysf/statics.c |
+| `0x54fea0` | `?` | 0 | game | `statics`: `ym_ask_c_new_54fea0` | src/ysf/statics.c |
+| `0x54feb0` | `?` | 0 | game | `statics`: `ym_config_new_54feb0` | src/ysf/statics.c |
+| `0x54fec0` | `?` | 0 | game | `statics`: `ym_extra_new_54fec0` | src/ysf/statics.c |
+| `0x54fed0` | `?` | 0 | game | `statics`: `ym_extra2_new_54fed0` | src/ysf/statics.c |
+| `0x54fee0` | `?` | 0 | game | `statics`: `ym_pics_new_54fee0` | src/ysf/statics.c |
+| `0x54fef0` | `?` | 0 | game | `statics`: `ym_book_new_54fef0` | src/ysf/statics.c |
+| `0x54ff00` | `?` | 0 | game | `statics`: `ym_help_new_54ff00` | src/ysf/statics.c |
+| `0x54ff10` | `?` | 0 | game | `statics`: `ysh_cmd_new_54ff10` | src/ysf/statics.c |
+| `0x54ff20` | `?` | 0 | game | `statics`: `ysh_list_new_54ff20` | src/ysf/statics.c |
+| `0x54ff30` | `?` | 0 | game | `statics`: `ysh_qty_new_54ff30` | src/ysf/statics.c |
+| `0x54ff40` | `?` | 0 | game | `statics`: `ysh_ask_new_54ff40` | src/ysf/statics.c |
+| `0x54ff50` | `?` | 0 | game | `statics`: `ysh_up_new_54ff50` | src/ysf/statics.c |
+| `0x54ff60` | `?` | 0 | game | `statics`: `yst_atexit_54ff60` | src/ysf/statics.c |
+| `0x54ff70` | `?` | 0 | game | `statics`: `yst_rng_seed_54ff70` | src/ysf/statics.c |
+| `0x54ff80` | `?` | 0 | game | `statics`: `yst_atexit_54ff80` | src/ysf/statics.c |
+| `0x54ffa0` | `?` | 0 | game | `statics`: `yst_atexit_54ffa0` | src/ysf/statics.c |
+| `0x54ffc0` | `gi_zero6_54FFC0` | 33 | game | `statics`: `yst_zero6_54ffc0` | src/ysf/statics.c, src/ysf/statics.h |
+| `0x54fff0` | `?` | 0 | game | `statics`: `yst_atexit_54fff0` | src/ysf/statics.c |
+| `0x550010` | `?` | 0 | game | `statics`: `yst_atexit_550010` | src/ysf/statics.c, src/ysf/statics.h |
+| `0x550030` | `?` | 0 | game | `statics`: `yst_atexit_550030` | src/ysf/statics.c, src/ysf/statics.h |
+| `0x550050` | `?` | 0 | game | `statics`: `yst_atexit_550050` | src/ysf/statics.c |
+| `0x550070` | `?` | 0 | game | `statics`: `yst_atexit_550070` | src/ysf/statics.c |
+| `0x550090` | `?` | 0 | game | `statics`: `yst_atexit_550090` | src/ysf/statics.c |
+| `0x5500b0` | `?` | 0 | game | `statics`: `yst_atexit_5500b0` | src/ysf/statics.c |
+| `0x5500d0` | `?` | 0 | game | `statics`: `yst_atexit_5500d0` | src/ysf/statics.c |
+| `0x5500f0` | `?` | 0 | game | `statics`: `yst_atexit_5500f0` | src/ysf/statics.c |
+| `0x550110` | `?` | 0 | game | `statics`: `yst_atexit_550110` | src/ysf/statics.c |
+| `0x550130` | `?` | 0 | game | `statics`: `yst_atexit_550130` | src/ysf/statics.c |
+| `0x550150` | `?` | 0 | game | `statics`: `yst_atexit_550150` | src/ysf/statics.c |
+| `0x550170` | `?` | 0 | game | `statics`: `yst_atexit_550170` | src/ysf/statics.c |
+| `0x550190` | `gi_list_a_550190` | 71 | game | `statics`: `yst_atexit_550190` | src/ysf/statics.c |
+| `0x5501e0` | `gi_list_b_5501E0` | 71 | game | `statics`: `yst_atexit_5501e0` | src/ysf/statics.c |
+| `0x550230` | `sub_550230` | 71 | game | `statics`: `yst_atexit_550230` | src/ysf/statics.c |
+| `0x550280` | `?` | 0 | game | `statics`: `yst_atexit_550280` | src/ysf/statics.c, src/ysf/statics.h |
+| `0x5502b0` | `sub_5502B0` | 5 | game | `statics`: `yst_listeners_end_5502b0` | src/ysf/statics.c |
+| `0x5502c0` | `?` | 0 | game | `statics`: `rt_release_5502c0` | src/ysf/statics.c |
+| `0x550300` | `sub_550300` | 5 | game | `statics`: `ypool_quit_550300` | src/ysf/statics.c |
+| `0x550310` | `sub_550310` | 5 | game | `statics`: `ypool_quit_550310` | src/ysf/statics.c |
+| `0x550320` | `sub_550320` | 5 | game | `statics`: `ypool_quit_550320` | src/ysf/statics.c |
+| `0x550330` | `sub_550330` | 5 | game | `statics`: `ypool_quit_550330` | src/ysf/statics.c |
+| `0x550340` | `sub_550340` | 5 | game | `statics`: `ypool_quit_550340` | src/ysf/statics.c |
+| `0x550350` | `sub_550350` | 5 | game | `statics`: `ypool_quit_550350` | src/ysf/statics.c |
+| `0x550360` | `sub_550360` | 5 | game | `statics`: `ypool_quit_550360` | src/ysf/statics.c |
+| `0x550370` | `sub_550370` | 5 | game | `statics`: `ypool_quit_550370` | src/ysf/statics.c |
+| `0x550380` | `sub_550380` | 5 | game | `statics`: `ypool_quit_550380` | src/ysf/statics.c |
+| `0x550390` | `sub_550390` | 5 | game | `statics`: `ypool_quit_550390` | src/ysf/statics.c |
+| `0x5503a0` | `sub_5503A0` | 5 | game | `statics`: `ypool_quit_5503a0` | src/ysf/statics.c |
+| `0x5503b0` | `sub_5503B0` | 5 | game | `statics`: `ypool_quit_5503b0` | src/ysf/statics.c |
+| `0x5503c0` | `sub_5503C0` | 5 | game | `statics`: `ypool_quit_5503c0` | src/ysf/statics.c |
+| `0x5503d0` | `sub_5503D0` | 5 | game | `statics`: `ypool_quit_5503d0` | src/ysf/statics.c |
+| `0x5503e0` | `sub_5503E0` | 5 | game | `statics`: `ypool_quit_5503e0` | src/ysf/statics.c |
+| `0x5503f0` | `sub_5503F0` | 5 | game | `statics`: `ypool_quit_5503f0` | src/ysf/statics.c |
+| `0x550400` | `sub_550400` | 5 | game | `statics`: `ypool_quit_550400` | src/ysf/statics.c |
+| `0x550410` | `sub_550410` | 5 | game | `statics`: `ypool_quit_550410` | src/ysf/statics.c |
+| `0x550420` | `sub_550420` | 5 | game | `statics`: `ypool_quit_550420` | src/ysf/statics.c |
+| `0x550430` | `sub_550430` | 5 | game | `statics`: `ypool_quit_550430` | src/ysf/statics.c |
+| `0x550440` | `sub_550440` | 5 | game | `statics`: `ypool_quit_550440` | src/ysf/statics.c |
+| `0x550450` | `sub_550450` | 5 | game | `statics`: `ypool_quit_550450` | src/ysf/statics.c |
+| `0x550460` | `sub_550460` | 5 | game | `statics`: `ypool_quit_550460` | src/ysf/statics.c |
+| `0x550470` | `sub_550470` | 5 | game | `statics`: `ypool_quit_550470` | src/ysf/statics.c |
+| `0x550480` | `?` | 0 | game | `statics`: `yst_hit_end_550480` | src/ysf/statics.c, src/ysf/statics.h |
+| `0x5504a0` | `?` | 0 | game | `statics`: `yst_arr_end_5504a0` | src/ysf/statics.c |
+| `0x5504d0` | `?` | 0 | game | `statics`: `yst_arr_end_5504d0` | src/ysf/statics.c, src/ysf/statics.h |
+| `0x5504f0` | `?` | 0 | game | `statics`: `yst_arr_end_5504f0` | src/ysf/statics.c |
+| `0x550510` | `?` | 0 | game | `statics`: `yst_ani_end_550510` | src/ysf/statics.c, src/ysf/statics.h |
+| `0x550530` | `?` | 0 | game | `statics`: `yst_aso_end_550530` | src/ysf/statics.c, src/ysf/statics.h |
+| `0x550550` | `?` | 0 | game | `statics`: `yst_sword_end_550550` | src/ysf/statics.c, src/ysf/statics.h |
+| `0x550570` | `nullsub_5` | 1 | game | `statics`: `yst_empty_550570` | src/ysf/statics.c, src/ysf/statics.h |
+| `0x550580` | `nullsub_6` | 1 | game | `statics`: `yst_empty_550580` | src/ysf/statics.c, src/ysf/statics.h |
+| `0x550590` | `?` | 0 | game | `statics`: `rt_release_550590` | src/ysf/statics.c |
+| `0x5505d0` | `?` | 0 | game | `statics`: `yst_arr_end_5505d0` | src/ysf/statics.c |
+| `0x5505f0` | `?` | 0 | game | `statics`: `stl_vec_free_5505f0` | src/ysf/statics.c |
+| `0x550600` | `?` | 0 | game | `statics`: `stl_vec_free_550600` | src/ysf/statics.c |
+| `0x550610` | `j_nnk_release_517040` | 5 | game | `statics`: `nnk_release_550610` | src/ysf/statics.c |
+| `0x550620` | `?` | 0 | game | `statics`: `gqd_thread_stop_550620` | src/ysf/statics.c |
+| `0x550630` | `?` | 0 | game | `statics`: `yst_lock_end` | src/ysf/statics.c, src/ysf/statics.h |
+| `0x550660` | `?` | 0 | game | `statics`: `yeaxl_free_550660` | src/ysf/statics.c |
+| `0x550670` | `?` | 0 | game | `statics`: `d3dvbuf_release_550670` | src/ysf/statics.c |
+| `0x550680` | `?` | 0 | game | `statics`: `d3dvbuf_release_550680` | src/ysf/statics.c |
+| `0x550690` | `?` | 0 | game | `statics`: `d3dvbuf_release_550690` | src/ysf/statics.c |
+| `0x5506a0` | `?` | 0 | game | `statics`: `d3dvbuf_release_5506a0` | src/ysf/statics.c |
+| `0x5506b0` | `?` | 0 | game | `statics`: `d3dvbuf_release_5506b0` | src/ysf/statics.c |
+| `0x5506c0` | `?` | 0 | game | `statics`: `d3dvbuf_release_5506c0` | src/ysf/statics.c |
+| `0x5506d0` | `?` | 0 | game | `statics`: `d3dvbuf_release_5506d0` | src/ysf/statics.c |
+| `0x5506e0` | `?` | 0 | game | `statics`: `d3dvbuf_release_5506e0` | src/ysf/statics.c |
+| `0x5506f0` | `?` | 0 | game | `statics`: `d3dibuf_release_5506f0` | src/ysf/statics.c |
+| `0x550700` | `rdata_ref_00529dc0_550700` | 11 | game | `statics`: `d3dibuf_release_550700` | src/ysf/statics.c |
+| `0x550710` | `rdata_ref_00529dd0_550710` | 11 | game | `statics`: `d3dibuf_release_550710` | src/ysf/statics.c |
+| `0x550720` | `rdata_ref_00529de0_550720` | 11 | game | `statics`: `d3dibuf_release_550720` | src/ysf/statics.c |
+| `0x550730` | `?` | 0 | game | `statics`: `yst_tri_end_550730` | src/ysf/statics.c, src/ysf/statics.h |

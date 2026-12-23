@@ -49,6 +49,7 @@ typedef struct ysvm_refs {
     uint8_t *f_c90, *f_450, *killed;      /* 0x5c5c90, 0x5c5450, 0x5c43b8 (0x18 each) */
 } ysvm_refs;
 extern ysvm_refs g_ysvm;
+struct gxx_flare_spec;
 typedef struct ysvm_calls {               /* the CRT, the unported callees */
     void *(*op_new)(size_t n);                                                     /* 0x52fee5 */
     void (*op_delete)(void *p);                                                    /* 0x52f0b2 */
@@ -64,12 +65,12 @@ typedef struct ysvm_calls {               /* the CRT, the unported callees */
     void (*ach_jewels)(void);                                                      /* 0x5037a0 */
     void (*ach_kills)(void);                                                       /* 0x502980 */
     void (*item_drop)(int32_t item, int32_t a, const float *at);                   /* 0x4e5830 */
-    void (*xx_climb)(void *xx, const void *spec);                                  /* 0x4ee970 */
-    void (*xx_wakes)(void *xx);                                                    /* 0x4eede0 */
-    void (*xx_s24)(void *xx, const void *spec);                                    /* 0x4ef170 */
+    void (*xx_climb)(struct gxx *xx, const float *spec);                                  /* 0x4ee970 */
+    const uint8_t *(*xx_wakes)(struct gxx *xx);                                                    /* 0x4eede0 */
+    void (*xx_s24)(struct gxx *xx, const float *spec);                                    /* 0x4ef170 */
     void (*xx_shade)(struct gxx *xx, const char *name);                                  /* 0x4ef340 */
     int32_t (*xx_s26)(struct gxx *xx);                                                      /* 0x4ef540 */
-    void (*xx_flare)(void *xx, const void *spec);                                  /* 0x4ea5f0 */
+    void (*xx_flare)(struct gxx *xx, const struct gxx_flare_spec *spec);                                  /* 0x4ea5f0 */
     uint32_t (*xx_283)(struct gxx *xx, const uint32_t *spec);                                    /* 0x4efb20 */
     void (*xx_293)(void *xx, const void *spec);                                    /* 0x4f15f0 */
     void (*xx_298)(void *xx, int32_t id, float x, float y, float z);               /* 0x4f2180 */

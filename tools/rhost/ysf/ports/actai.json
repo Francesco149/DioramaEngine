@@ -32,6 +32,7 @@
   "act_ai_move": {"va": "0x43b4b0", "args": ["eax"]}
  },
  "binds": {
+  "g_yai_calls.ach_death": "port:yach_death",
   "g_yai_calls.draw": "port:actor_draw_step",
   "g_gactdraw.subject": "0x5945d8",
   "g_gactdraw.players": "0x5945dc",
@@ -61,8 +62,5 @@
  "calls": {
   "0x4393ee": "the pool full: rt_throw makes its own text", "0x439410": "the pool full: rt_throw makes its own text",
   "0x43a69b": "the CRT's _CIatan2", "0x43ab32": "the CRT's _CIatan2", "0x43b063": "the CRT's _CIatan2"
- },
- "gates": {
-  "g_yai_calls.ach_death": {"site": "0x438e6f", "in": "0x438e00", "off": "0x4", "to": "0x5036c0", "args": []}
  }
 }

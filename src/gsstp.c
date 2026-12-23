@@ -9,7 +9,7 @@
 #include "crt_stdio.h"
 #endif
 
-#ifdef DE_GAME_YSF                        /* Felghana: the crash reporter alone */
+#ifdef DE_GAME_YSF                        /* Felghana: detection and address are inlined elsewhere (gapp.c) */
 gsstp_calls g_gsstp_calls;
 #else
 static uint32_t s_sstp_port;
@@ -68,8 +68,10 @@ void window_force_front(HWND w)
 
 #ifdef DE_GAME_YSF
 #define CONFIG_CLASS "ClassYsFConfig"
+#define SSTP_SENDER "Ysf_win"
 #else
 #define CONFIG_CLASS "ClassYs6Config"
+#define SSTP_SENDER "Ys6_win"
 #endif
 /* FUN_00407310 / YSF_00408530 (/GS): the config tool's window "ClassYs6Config" (.rdata 0x52c92c) open: forced to the front (0x4c7370), the
  * text as a global atom sent (0x401, atom, strlen + 1) and deleted: 1. Else each of the tool's names (.rdata 0x52c924:
@@ -105,11 +107,10 @@ uint8_t crash_report(const char *text)
     return 0;
 }
 
-#ifndef DE_GAME_YSF
 /* the local address .rdata 0x52c4f0 ("127.0.0.1", also 0x406150's), "localhost" 0x5353b0, "" 0x52c549 */
 static const char s_local[] = "127.0.0.1";
 
-/* FUN_004ba240: see gsstp.h */
+/* FUN_004ba240 / YSF_00506ef0 (every argument but the script folded in): see gsstp.h */
 int32_t sstp_post(const char *host, uint16_t port, const char *sender, const char *script, const char *opt)
 {
     int32_t r = (int32_t)0x80004005;
@@ -160,7 +161,7 @@ int32_t sstp_post(const char *host, uint16_t port, const char *sender, const cha
     return r;
 }
 
-/* FUN_004ba4f0: see gsstp.h */
+/* FUN_004ba4f0 / YSF_00507190: see gsstp.h */
 int32_t sstp_send(const char *text)
 {
     WSADATA d;
@@ -184,8 +185,7 @@ int32_t sstp_send(const char *text)
             break;
         }
     }
-    const int32_t r = sstp_post(s_local, 9801, "Ys6_win", sc, "");      /* 0x4ba5fb */
+    const int32_t r = sstp_post(s_local, 9801, SSTP_SENDER, sc, "");      /* 0x4ba5fb */
     C.ws_cleanup();                                                       /* 0x4ba605 */
     return r;
 }
-#endif

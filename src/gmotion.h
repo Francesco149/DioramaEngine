@@ -45,10 +45,18 @@ typedef struct gmotion_calls {            /* one per retail call site (rhost: re
                                            * ported; thiscall on the actor, retn 4; 36) */
     void (*spawn)(gchan *c, gplayer *a, const int32_t *d, uint32_t n);    /* 0x404c18 → 0x403f30 (mot_shot, ported; retn
                                            * 0Ch; 37) */
+#ifdef DE_GAME_YSF
+    void (*fx_a)(const int32_t *p, uint32_t n, uint32_t a, const float *at, int32_t b, int32_t c, int32_t d, uint32_t rgb);
+#else
     void (*fx_a)(const int32_t *p, int32_t n, int32_t a, const float *at, int32_t b, int32_t c, int32_t d, uint32_t rgb);
+#endif
                                           /* 0x4035d0 → 0x4a8850 (xx_pickups_rgb, ported; cdecl; 0x403530's frame:
                                            * entry ESP − 4) */
+#ifdef DE_GAME_YSF
+    void (*fx_b)(const int32_t *p, uint32_t n, uint32_t a, const float *at, int32_t b, int32_t c, int32_t d);
+#else
     void (*fx_b)(const int32_t *p, int32_t n, int32_t a, const float *at, int32_t b, int32_t c, int32_t d);
+#endif
                                           /* 0x403648 → 0x4a87a0 (xx_pickups, ported; cdecl; 0x4035e0's: − 0) */
     void (*se)(int32_t id, int32_t b);    /* 0x403f25 → 0x4432a0 (gs_play, ported; cdecl: a sound effect;
                                            * 0x403ec0's: − 0) */

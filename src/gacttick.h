@@ -59,8 +59,12 @@ typedef struct gact_tick_calls {          /* the unported callees, one per retai
     void (*step)(gplayer *a, uint32_t kind);   /* 0x44c040 → 0x44b710 (act_step_se, ported; thiscall, retn 4) */
     void (*print)(int32_t foot, uint32_t rgba, float scale, const float *pos, float angle, int32_t g);   /* 0x44c185 →
                                            * 0x4aae70 (xx_footprint, ported; cdecl: a footprint) */
+#ifdef DE_GAME_YSF
+    void (*dust)(int32_t n, uint32_t rgba, int32_t add, const float *at, float size, float spread, float speed, float drag, int32_t under);   /* 0x430709 → 0x4e2fb0 (yxx_dust) */
+#else
     void (*dust)(uint32_t a, int32_t b, int32_t c, int32_t d, int32_t e, int32_t f, const float *pos, float g, float h,
                  float i, float j, int32_t k);   /* 0x44c303 → 0x4a7dd0 (xx_dust, ported; cdecl) */
+#endif
 } gact_tick_calls;
 extern gact_tick_calls g_gact_tick_calls;
 

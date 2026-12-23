@@ -16,6 +16,7 @@
   "shadow_decal": {"va": "0x416d60", "args": ["s0", "edx", "ecx", "s1", "s2", "s3"]}
  },
  "binds": {
+  "g_yggfx_calls.sl2_load": "port:sl2_load",
   "g_yggfx_calls.lost7": "port:yboss7_mirrors_free",
   "g_yggfx_calls.lost8": "port:yboss8_lost",
   "g_yggfx_calls.lost5": "port:yboss5_mirror_free",
@@ -67,8 +68,5 @@
   "0x415394": "rt_format, before the throw",
   "0x4153b3": "rt_error: throws",
   "0x4159b2": "vt[0], img_reset (gmovie.c)"
- },
- "gates": {
-  "g_yggfx_calls.sl2_load": {"site": "0x415350", "in": "0x415310", "off": "0x64c", "to": "0x5072b0", "args": ["esi", "s0"]}
  }
 }

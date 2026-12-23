@@ -26,6 +26,7 @@
   "zi_fast": {"va": "0x52e8a0", "args": ["s0", "s1", "s2", "s3", "s4", "s5"]}
  },
  "binds": {
+  "g_zinf_calls.crt_calloc": "port:crt_calloc", "g_zinf_calls.crt_free": "port:crt_free",
   "g_zinf.zcalloc": "0x52d920",
   "g_zinf.zcfree": "0x52d940",
   "g_zinf.adler32": "0x52d800",
@@ -107,9 +108,7 @@
   "g_zinf_calls.f_bits_v": {"site": "0x52e115", "in": "0x52e080", "off": "0x14", "to": "arg0", "args": ["-", "s0", "s1"]},
   "g_zinf_calls.a_dyn_v": {"site": "0x52e5fc", "in": "0x52e5e0", "off": "0x14", "to": "arg0", "args": ["-", "s0", "s1", "s2"]},
   "g_zinf_calls.f_dyn_v_ok": {"site": "0x52e6b0", "in": "0x52e5e0", "off": "0x14", "to": "arg0", "args": ["-", "s0", "s1"]},
-  "g_zinf_calls.f_dyn_v": {"site": "0x52e724", "in": "0x52e5e0", "off": "0x14", "to": "arg0", "args": ["-", "s0", "s1"]},
-  "g_zinf_calls.crt_calloc": {"site": "0x52d92a", "in": "0x52d920", "off": "0x0", "to": "0x533706", "args": ["s0", "s1"]},
-  "g_zinf_calls.crt_free": {"site": "0x52d945", "in": "0x52d940", "off": "0x0", "to": "0x53199f", "args": ["s0"]}
+  "g_zinf_calls.f_dyn_v": {"site": "0x52e724", "in": "0x52e5e0", "off": "0x14", "to": "arg0", "args": ["-", "s0", "s1"]}
  },
  "calls": {
   "0x52cadf": "the check function (always adler32 0x52d800, the port's)",
