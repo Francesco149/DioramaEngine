@@ -1,5 +1,5 @@
 {
- "title": "the enemies' AI step: the pre-step, its event, the start, the idle; the hit reaction, the death; the hoppers' step",
+ "title": "the enemies' AI step: the pre-step, its event, the start, the idle; the hit reaction, the death; state 3's AI",
  "sources": ["ysf/aistep"],
  "needs": ["gai", "gaistep"],
  "headers": ["gai.h", "gaistep.h", "ysf/aistep.h"],

@@ -254,6 +254,15 @@ farm's game files changed: stop, tell the orchestrator.
   the three stores' addresses. The first look at a hybrid that differs in `state_sem` alone: `rhost.py diff` of the two logs, a block 0x606000 = the statics.
 - Equal rng, equal D3D, one heap block: not always stale stack. Two *constants* that differ (`00000000` / `ffffffff`) are an argument swap: `fx_spawn`'s last three are +0x19B, +0x180, +0x196.
 - `random_f()` is `random_scaled(1.0f)` here; `g_view->yaw` is 0x5b6324, a block of its own (`g_ypl.view_yaw`), the quads' skew 0x5b6328.
+- **Enemies: 85 updates by state in .data 0x591350** ([0] the player, [1] a townsperson, [3] on the enemies and bosses). The ones looked at (states 3, 4, 7, 17, 49) are Ys VI's template
+  `actor_shell` (`src/gactor.c`, its forms `AS_*`): dying `yai_die` + `mot_step`; else out of view (`culled`, no flags16c bit 24, not `view_sees(pos, …)`) or 0x5c5614 → `act_idle`; else the
+  state's own AI, `ai_prestep`, `act_ai_move`; then `actor_move`, `act_push`, `hit_test(1, …)`, `act_tick`; the cameras; the draw. Port the template once, by a table; read each for its extras.
+- That template is frozen by **0x59373a**; the player, the townspeople and the cameras in every update by 0x59373b (`g_yai.paused`). One byte apart, equal in most frames.
+- A state's own AI (`yai_hop`, state 3, is the example): `ai.state` 0 `ai_init` + `ai.mv` / `ai.hv` (32 bytes each) from record + 0x90 / + 0xB0 of `*g_ydmg.kinds` (0x108 bytes a kind, from kind 14);
+  1 `ai_idle`; 2 picks `ai.unk_690`, the event (1 / 2 stop, 0x10 / 0x20 / 0x400 / 0x800 walk), for `ai.unk_694` calls; `ai_prestep` runs it. `ai.unk_6bc` is the distance to the target.
+- A stun is state 3 of the AI with motion 0x13b (Ys VI 0x133), ended by `chan_set(4)`; `ai.fx_on` = an effect rides `a->rot`, freed at its end and at the death. Four AIs call `yai_hit` themselves
+  (from 0x44d660, 0x45c0b0, 0x45dec0, 0x45fdd0): not only the pre-step.
+- Draw order and count decide everything after it: `random_u15() % n` is signed there (`cdq; idiv`), a `div` or `and 0x80000001` elsewhere. A wrong count shows as `rng` / `mt=` in the hybrid, not in shadow.
 
 ## 8. Not yours
 

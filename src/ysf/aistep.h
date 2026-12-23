@@ -1,4 +1,4 @@
-/* ysf/aistep.h — the enemies' hit reaction, death and the hoppers' shared step in Felghana (0x43b520, 0x43bfb0, 0x43d130); the pre-step and its event are
+/* ysf/aistep.h — the enemies' hit reaction, death and the AI of state 3 (it hops) in Felghana (0x43b520, 0x43bfb0, 0x43d130); the pre-step and its event are
  * gaistep.c's, the AI's start and idle gai.c's. */
 #pragma once
 #include "gregion.h"

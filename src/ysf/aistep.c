@@ -291,7 +291,7 @@ void yai_stun(gplayer *a)
     gs_play_at(0x6e, a->pos);
 }
 
-/* YSF_0043d130 (no Ys VI twin; the enemies that hop, seven kinds): it walks at the target, hops (motion 7) when near and turned to it, slows its push */
+/* YSF_0043d130 (no Ys VI twin; the AI of state 3 alone, called by its update 0x43d4e0): it walks at the target, hops (motion 7) when near and turned to it, slows its push */
 void yai_hop(gplayer *a)
 {
     if (a->unk_590) return;
