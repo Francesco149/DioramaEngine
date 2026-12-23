@@ -136,7 +136,7 @@ void yen_hop_up(gplayer *a, float v)
 }
 
 /* ---- the template ---- */
-enum { YF_STD, YF_STEP, YF_FALL, YF_CHILD, YF_NOSHADOW, YF_EGG };              /* what a state has beside it (enemy.h) */
+enum { YF_STD, YF_STEP, YF_FALL, YF_CHILD, YF_NOSHADOW, YF_EGG, YF_CLAMPZ, YF_ZMIN, YF_YAW };              /* what a state has beside it (enemy.h) */
 typedef struct yen_row { uint8_t form; yen_ai_fn *ai; } yen_row;
 static const yen_row s_rows[85] = {
     [3] = { YF_STD, yai_hop },            /* YSF_0043d4e0 */
@@ -173,6 +173,16 @@ static const yen_row s_rows[85] = {
     [34] = { YF_STD, yen_ai34 },          /* YSF_0044d540 */
     [35] = { YF_STD, yen_ai35 },          /* YSF_0044dca0 */
     [36] = { YF_STD, yen_ai36 },          /* YSF_0044ec10 */
+    [37] = { YF_CLAMPZ, yen_ai37 },       /* YSF_0044f2e0 */
+    [38] = { YF_STD, yen_ai38 },          /* YSF_0044f780 */
+    [41] = { YF_STD, yen_ai41 },          /* YSF_00450fa0 */
+    [45] = { YF_STD, yen_ai45 },          /* YSF_00453590 */
+    [46] = { YF_ZMIN, yen_ai46 },         /* YSF_00453c70 */
+    [47] = { YF_YAW, yen_ai47 },          /* YSF_00454250 */
+    [49] = { YF_STD, yen_ai49 },          /* YSF_00455570 */
+    [50] = { YF_STD, yen_ai50 },          /* YSF_00455860 */
+    [52] = { YF_STD, yen_ai52 },          /* YSF_00456380 */
+    [53] = { YF_STD, yen_ai53 },          /* YSF_00456520 */
 };
 
 /* state 13 below 1 HP: struck down out of the air. The first call the death and a throw (rnd in -2.5 .. 2.5, 0.1 up), 179 calls it slides on, dark from
@@ -253,6 +263,12 @@ void yenemy_update(gplayer *a, int32_t state)
             act_tick(a);
             if (r->form == YF_EGG) yen_egg(a);
         } else actor_move(a);
+        if (r->form == YF_CLAMPZ && *g_yen.ring) {
+            if (a->pos[2] > 7.325f) a->pos[2] = 7.325f;
+            if (-4.0f > a->pos[2]) a->pos[2] = -4.0f;
+        } else if (r->form == YF_ZMIN && *g_yen.ring) {
+            if (-2.75f > a->pos[2]) a->pos[2] = -2.75f;
+        } else if (r->form == YF_YAW) a->ai.turn0 = a->yaw;
     }
     if (a == *g_yai.subject && !*g_yai.paused) {
         if (*g_yai.whole) {

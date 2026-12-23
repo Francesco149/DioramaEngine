@@ -39,6 +39,34 @@ static float along_x(const gplayer *a, long double k) { return xf32(input_fcos(a
 static float along_z(const gplayer *a, long double k) { return xf32(input_fsin(a->heading) * k); }
 static uint8_t reach(const gplayer *a, float range) { return a->ai.unk_6bc < range; }
 
+void yen_hop_back(gplayer *a, float range)
+{
+    if (!a->ai.unk_680) {
+        if (!a->ai.unk_694) {
+            if (a->ai.unk_690 == 2) {
+                a->ai.unk_690 = 0x400;
+                a->ai.unk_694 = yen_rnd(30) + 30;
+            } else if (yen_rnd(1000) < 70) {
+                a->ai.unk_690 = 2;
+                a->ai.unk_694 = yen_rnd(30) + 30;
+            } else a->ai.unk_694 = 30;
+            a->ai.unk_680 = 5;
+        }
+        const gplayer *p = g_ydmg.players[0];
+        if (!((uint32_t)a->ai.unk_694 % 5u) && range > a->ai.unk_6bc && p->on_ground && p->vel[0] != 0.0f && p->vel[2] != 0.0f && yen_rnd(1000) < 50) {
+            float d[3] = { xf32((long double)a->ai.vec[0] * -1.0f), 0.0f, xf32((long double)-1.0f * a->ai.vec[2]) };
+            vec3_normalize(d, d);
+            for (int i = 0; i < 3; i++) a->move_v[i] = xf32((long double)d[i] * 0.3f);
+            a->vy = 0.15f;
+            a->vy_prev = 0.15f;
+            a->pos[1] = xf32((long double)a->pos[1] + 0.15f);
+            a->on_ground = 0;
+            a->spr.unk_ba = 1;
+            a->ai.unk_680 = 30;
+        }
+    }
+}
+
 /* YSF_00444b80: state 18, a guard: it blocks but when stunned or hit out of the bracelets' motions; walks up, strikes, now and then hops back from a player who moves */
 void yen_ai18(gplayer *a)
 {
@@ -54,30 +82,7 @@ void yen_ai18(gplayer *a)
         if (!a->ai.unk_690) yen_pick(a, 0x400, 30, 30, 70, 5.0f, 30, 30);
         if (a->ai.unk_6bc > 15.0f) ai_reset(a);
         else if (yen_wants(a, 3.0f, 90, QUARTER)) yen_strike(a, 7, 1, 45, 15, 0);
-        if (!a->ai.unk_680) {
-            if (!a->ai.unk_694) {
-                if (a->ai.unk_690 == 2) {
-                    a->ai.unk_690 = 0x400;
-                    a->ai.unk_694 = yen_rnd(30) + 30;
-                } else if (yen_rnd(1000) < 70) {
-                    a->ai.unk_690 = 2;
-                    a->ai.unk_694 = yen_rnd(30) + 30;
-                } else a->ai.unk_694 = 30;
-                a->ai.unk_680 = 5;
-            }
-            p = g_ydmg.players[0];
-            if (!((uint32_t)a->ai.unk_694 % 5u) && 6.0f > a->ai.unk_6bc && p->on_ground && p->vel[0] != 0.0f && p->vel[2] != 0.0f && yen_rnd(1000) < 50) {
-                float d[3] = { xf32((long double)a->ai.vec[0] * -1.0f), 0.0f, xf32((long double)-1.0f * a->ai.vec[2]) };
-                vec3_normalize(d, d);
-                for (int i = 0; i < 3; i++) a->move_v[i] = xf32((long double)d[i] * 0.3f);
-                a->vy = 0.15f;
-                a->vy_prev = 0.15f;
-                a->pos[1] = xf32((long double)a->pos[1] + 0.15f);
-                a->on_ground = 0;
-                a->spr.unk_ba = 1;
-                a->ai.unk_680 = 30;
-            }
-        }
+        yen_hop_back(a, 6.0f);
     }
     if (ai_step_ahead(a, 0.5f, 3.0f) && a->on_ground) yen_hop_up(a, 0.3f);
     if (seen == 268 || seen == 271) a->unk_470 = 0;

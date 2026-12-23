@@ -1,5 +1,5 @@
 /* ysf/enemy.h — the enemies' updates by state (.data 0x591350; docs/findings/ysf-enemy-states.tsv): one template, `yenemy_update`, a row per state with
- * its AI and what it has beside the template; the pieces the AIs share. The AIs: enemy1.c (states 4 .. 17), enemy2.c (18 .. 36; state 3's is aistep.c yai_hop). */
+ * its AI and what it has beside the template; the pieces the AIs share. The AIs: enemy1.c (states 4 .. 17), enemy2.c (18 .. 36), enemy3.c (37 .. 53, not 39, 40, 42 .. 44, 48, 51; state 3's is aistep.c yai_hop). */
 #pragma once
 #include "gregion.h"
 
@@ -10,6 +10,7 @@ typedef struct yen_refs {
     const int32_t *rush, *difficulty;     /* 0x5c5644, 0x5c5648 */
     const float *speed_by;                /* .data 0x5914a4 by the difficulty: state 11's speed */
     const int32_t *alone;                 /* 0x5c5654 state 35 never loses its target */
+    const int32_t *ring;                  /* 0x5c5678 a boss fight: the states 37, 46 kept inside */
     const int32_t *guard_wait;            /* .rdata 0x55a22c by the difficulty: its calls between two guards */
     int32_t *shake_t;                     /* 0x5c428c the view shaken: calls, */
     float *shake;                         /* 0x5c4274 [3] by how much */
@@ -32,6 +33,7 @@ void yen_rides(gplayer *a, uint8_t *fx);
 void yen_turn_away(gplayer *a, float ang);
 void yen_hop_up(gplayer *a, float v);
 void yen_egg(gplayer *a);                 /* state 25's bomb on its way down, at the end of the update */
+void yen_hop_back(gplayer *a, float range);   /* the states 18, 46: ready again, now and then a hop back from a player who moves within range */
 
 void yen_ai4(gplayer *a);                 /* YSF_0043d600 */
 void yen_ai5(gplayer *a);                 /* YSF_0043dff0 */
@@ -66,3 +68,13 @@ void yen_ai33(gplayer *a);                /* YSF_0044c4a0 */
 void yen_ai34(gplayer *a);                /* YSF_0044cf10 */
 void yen_ai35(gplayer *a);                /* YSF_0044d660 */
 void yen_ai36(gplayer *a);                /* YSF_0044ddc0 */
+void yen_ai37(gplayer *a);                /* YSF_0044ed30 */
+void yen_ai38(gplayer *a);                /* YSF_0044f440 */
+void yen_ai41(gplayer *a);                /* YSF_00450a30 */
+void yen_ai45(gplayer *a);                /* YSF_00452f60 */
+void yen_ai46(gplayer *a);                /* YSF_004536b0 */
+void yen_ai47(gplayer *a);                /* YSF_00453db0 */
+void yen_ai49(gplayer *a);                /* YSF_00455160 */
+void yen_ai50(gplayer *a);                /* YSF_00455690 */
+void yen_ai52(gplayer *a);                /* YSF_00456060 */
+void yen_ai53(gplayer *a);                /* YSF_004564a0 */
