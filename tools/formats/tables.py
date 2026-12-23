@@ -26,15 +26,17 @@ def check(game=gamefs.GAME):
             rc = 1
             continue
         m0, m1, sz, n = struct.unpack_from("<4I", b, 0)
+        if nm == "MISC\\CASTINFO.DAT" and sz == 0x200:
+            size = 0x200                                   # Felghana's actor kinds
         ok = sz == size and len(b) == 16 + sz * n
         print(f"{nm}: +0 {m0:#010x} +4 {m1:#010x}, record {sz:#x} (engine {size:#x}), {n} records, {len(b)} bytes"
               f"{'' if ok else '  MISMATCH'}")
         rc |= not ok
     b = A.get("MISC\\CASTINFO.DAT")
-    n = struct.unpack_from("<I", b, 12)[0]
+    size, n = struct.unpack_from("<II", b, 8)
     st = collections.Counter()
     for i in range(n):
-        r = b[16 + 0x80 * i:16 + 0x80 * (i + 1)]
+        r = b[16 + size * i:16 + size * (i + 1)]
         name = gamefs.cstr(r[0:0x30], "latin1")
         kind, state, aso, side = struct.unpack_from("<4i", r, 0x60)
         st["kind == index"] += kind == i
@@ -65,12 +67,25 @@ def check(game=gamefs.GAME):
                 p = "EFFECT\\EFT\\" + name.upper().rsplit(".", 1)[0] + ".EF2"
                 miss += A.get(p) is None
             print(f"  eftlist names without their .ef2: {miss}")
+    for nm, _size in SCN[1:]:
+        b = A.get(nm)
+        size, n = struct.unpack_from("<II", b, 8)
+        zero = [o for o in range(0, size, 4) if not any(b[16 + size * i + o:16 + size * i + o + 4].strip(b"\0") for i in range(n))]
+        runs = []
+        for o in zero:
+            if runs and o == runs[-1][1]:
+                runs[-1][1] = o + 4
+            else:
+                runs.append([o, o + 4])
+        print(f"{nm}: dwords zero in every record: {' '.join(f'{a:#x}..{e - 1:#x}' for a, e in runs) or 'none'}")
     ef = collections.Counter()
     for nm in A.names(".EF2"):
         b = A.get(nm)
         h = struct.unpack_from("<4s7I", b, 0)
-        ok = h[0] == b"EF2\0" and h[1:4] == (5, 0x10, 1) and h[4] == 2 * h[5] + 0xA0C * h[6] and len(b) == 0x20 + h[4]
-        ef["ok" if ok else "mismatch"] += 1
+        ok = h[0] == b"EF2\0" and h[1:4] == (5, 0x10, 1) and len(b) == 0x20 + h[4]
+        per = (h[4] - 2 * h[5]) / h[6] if h[6] else 0       # template 0xF0 + definition 0x91C (Felghana 0x924)
+        ok = ok and (per in (0xA0C, 0xA14) or (not h[6] and h[4] == 2 * h[5]))
+        ef[f"ok, {int(per):#x} an effect" if ok else "mismatch"] += 1
         ef[f"+0x1C {h[7]}"] += 1
     print(f".EF2: {dict(ef)}")
     return rc

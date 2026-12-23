@@ -1,9 +1,12 @@
 # Boot-time data tables (`data\misc\*.dat`, the effect lists)
 
-> **Status:** the containers and the record sizes the port checks (`src/gdata.c`, rhost-verified); `castinfo.dat` field
-> by field. The other records' fields are documented in the port structs named below as far as their readers are
-> ported; bytes this doc does not trace are said so, not called unread.  \
-> **Last verified:** 2026-11-29 (`python3 tools/formats/tables.py --check`, §4).
+Checked 2026-12-23: `tools/formats/tables.py --check` over every table and `.ef2` of both games; `castinfo` offsets against
+`actor_init` `FUN_00449d20`'s pseudocode. Open: the `enemyinfo` / `invinfo` / `eex` fields not named below (not traced, not
+claimed unread).
+
+The game's number tables: actor kinds, enemy stats, items and prices, level curves, and the effect (particle) lists.
+Stored as `data\misc\*.dat` and `data\effect\eft\*`; fixed-size records behind a small header.
+Read once at boot; `.ef2` effect definitions as their lists name them. Readers: `src/gdata.c`.
 
 ## 1. The scenario tables — `scn_data_load` (`src/gdata.c` `FUN_00440c00`)
 
@@ -15,9 +18,9 @@ RuntimeError `g_scn_data.cpp:100`, 0x80FF0003; missing file: the same line, 0x80
 |---|---|---|---|---|
 | `castinfo.dat` | 0x80 | 166 | `new[]` `0x578bf0`, count `0x577cec` | `gakind` `src/gactnew.h` (§2) |
 | `enemyinfo.dat` | 0x108 | 70 | `new[]` `0x578a9c`, count `0x577ce4` | `gai_rec` `src/gai.h` (+0x90 the move terms → `gai.mv`, +0xB0 the hover terms → `gai.hv`, `FUN_00453b00` / `FUN_00453b30`; the rest not traced here) |
-| `invinfo.dat` | 0xB8 | 73 | copied over the static `0x57dc08` (no count kept, unbounded) | `pitem` `src/pstats.h` (+0x00 name, +0x20 price, +0x24 power, +0x28 param; the rest not traced here) |
+| `invinfo.dat` | 0xB8 | 73 | copied over the static `0x57dc08` (no count kept, unbounded) | `pitem` `src/pstats.h` (+0x00 name, +0x20 price, +0x24 power, +0x28 param; the rest not traced here; +0x14..+0x1F, +0x2C..+0x33 zero) |
 | `gameinfo.dat` | 0x150 | 1 | copied over `0x578aa0` (unbounded) | `pcurve` `src/pstats.h` (the status curves) |
-| `eex.dat` | 0x40 | 18 | `new[]` `0x578a98`, count `0x577ce8` | 64-byte stat records (not traced here) |
+| `eex.dat` | 0x40 | 18 | `new[]` `0x578a98`, count `0x577ce8` | 64-byte stat records (not traced here; +0x1C..+0x3F zero) |
 
 ## 2. `castinfo.dat` — the actor kinds (`gakind`, 128 bytes)
 
@@ -58,10 +61,20 @@ The `.ef2` container (header `"EF2\0"`, 5, 0x10, 1, the body size, npairs, n, 0;
 templates, n × 0x91C-byte definitions with 17 key curves each): `src/gdata.c`'s header comment, which this doc does
 not duplicate.
 
-## 4. Results (2026-11-29, `python3 tools/formats/tables.py --check`)
+## 4. Results (`python3 tools/formats/tables.py --check`)
 
 - The five `.dat`: record sizes 0x80 / 0x108 / 0xB8 / 0x150 / 0x40 = the engine's; counts 166 / 70 / 73 / 1 / 18; each
   file exactly 16 + size × count; the +0 / +4 magic dwords identical in all five.
 - castinfo: kind = index in all 166; `CAST_ADOL` at 13; sides 4 × 91, 16 × 73, 2 × 1, 0 × 1; +0x70 and +0x78.. zero.
 - efttex 175 records (ids 0..199), eftmesh 81 (6 empty names), eftlist 254 (ids 0..253, 6 empty names; every named
   `.ef2` present); 250 `.ef2`, every header and size consistent with the loader.
+- `enemyinfo`: +0x00..+0x1F, +0x38, +0x48, +0xC4, +0xE4 and +0xEC.. are zero in every record.
+
+## 5. Felghana
+
+Same headers, magic dwords and record sizes except:
+- `castinfo.dat`: records of **0x200** bytes (177; `CAST_ADOL` at 13); +0x60 = the index in 167, index + 10 in
+  `CAST_C900`..`C990`; +0x78.. not all zero; sides 16 × 84, 4 × 79, 0 × 13, 2 × 1.
+- Counts: enemyinfo 81, invinfo 90, gameinfo 1, eex 18; efttex 181, eftmesh 95, eftlist 256 (no empty names).
+- `.ef2`: definitions are 0x924 bytes (key curves from +0x1A0, `0x410ce0`); 412 of 419 files; the other 7 have Ys VI's
+  0x91C and none is in `eftlist`.
