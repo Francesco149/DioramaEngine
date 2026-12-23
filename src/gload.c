@@ -64,7 +64,8 @@ gmapload_calls g_gmapload_calls = { no_new, no_demo, no_title, no_fade, xx_new_v
 
 RETAIL_GLOBAL(0x5305a0, const float, gload_diff_mul, [3]) = { 1.0f, 1.5f, 2.0f };
 
-/* FUN_00406760: the x87 / SSE control words — denormals kept, every exception masked, round to nearest, projective
+#endif
+/* FUN_00406760 (Felghana: inlined, 0x4225ea and 0x42266a): the x87 / SSE control words — denormals kept, every exception masked, round to nearest, projective
  * infinity, 24-bit precision (_control87: retail's CRT under rhost, the linked one in the port); returns the last
  * call's control word */
 uint32_t fpu_setup(void)
@@ -75,6 +76,7 @@ uint32_t fpu_setup(void)
     g_sys.control87(0, 0x40000u);
     return g_sys.control87(0x20000u, 0x30000u);
 }
+#ifndef DE_GAME_YSF
 
 /* FUN_004457f0: the checkpoint — unless a load is pending, where the player stands (y less its +0x4d8 + +0x408) and
  * faces, the map as the next one, the game block copied and enciphered */

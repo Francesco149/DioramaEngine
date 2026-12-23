@@ -61,6 +61,7 @@
   "g_gframe.in_idx": "own",
   "g_gframe.fade": "own",
   "g_gframe.game_update": "own",
+  "g_gframe.load": "port:ygload",
   "g_ygstate.block": "0x5c4118",
   "g_ygstate.ckpt": "0x5c2300",
   "g_ygstate.flags": "0x594768",
@@ -101,7 +102,6 @@
   "g_ygstate.made": "0x606b9c"
  },
  "gates": {
-  "g_gframe.load": {"site": "0x42af81", "in": "0x42ae20", "off": "0x4", "to": "0x4220d0", "args": []},
   "g_ygstate_calls.main2_new": {"site": "0x42b025", "in": "0x42afa0", "off": "0x20", "to": "0x4c3b90", "args": ["s0"]},
   "g_ygstate_calls.main2_open": {"site": "0x42b040", "in": "0x42afa0", "off": "0x20", "to": "0x4c3da0", "args": ["esi", "ecx"]},
   "g_ygstate_calls.shop_new": {"site": "0x42b124", "in": "0x42b0a0", "off": "0x18", "to": "0x4d8030", "args": ["s0"]},

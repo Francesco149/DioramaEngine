@@ -27,7 +27,7 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | b | `dispatch-calls` | stub | `0x499cb0` | src/gdispatch.c:15 | the demo window's states (0x499cb0 0x499a80) are not ported — the port's | plain build: the demo window's states (rhost: ported + hooked 0x499cb0 / 0x499a80) |
 | b | `map-change-start` | stub | `0x43dcb0` | src/gfade.c:19 | Steam's rich presence and the change's flags are not ported — the port's own | plain build (rhost: gmisc.c, hooked) |
 | b | `pause-calls` | stub | `0x49ba10` | src/gframe.c:180 | GoWndMain2's constructor and opening (0x49bb60) are not ported — the port's own build | plain build (rhost: gmisc.c main2_new / main2_open, hooked) |
-| b | `bgm-calls` | stub | `0x4d50a0` | src/gload.c:336 | the music's start is not ported — the port's own build plays nothing (its fade: | plain build (rhost: gaudio.c, hooked) |
+| b | `bgm-calls` | stub | `0x4d50a0` | src/gload.c:338 | the music's start is not ported — the port's own build plays nothing (its fade: | plain build (rhost: gaudio.c, hooked) |
 | b | `gload-calls` | stub | `0x4d54f0` | src/gload.c:43 | the sounds' fade (0x4d54f0) and the texture sweep (0x4dc250) are not ported — the | plain build (rhost: hooked ports) |
 | b | `mapload-calls` | stub | `0x498350` | src/gload.c:56 | the title's and the demos' windows (0x498350 0x498da0 0x499520), the sounds' | plain build (rhost: hooked ports) |
 | b | `gminit-calls` | stub | `0x4eddd0` | src/gminit.c:14 | the sound thread's stop (0x4eddd0 → 0x4edd70) and the EAX listener's | plain build (rhost: gquitdev.c, hooked) |
@@ -85,9 +85,9 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | c | `gini-calls` | stub | `0x4093b0` | src/ginifile.c:27 | string::erase (self-assignment only) and the C++ throws are not ported — the | string::erase on a self-assignment and the CIniFile throws: only a malformed ini (hand-edited) — no shipped / tool-written ini reaches it |
 | c | `gini-line` | simplified | `0x4c7a00` | src/ginifile.c:856 | retail's 1 KB stack buffer is unchecked (a longer line overruns | an ini line over 1 KB (hand-edited): retail overruns its frame |
 | c | `gini-str` | simplified | `0x4c8ca0` | src/ginifile.c:986 | _alloca(len + 1) rounded to 16; a trailing '\' with escapes reads past the | a trailing '\' with escapes in an ini string (hand-edited): retail reads frame padding |
-| c | `diff-mul-range` | simplified | `0x440760` | src/gload.c:141 | a difficulty past 2 makes retail read the floats after the | difficulty past 2: the picker offers 0..2 and saves hold 0..2 (rhost reads retail's neighbours anyway) |
-| c | `ctor-unwind` | simplified | `0x43fac0` | src/gload.c:258 | retail's EH frame frees a window's slot if its constructor throws; the | a window's constructor throwing (none does) |
-| c | `bgm-missing` | stub | `0x43dfa0` | src/gload.c:337 | an unknown music throws RuntimeError in retail; the port | an unknown music id: never with the game's data |
+| c | `diff-mul-range` | simplified | `0x440760` | src/gload.c:143 | a difficulty past 2 makes retail read the floats after the | difficulty past 2: the picker offers 0..2 and saves hold 0..2 (rhost reads retail's neighbours anyway) |
+| c | `ctor-unwind` | simplified | `0x43fac0` | src/gload.c:260 | retail's EH frame frees a window's slot if its constructor throws; the | a window's constructor throwing (none does) |
+| c | `bgm-missing` | stub | `0x43dfa0` | src/gload.c:339 | an unknown music throws RuntimeError in retail; the port | an unknown music id: never with the game's data |
 | c | `profile-legacy` | stub | `0x4f1100` | src/gpath.c:10 | the shell's special folder (SHGetSpecialFolderLocation, the fsetup.dll walk) | NT 4 / 5 and Win9x profile paths: the product needs NT 6+ |
 | c | `platform-galaxy-eh` | simplified | `0x408395` | src/gplatform.c:69 | Galaxy's two calls run in try blocks (the init's catch clears | Galaxy.dll present only: the product hides it (decision: not worth porting while hidden) |
 | c | `platform-glue` | stub | `0x4c1510` | src/gplatform.c:7 | the platform-present paths' glue (the stats object 0x4c1510, the achievements | steam_api.dll / Galaxy.dll present only: the product hides both (decision: not worth porting while hidden) |

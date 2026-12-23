@@ -3,11 +3,66 @@
  "sources": ["gload"],
  "headers": ["gload.h", "ysf/ysave.h"],
  "functions": {
+  "ysv_delete": {"va": "0x4212d0", "args": ["ecx"]},
+  "ysv_load": {"va": "0x4213e0", "args": ["ecx"]},
+  "ysv_info": {"va": "0x4218c0", "args": ["s0", "s1"]},
+  "ygload": {"va": "0x4220d0", "args": [], "call": "({ uint16_t cw; int32_t r = ygload(); __asm__ volatile(\"fnstcw %0\" : \"=m\"(cw)); memcpy(f->in.fpu, &cw, 2); r; })", "note": "loads music: the x87 word handed back"},
+  "ymap_load": {"va": "0x422730", "args": [], "call": "({ uint16_t cw; int32_t r = ymap_load(); __asm__ volatile(\"fnstcw %0\" : \"=m\"(cw)); memcpy(f->in.fpu, &cw, 2); r; })", "note": "as ygload"},
   "map_dir": {"va": "0x421cc0", "args": ["edi", "eax"]},
   "ystage_of": {"va": "0x421d10", "args": ["eax"], "pure": true},
   "bgm_find": {"va": "0x4220a0", "args": ["esi"]}
  },
  "binds": {
+  "g_ysave_calls.DeleteFileA": "iat:DeleteFileA",
+  "g_ygl.ckpt": "0x5c2300",
+  "g_ygl.kept_sword": "0x593729",
+  "g_ygl.def_tex": "0x593b34",
+  "g_ygl.diff_mul": "0x55afe8",
+  "g_ygl.cap": "0x55ba74",
+  "g_ygl.f605b54": "0x605b54",
+  "g_ygl.loaded": "0x593728",
+  "g_ygl.ta_now": "0x593730",
+  "g_ygl.ta_split": "0x59372c",
+  "g_ygl.fade_bgm": "0x593738",
+  "g_ygl.no_exit": "0x593739",
+  "g_ygl.hud_alpha": "0x5945d0",
+  "g_ygl.hud_color": "0x5945d4",
+  "g_ygl.rush_exit": "0x57d4d2",
+  "g_ygl.halt": "0x594763",
+  "g_ygl.maps": "0x59475c",
+  "g_ygl.n_kinds": "0x593720",
+  "g_ygl.kinds": "0x594750",
+  "g_ygl.busy": "0x5948a0",
+  "g_ygl.label": "0x5948a8",
+  "g_ygl.aso": "0x5c7d10",
+  "g_ygl.ani": "0x5c5d90",
+  "g_ygl.reverb": "0x57d4c1",
+  "g_ygl.lang": "0x57e7ec",
+  "g_ygl.ms": "0x5b8a14",
+  "g_ygl.ok_fn": "0x4213d0",
   "g_gbgm.music_on": "own", "g_gbgm.nbgm": "0x5945ec", "g_gbgm.bgms": "0x5945f4"
+ },
+ "gates": {
+  "g_ygl_calls.title_start": {"site": "0x422a67", "in": "0x422730", "off": "0x13c", "to": "0x4bfd30", "args": ["esi"]},
+  "g_ygl_calls.demo_start": {"site": "0x422aab", "in": "0x422730", "off": "0x13c", "to": "0x4c0f60", "args": ["s0", "ecx", "s1"]}
+ },
+ "calls": {
+  "0x4212f7": "the cloud's object, called through its table",
+  "0x421309": "the cloud's object, called through its table",
+  "0x421336": "the cloud's object, called through its table",
+  "0x421348": "the cloud's object, called through its table",
+  "0x421451": "the cloud's object, called through its table",
+  "0x42146d": "the cloud's object, called through its table",
+  "0x42149f": "the cloud's object, called through its table",
+  "0x4214bb": "the cloud's object, called through its table",
+  "0x421981": "the cloud's object, called through its table",
+  "0x4219b8": "the cloud's object, called through its table",
+  "0x4219f5": "the cloud's object, called through its table",
+  "0x421a2c": "the cloud's object, called through its table",
+  "0x42250f": "region 0's reset (gcam_reset), called through its table",
+  "0x422af3": "demo2, the same member", "0x422b71": "demo4, the same member", "0x422bba": "demo5, the same member", "0x422c03": "demo6, the same member"
+ },
+ "dead_stack": {
+  "0x4213e0": "the entrance's record from +0x19 on: its own frame, never written, copied to 0x5c3fa0"
  }
 }
