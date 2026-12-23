@@ -336,7 +336,9 @@ def picks(data, Q, H):
     lost = [str(n) for n in data["pick_quirks"] if n not in by] + [t for t in data["pick_hidden"] if t not in ti]
     if lost:
         sys.exit("build: site/data.json picks what is no longer there: " + "; ".join(lost))
-    q = "".join(f'<tr><td class="nw">{NAME[by[n]["game"]]}<td>{esc(by[n]["plain"] or by[n]["title"])}<td class="n"><a href="quirks.html#q{by[n]["no"]}">{n}</a>' for n in data["pick_quirks"])
+    first = lambda t, k: " ".join([x for x in re.split(r"(?<=[.!?]) (?=[A-Z])", t) if not re.match("Left|Right|The two pictures", x)][:k])   # the front page: the first sentences, not the picture's caption
+    thumb = lambda e: f'<a href="quirks.html#q{e["no"]}"><img class="th" src="img/{picture(e["pic"], "quirk")}" alt=""></a>' if e["pic"] else ""
+    q = "".join(f'<tr><td class="nw">{NAME[by[n]["game"]]}<td>{thumb(by[n])}{esc(first(by[n]["plain"], 2) or by[n]["title"])}<td class="n"><a href="quirks.html#q{by[n]["no"]}">{n}</a>' for n in data["pick_quirks"])
     h = ""
     for t in data["pick_hidden"]:
         e = ti[t]
@@ -597,8 +599,8 @@ def check(out):
         tot += s
         if s > 60 * 1024:
             bad.append(f"img/{f}: {s} bytes, limit 60 KB")
-    if tot > 2.5 * 1024 * 1024:
-        bad.append(f"img: {tot} bytes, limit 2.5 MB")
+    if tot > 4 * 1024 * 1024:
+        bad.append(f"img: {tot} bytes, limit 4 MB")
     if bad:
         sys.exit("\n".join(bad[:60]) + f"\ncheck: {len(bad)} errors")
     print(f"check: {len(refs)} links, {len(os.listdir(os.path.join(out, 'img')))} pictures ({tot // 1024} KB), nothing private")

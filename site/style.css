@@ -43,7 +43,7 @@ table.d{width:100%;border-collapse:collapse;margin:0 0 6px;background:#f7f9fc}
 .sort th{cursor:default}.js .sort th{cursor:pointer}.js .sort th:hover{color:var(--red)}
 .scroll{overflow-x:auto}
 .st td:first-child{width:112px;font-weight:bold}
-.two{display:flex;gap:6px;align-items:stretch}.two>.box{flex:1 1 50%;min-width:0}.th{float:right;width:64px;height:auto;margin:1px 0 1px 4px;border:1px solid #000}
+.two{display:flex;gap:6px;align-items:stretch}.two>.box{flex:1 1 50%;min-width:0}.th{float:right;width:72px;height:auto;max-height:54px;object-fit:cover;margin:1px 0 1px 4px;border:1px solid #000}
 .kv td.note{text-align:left;color:#44587a}
 /* map */
 .map{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);margin-bottom:3px;shape-rendering:crispEdges}
