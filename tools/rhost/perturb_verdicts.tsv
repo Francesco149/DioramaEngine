@@ -80,3 +80,5 @@
 4a8460	:4@004a8756 \S+>0 	retail-ub	as above: no items asked for, seen at the loop's end
 4e0720	:4@004e075d \S+>[89a-f][0-9a-f]{7} 	value-range	a glyph texture's height below -2^24: the int no longer fits a float
 4e8b10	:4@004e8b9e 	retail-ub	a material count above the context's own array (0x4e7910 allocates it by that count): both read past it, into the block they write; retail's memcpy then runs backwards like memmove, the port's forwards
+427ed0	:4@00427f94 \S+>ffffffff	retail-ub	Felghana: the size -1 of effectdef.txt: an _alloca of 0 bytes, the text read over the stack
+469500	005c5648:4@	retail-ub	Felghana: the difficulty past 2 (0..2): indexes the .rdata tables 0x55c310, 0x55c31c past their end

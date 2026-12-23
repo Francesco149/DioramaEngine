@@ -170,7 +170,8 @@ static void dead_restore(deadstk *d)
 static void run_port(hframe *f) { f->r_eax = 0; f->r_edx = 0; f->r_st = 0; f->h->run(f); }
 static uint32_t *reg_slot(yregs *r, int i) { return &r->eax + i; }
 
-/* mode 3 (`perturb:`): retail's body runs, the hook stays; first, at a few entries, the altered calls of rh_perturb.c */
+/* mode 3 (`perturb:`): retail's body runs, the hook stays; first, at a few entries, the altered calls of rh_perturb.c. `perturb:NAME@2`: a
+ * no_shadow row too (perturb.py --force: what reaches the host ends an attempt all the same) */
 static void pt_port(void *ctx, uint32_t out[2], double *st0)
 {
     hframe *f = ctx;
@@ -181,7 +182,7 @@ static void pt_port(void *ctx, uint32_t out[2], double *st0)
 static void perturb_enter(hook_t *h, int t)
 {
     const yregs in = ysf_t;
-    if (!t && !h->no_shadow && h->run && g_hd[0] < 63 && rh_pt_wants(h->va, in.esp)) {
+    if (!t && (!h->no_shadow || h->every == 2) && h->run && g_hd[0] < 63 && rh_pt_wants(h->va, in.esp)) {
         hframe *f = &g_hf[0][g_hd[0]++];
         memset(f, 0, sizeof *f);
         f->h = h; f->in = in; f->ret = G32(in.esp); f->frame = g_frame;
@@ -196,13 +197,26 @@ static void perturb_enter(hook_t *h, int t)
 static int perturb_patch(hook_t *h)
 {
     static uint8_t *c;
-    const int st = rh_pt_steal(h->va), n = st & 255;
+    const int st = rh_pt_steal(h->va), n = st & 255, rel = st >> 16;   /* rel: at which offsets a relative call / jump begins */
     uint8_t *q = (uint8_t *)(uintptr_t)h->va, sum = 0;
     for (int i = 0; i < n; i++) sum = (uint8_t)(sum * 31 + q[i]);
-    if (n < 5 || sum != st >> 8) return 0;           /* its first bytes cannot run from a copy, or another layer patched them */
-    if (!c && !(c = VirtualAlloc(NULL, 32u * (uint32_t)(H_N + 1), MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE))) rh_fatal("perturb: no code page");
-    memcpy(c, q, (size_t)n); c[n] = 0xE9; *(int32_t *)(c + n + 1) = (int32_t)(h->va + (uint32_t)n - (A(c) + (uint32_t)n + 5));
-    h->body = A(c); c += 32;
+    if (n < 5 || sum != (st >> 8 & 255)) return 0;           /* its first bytes cannot run from a copy, or another layer patched them */
+    if (!c && !(c = VirtualAlloc(NULL, 64u * (uint32_t)(H_N + 1), MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE))) rh_fatal("perturb: no code page");
+    uint8_t *o = c;
+    for (int i = 0; i < n;) {
+        if (!(rel >> i & 1)) { *o++ = q[i++]; continue; }
+        const int near_ = q[i] == 0x0F, shortj = q[i] == 0xEB || (q[i] & 0xF0) == 0x70, len = near_ ? 6 : shortj ? 2 : 5;
+        const uint32_t to = h->va + (uint32_t)(i + len) + (shortj ? (uint32_t)(int8_t)q[i + 1] : *(const uint32_t *)(const void *)(q + i + len - 4));
+        if (near_ || (q[i] & 0xF0) == 0x70) { *o++ = 0x0F; *o++ = near_ ? q[i + 1] : (uint8_t)(0x80 | (q[i] & 15)); }
+        else {
+            if (q[i] == 0xE8) { *o++ = 0x68; *(uint32_t *)(void *)o = h->va + (uint32_t)(i + len); o += 4; }   /* it returns to retail's code: that address stays on the stack */
+            *o++ = 0xE9;
+        }
+        *(uint32_t *)(void *)o = to - (A(o) + 4); o += 4;
+        i += len;
+    }
+    *o = 0xE9; *(uint32_t *)(void *)(o + 1) = h->va + (uint32_t)n - (A(o) + 5);
+    h->body = A(c); c += 64;
     return 1;
 }
 void __cdecl ysf_on_enter(void) __asm__("_ysf_on_enter");

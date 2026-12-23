@@ -104,7 +104,7 @@ static void imports_install(void)
 
 /* ---- FILE ---- */
 typedef struct { uint32_t va, c0; int32_t disp; uint8_t sz, base, idx, scale, kind, w; uint16_t nc; } site_t;   /* base / idx: 0..7 = eax ecx edx ebx esp ebp esi edi, 8 none */
-typedef struct { uint32_t va, end, c0; uint16_t nc, steal; int s0, ns, call0, ncall; int states, k; int tried; uint32_t mask; uint8_t mask_set, off;
+typedef struct { uint32_t va, end, c0, steal; uint16_t nc; int s0, ns, call0, ncall; int states, k; int tried; uint32_t mask; uint8_t mask_set, off;
                  long calls, att, walked, cmp, fault, thrown, timeout, host, nan, div; double ms; char why[96], fwhy[64]; } fn_t;
 typedef struct { uint32_t va; uint8_t len; } call_t;
 typedef struct { char k; uint32_t v, m, at; } cst_t;   /* at: the comparison, 0 = the site itself */                                                 /* 'i' integer (an order), 'e' integer (equal or not), 'x' bits, 'b' the bits m := v, 'f' float */
@@ -128,7 +128,7 @@ static void load(const char *path)
         unsigned a, b, c, d, e, g, h, w, st; int at = 0, x; char k;
         if (l[0] == 'F' && sscanf(l, "F %x %x %u %u %u%n", &a, &b, &c, &d, &st, &at) == 5) {   /* va end states attempts steal + the function's constants */
             F = grow(F, NF, sizeof *F); fn_t *q = &F[NF++]; memset(q, 0, sizeof *q);
-            q->va = a; q->end = b; q->states = (int)c; q->k = (int)d; q->steal = (uint16_t)st; q->s0 = NS; q->call0 = NCL; q->mask = 0xffffffffu;
+            q->va = a; q->end = b; q->states = (int)c; q->k = (int)d; q->steal = st; q->s0 = NS; q->call0 = NCL; q->mask = 0xffffffffu;
             unsigned n; consts(l + at, &q->c0, &n); q->nc = (uint16_t)n;
         } else if (l[0] == 'S' && sscanf(l, "S %x %u %c %u %u %u %x %u%n", &a, &b, &k, &c, &d, &e, (unsigned *)&x, &w, &at) == 8) {
             S = grow(S, NS, sizeof *S); site_t *q = &S[NS++]; q->va = a; q->sz = (uint8_t)b; q->kind = (uint8_t)k; q->base = (uint8_t)c; q->idx = (uint8_t)d;
@@ -649,7 +649,7 @@ void rh_pt_call_hook(const rh_pt_call *cl)
     rh_pt_active = 0; free(d);
     QueryPerformanceCounter(&q1); f->ms += (double)(q1.QuadPart - q0.QuadPart) * 1000.0 / (double)qf.QuadPart;
 }
-int rh_pt_steal(uint32_t va) { fn_t *f = rh_pt_on ? fn_find(va) : NULL; return f ? f->steal : 0; }
+int rh_pt_steal(uint32_t va) { fn_t *f = rh_pt_on ? fn_find(va) : NULL; return f ? (int)f->steal : 0; }
 int rh_pt_knows(uint32_t va) { return rh_pt_on && fn_find(va) != NULL; }
 
 void rh_pt_install(const char *file)

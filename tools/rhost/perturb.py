@@ -242,21 +242,27 @@ class Dict:
 
     def steal(self, f, starts):
         """how many entry bytes a 5-byte jmp may cover (whole instructions, none relative, nothing jumps in) | their sum << 8; 0 = none"""
-        n, L = 0, self.g.ins[f]
+        n, L, rel = 0, self.g.ins[f], 0
+        if self.g.moves:                                          # Felghana's host re-encodes a relative call / jump: which offsets, << 16
+            L = self.g.entry(f)
         for x in L:
             if n >= 5:
                 break
+            if self.g.moves and (x.mnemonic in ("call", "jmp") or x.mnemonic[0] == "j") and x.operands[0].type == 2 and x.mnemonic not in ("jecxz", "jcxz"):
+                rel |= 1 << n
+                n += x.size
+                continue
             if x.mnemonic in ("call", "jmp", "ret", "int3") or x.mnemonic[0] == "j" or x.mnemonic.startswith("loop"):
                 return 0
             n += x.size
         i = bisect.bisect_right(starts, f)
-        if n < 5 or n > 20 or i < len(starts) and starts[i] < f + n:
+        if n < 5 or n > 20 or (any(f < t < f + n for t in self.g.targets(f)) if self.g.moves else i < len(starts) and starts[i] < f + n):
             return 0
         s = 0
         o = self.g.exe.off(f)
         for c in self.g.exe.b[o:o + n]:
             s = (s * 31 + c) & 255
-        return n | s << 8
+        return n | s << 8 | rel << 16
 
 
 def constant_data(g):
@@ -272,9 +278,28 @@ def constant_data(g):
     return [(x, y) for x, y in zip(a, a[1:]) if ref[x] == {"r"}]
 
 
+blocks.Graph.moves = False
+
+
 class YsfGraph(blocks.Graph):
     """Felghana: the blocks of the functions of tools/rhost/ysf/ports, found by following the code from each entry (no list of run blocks exists:
     every block is a target)"""
+
+    moves = True
+
+    def entry(self, f):
+        """the instructions at a function's entry, whatever blocks they are in"""
+        md = blocks.capstone.Cs(blocks.capstone.CS_ARCH_X86, blocks.capstone.CS_MODE_32)
+        md.detail = True
+        o = self.exe.off(f)
+        return list(md.disasm(self.exe.b[o:o + 40], f))
+
+    def targets(self, f):
+        """where the jumps inside the function go"""
+        i = bisect.bisect_right(self.V, f)
+        end = self.V[i] if i < len(self.V) else f + 65536
+        return {x.operands[0].imm for b in self.B[bisect.bisect_left(self.B, f):bisect.bisect_left(self.B, end)] for x in self.ins.get(b) or ()
+                if x.mnemonic[0] == "j" and x.operands and x.operands[0].type == 2}
 
     def __init__(self, mods=None):
         self.exe = blocks.Exe(os.path.join(EPHE, "game", "ysf", "ysf_win_dx9.exe"))
@@ -384,7 +409,7 @@ def run(a):
     names = [n for x in a.run for n in ([x] if x in known else [k for k in known if re.search(x, k)])]
     dead, skip, res = names, collections.defaultdict(set), []
     for _ in range(a.retry + 1):
-        ns = argparse.Namespace(jobs=1, edition=None, frames=a.frames, hook=",".join("perturb:" + h for h in (["%s.*" % m for m in a.module or []] or ["*"] if rhost.ED == "ysf" else rhost.REPLACE_HOOKS)), dump_at=None, d3d=True,
+        ns = argparse.Namespace(jobs=1, edition=None, frames=a.frames, hook=",".join("perturb:" + h for h in (["%s.*" % m for m in a.module or []] or ["*"] if rhost.ED == "ysf" else rhost.REPLACE_HOOKS)) + "".join(f",perturb:{h}@2" for h in a.force or []), dump_at=None, d3d=True,
                                 extra="--headless", standalone=False, funcs_file=None, coverage_file=None)
         gf = rhost.glyph_file(rhost.ED)                          # the reference machine's letters: expected.json is made with them
         if os.path.exists(gf):
@@ -530,6 +555,7 @@ def main():
     ap.add_argument("--add", nargs="+")
     ap.add_argument("--only")
     ap.add_argument("--module", nargs="+", help="Felghana (DE_ED=ysf): the functions of these ports/<module>.json")
+    ap.add_argument("--force", nargs="+", metavar="NAME", help="Felghana: also these functions whose row says no_shadow (not what ends a thread or a device)")
     ap.add_argument("--open", action="store_true", help="only the functions blocks.py still counts open blocks in")
     ap.add_argument("--k", type=int, default=60)
     ap.add_argument("--states", type=int, default=2)
@@ -540,6 +566,8 @@ def main():
     ap.add_argument("--limit", type=int, default=3000)
     ap.add_argument("-j", type=int, default=4)
     a = ap.parse_args()
+    if os.environ.get("DE_ED") == "ysf" and a.run and os.environ.get("RHOST_TARGET") != "farm":
+        raise SystemExit("perturb: RHOST_TARGET=farm (tools/port/pb sets it): without it the runs get no reference glyphs and end differently")
     if a.run:
         show(run(a))
     if a.show:
