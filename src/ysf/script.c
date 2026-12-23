@@ -174,9 +174,9 @@ void yscript_run(gscr *s)
     const int32_t n = F(const int32_t, F(const uint8_t *const, file, 4), 8);
     const uint8_t *e = F(const uint8_t *const, file, 8);
     int32_t k = 0;
-    if (n > 0)
-        for (; F(const int32_t, e, 20 * k); )
-            if (++k >= n) return;
+    if (n <= 0) return;                                                /* 0x4b6442 */
+    while (F(const int32_t, e, 20 * k))
+        if (++k >= n) return;
     e += 20 * k;
     if (!e) return;
     const int32_t *code = (const int32_t *)(const void *)(F(const uint8_t *const, file, 0xc) + F(const int32_t, e, 8));

@@ -21,7 +21,7 @@
   "g_gload.aso": "0x5c7d10",
   "g_gload.live": "own",
   "g_gload.ckpt": "own",
-  "g_gload.visit": "own",
+  "g_gload.visit": "0x5c41d4",
   "g_gload.continues": "own",
   "g_gload.ckpt_pos": "own",
   "g_gload.ckpt_yaw": "own",

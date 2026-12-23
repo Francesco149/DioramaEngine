@@ -56,7 +56,11 @@ double rs_fit(double v, int32_t axis, int32_t mode, uint8_t cover)
     } else if (w > cw) {
         ch = (double)((int32_t)((uint32_t)W * 3u) / 4); cw = w;           /* wider: fill the width */
     }
+#ifdef DE_GAME_YSF
+    int vert = axis == 3 ? H < W : axis != 0;                          /* 0x51326f: no test for 2 (the callers have 0 and 1) */
+#else
     int vert = axis == 2 ? H > W : axis == 3 ? H < W : axis != 0;
+#endif
     int fitted = (mode >= 1 && mode <= 3) || cover;
     double ref = vert ? 480.0 : 640.0;
     double dst = vert ? (fitted ? ch : h) : (fitted ? cw : w);

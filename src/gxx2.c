@@ -187,7 +187,11 @@ static void homing_reach(gxx *o)
         rot[1] = xf32(-HALF_PI - (long double)ang);                     /* fsubr .rdata 0x52ff08 (double)(float)−π/2 */
         rot[2] = 0.0f;
         const int32_t id = a->kind == 0x39 ? 0x2a : 0x77;
+#ifdef DE_GAME_YSF
+        one[0] = one[1] = one[2] = 1.0f;                                /* 0x4e6d7c fld1 */
+#else
         memcpy(one, g_gxx.ones3, 12);                                   /* .rdata 0x537380 */
+#endif
         at[0] = xf32((long double)o->vel[0] + o->pos[0]);
         at[1] = xf32((long double)o->pos[1] + o->vel[1]);
         at[2] = xf32((long double)o->pos[2] + o->vel[2]);

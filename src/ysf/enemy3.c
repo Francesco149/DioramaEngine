@@ -184,7 +184,7 @@ static void turn_aside(gplayer *a)
     if (l < 0x1.0c6f7ap-20f) memcpy(d, a->vel, 12);
     const float x = d[0], z = d[2];
     const long double s = input_fsin(1.2f), c = input_fcos(1.2f);
-    const float cz = xf32(c * z), sz = xf32(s * z);
+    const double cz = (double)(c * z), sz = (double)(s * z);           /* fstp qword */
     d[0] = xf32(s * x + cz);
     d[2] = xf32((long double)sz - c * x);
     vec3_normalize(d, d);

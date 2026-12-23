@@ -18,7 +18,7 @@ void yfps_draw(struct drawrec *r, uint32_t arg)
 {
     (void)r; (void)arg;
     if (*g_ycast.show_fps == 1) {
-        char b[16] = "FPS: ";
+        char b[20] = "FPS: ";
         snprintf(b + 5, sizeof b - 5, "%d", g_pacer->fps);          /* _itoa */
         rf_sys_draw(b, 1, 0, 0.0f, 0.0f, 0xC000FFA0u, NULL);
     } else {
