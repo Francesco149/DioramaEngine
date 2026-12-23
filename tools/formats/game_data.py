@@ -1,7 +1,8 @@
 r"""game_data — what docs/game states that the data decides (Ys VI): sword STR and Emel costs, item / equipment values,
-shop lists, stock cap, level curve, boss HP per difficulty, chest contents by map.
+shop lists, stock cap, level curve, boss HP per difficulty, chest contents by map,
+enemy level / HP / STR / DEF by kind, map exits.
 
-  python3 tools/formats/game_data.py [swords|items|shops|bosses|chests]...    (no argument: all)
+  python3 tools/formats/game_data.py [swords|items|shops|bosses|chests|enemies|exits]...    (no argument: all)
 
 Reads the game's tables and scripts (gamefs) and the constant tables of ys6_win_dx9.exe (VAs below); writes nothing.
 """
@@ -13,6 +14,7 @@ import struct
 import sys
 
 import gamefs
+import scene
 import sob
 import xso
 
@@ -39,6 +41,7 @@ def recs(name, hdr=16):
 
 ITEMS = [(gamefs.cstr(r[:32]), *struct.unpack_from("<iif", r, 0x20)) for r in recs("MISC\\INVINFO.DAT")]
 CURVE = recs("MISC\\GAMEINFO.DAT")[0]
+EXIT_BOX = 0x104                                # .SEN: origin, corners a and b (docs/formats/map.md §3)
 
 
 def swords():
@@ -116,8 +119,33 @@ def chests():
             print(f"  map {mi} {d[4:-1].split(chr(92))[-1].lower()} {mn} {s}: {', '.join(got) or '-'}")
 
 
+def enemies():
+    """an actor kind's stats on Normal at its record's level (FUN_0042f5e0): enemyinfo row = kind - 14; +0x3C.. (actor +0xEC..) =
+    the part of a hit taken away, by element (FUN_0046ce00; Livart, Brillante, Ericcil, -)"""
+    c = struct.unpack_from("<6f", CURVE, 0x20)     # 0x578ac0: the enemies' own curve (the player's: +0x50)
+    for i, r in enumerate(recs("MISC\\ENEMYINFO.DAT")):
+        f, lv = (lambda o: struct.unpack_from("<f", r, o)[0]), struct.unpack_from("<i", r, 0xE8)[0]
+        st = [math.floor(2 ** ((f(o) - 50) / 20) * ((c[k + 1] - c[k]) * (lv - 1) / 59 + c[k]))  # noqa: B023
+              for o, k in ((0xC8, 0), (0xCC, 2), (0xD0, 4))]
+        print(f"  kind {i + 14}: Lv{lv}, HP {st[0]}, STR {st[1]}, DEF {st[2]}, less per sword {[round(x, 3) for x in struct.unpack_from('<4f', r, 0x3C)]}")
+
+
+def exits():
+    """every .SEN exit: map, its number, the target map, the box (corners, turn, origin: world = origin + corner when the turn is 0)"""
+    ms = scene.maps(A)[2]
+    for m in ms:
+        nm = [n for n in A.names(".SEN") if m["dir"] and n.rsplit("\\", 1)[0] == "MAP\\" + m["dir"].upper().rstrip("\\")]
+        for b in map(A.get, nm):
+            sz, ct = struct.unpack_from("<2I", b, 8)
+            for i in range(ct):
+                r = b[16 + sz * i:16 + sz * (i + 1)]
+                t = scene.find(ms, gamefs.cstr(r[0x128:0x178], "latin1"))
+                v = [round(x, 2) for x in struct.unpack_from("<9f", r, EXIT_BOX)]
+                print(f"  map {m['i']} exit {i} -> {t['i'] if t else None}: {v}, turn {struct.unpack_from('<i', r, 0x23C)[0]}")
+
+
 if __name__ == "__main__":
-    want = sys.argv[1:] or ["swords", "items", "shops", "bosses", "chests"]
+    want = sys.argv[1:] or ["swords", "items", "shops", "bosses", "chests", "enemies", "exits"]
     for w in want:
         print(f"== {w}")
-        {"swords": swords, "items": items, "shops": shops, "bosses": bosses, "chests": chests}[w]()
+        {"swords": swords, "items": items, "shops": shops, "bosses": bosses, "chests": chests, "enemies": enemies, "exits": exits}[w]()
