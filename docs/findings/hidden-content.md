@@ -8,28 +8,28 @@ Fans' earlier finds are linked where we found them, mostly The Cutting Room Floo
 ## The developers' event menu is still in Ys VI, translated
 game: vi
 kind: hidden
-pic: vi-dev-menu.jpg
+pic: vi-dev-menu.jpg, vi-boss-menu.jpg
 
 The first map of a new game, the beach at night, starts by looking at one switch. If it is on, the story does not begin: a menu opens, "Select a choice", with "Start from the beginning", Main 1 to 6, Quatera Sub, Rimorge Sub, Tres Mares Sub, Enemy Balance and Boss Balance. Behind them lie further menus with story scenes by name: "*Isha flees 1", "*Ord at the broken bridge", "*Receiving blue emelas sword".
 
-Nothing in the game turns that switch on. We turned it on in memory while a new game was starting, and the menu came up at once. It was translated into English with the rest, although no player should ever see it. We opened the main list; we have not tried every row behind it.
+Nothing in the game turns that switch on. We turned it on in memory while a new game was starting, and the menu came up at once. It was translated into English with the rest, although no player should ever see it. We opened two of the lists behind it and started one row in each. Boss Balance names its fights in plain words, among them "Flower", "Bee", "Slime Boss" and "Door", and drops Adol in the boss's room; Enemy Balance does the same for eleven regions, with Adol's strength set to suit. The other rows we have not tried.
 
 To see it: hold the 32-bit value at `0x579c24` at 1 while you start a new game. TCRF's pages on the game do not mention the menu.
 
-proof: `MAP\S_05\S_0551\S_0551.XSO` 0:12 tests flag 87 (flags at 0x579ac8, so 0x579c24); rows = its funcid 85 calls. No script sets flag 87 (funcid 155 over all .XSO) and no instruction refers to 0x579c24 (`data_xrefs.tsv`). Run: `newgame-intro` cut at 560, poke `579c24=1` from 549, picture at 1100.
+proof: `MAP\S_05\S_0551\S_0551.XSO` 0:12 tests flag 87 (flags at 0x579ac8, so 0x579c24); rows = its funcid 85 calls. No script sets flag 87 (funcid 155 over all .XSO) and no instruction refers to 0x579c24 (`data_xrefs.tsv`). Run: `newgame-intro` cut at 560, poke `579c24=1` from 549, picture at 1100; Boss Balance > Napishtim and Enemy Balance > Ruins of Lost Time, pictures at 1240 to 2399.
 
 ## Felghana has one too, with a boss test and "Event Skip"
 game: f
 kind: hidden
-pic: f-dev-menu.jpg
+pic: f-dev-menu.jpg, f-boss-test.jpg
 
 The same trick is in The Oath in Felghana, on the island road by night where the game begins. "Please make your selection:" offers the Prologue, the six main parts by name (Tigray Quarry, Illburns Ruins, Abandoned Mine ..), the Epilogue, General Messaging, Escort Event, Boss Test, "*Event Skip" and "*Return to title screen".
 
 The pages behind it list the story scene by scene. Boss Test has fifteen rows, from "* Dularn 1" to "* Galbalan", and its scripts set Adol's level to suit. Escort Event offers both escort missions, General Messaging the townspeople's talk at fourteen points of the story.
 
-To see it: hold the 32-bit value at `0x5c5640` at 1 while a new game starts. In our run the top line of the menu worked as shown; we read the sub-menus in the scripts and did not walk through them.
+To see it: hold the 32-bit value at `0x5c5640` at 1 while a new game starts. In our run Boss Test > Galbalan began the last fight at once, with 342 HP. "*Event Skip" set two switches and went on with the opening. The other pages we read in the scripts.
 
-proof: `MAP\S_11\S_1112\S_1112.XSO` 0:19 tests flag 108 (flags at 0x5c5490, so 0x5c5640); no .XSO sets it, no instruction refers to the address. Sub-menus `MAIN1`, `BOSSBALLANCE`, `GENERALMESS`, `GUARD_EVENT`. Levels: funcids 240 / 241, called by 32 scripts, among them `S_1112`'s boss rows (`ysf-script-funcs.md`). Run: `newgame-boot` cut at 650, poke `5c5640=1` from 481, picture at 1190.
+proof: `MAP\S_11\S_1112\S_1112.XSO` 0:19 tests flag 108 (flags at 0x5c5490, so 0x5c5640); no .XSO sets it, no instruction refers to the address. Sub-menus `MAIN1`, `BOSSBALLANCE`, `GENERALMESS`, `GUARD_EVENT`. Levels: funcids 240 / 241, called by 32 scripts, among them `S_1112`'s boss rows (`ysf-script-funcs.md`). Run: `newgame-boot` cut at 650, poke `5c5640=1` from 481, picture at 1190; Boss Test > Galbalan at 1700; `SKIPPLO.XSO` sets flags 191 and 171.
 
 ## The prologue that was meant to be played: Adol and Dogi below deck
 game: vi
@@ -58,15 +58,130 @@ proof: `MAP\S_90\S_9030\PROLOG.XSO`, last call funcid 56 to `s_05\s_0551\`; `s_9
 ## Kiiro, the girl behind the jumping puzzle
 game: vi
 kind: hidden
-pic: vi-kiiro-map.jpg
+pic: vi-kiiro.jpg, vi-kiiro-map.jpg
 
-Map 225 has "???" for a name. It is a foggy green gorge with four monsters, one of them with 7,610 HP, and two moving platforms. At its far end stands a girl who is nowhere else in the game. She plays the frightened victim ("What are you doing in my house?"), then drops the act: "What kind of a man does nothing when there's a super sexy girl acting all bashful and flustered in front of him?"
+Map 225 has "???" for a name. It is a foggy green gorge with four monsters, one of them with 7,610 HP, and two moving platforms. At its far end, against all reason, is a Japanese room with straw mats and a Falcom poster on the wall, and in it stands a girl who is nowhere else in the game. She plays the frightened victim ("What are you doing in my house?"), then drops the act: "What kind of a man does nothing when there's a super sexy girl acting all bashful and flustered in front of him?"
 
 As a reward she will answer one of three questions: "1) Why is Olha the strongest character? 2) Why is Geis actually the protagonist? 3) Why is Ur actually a pretty girl?" Adol, as ever, says nothing, and she sends him home: "I'm starting to feel really stupid." Her 41 lines were all translated.
 
-Her figure and her name are known from [TCRF](https://tcrf.net/Ys_VI:_The_Ark_of_Napishtim_(Windows)). Our picture shows the gorge; we did not get as far as her in our run and read her lines in the script.
+Her figure and her name are known from [TCRF](https://tcrf.net/Ys_VI:_The_Ark_of_Napishtim_(Windows)). The scripts call her Kiiro, "yellow". The game itself calls her something else: over her words stands "Bikini Olha". We set Adol down in front of her door and spoke to her; the later lines we read in the script.
 
-proof: `S_9100.XSO` places kind 162 at z = 84; `TALKKIIRO.XSO`, strings 0 to 40; `S_9100.SCT`: M280, M450, M100, M530. `s_9100` is named only by the scene list, kind 162 by no other script or cast file. Run: map index 225, frame 1455.
+proof: `S_9100.XSO` places kind 162 at z = 84; `TALKKIIRO.XSO`, strings 0 to 40; `S_9100.SCT`: M280, M450, M100, M530. `s_9100` is named only by the scene list, kind 162 by no other script or cast file. `CASTINFO.DAT` kind 162 = "Bikini Olha". Runs: map index 225, frame 1455; Adol's position (0x30002ff4, 0x30002ff8) set to 4, 80 at 860, talk at 1700.
+
+## Cheat keys that a double clear unlocks
+game: f
+kind: hidden
+pic: f-cheat.jpg
+
+Finish The Oath in Felghana on Hard and on Nightmare, and four keys come alive in the story: F2 raises Adol by one level, F3 gives 10,000 gold, F4 gives 1,000 Raval ore, F5 drops a pick-up. They do nothing in the time attack.
+
+In our run each key was pressed once: level 26 became 27, gold 4,249 became 14,249, ore 1 became 1,001. With only Hard cleared the same keys changed nothing. Japanese players have known the keys for years; we saw it doubted whether the Steam release still has them. It has.
+
+They cost something. After the first use the game marks the session, and a marked clear sets no record and no leaderboard time.
+
+To see it: the two clears are the lines `GameClearFlag=3` and `GameClearFlagNightMare=1` under `[game]` in `ysf_win.ini`.
+
+proof: key handler `0x408c70` (F2 to F5: 0x5bdc95 > 0, 0x5bdc94 = 3, no time attack), effects in `src/ysf/plstate.c`, mark 0x5c5724. Runs: leg-22's save with the two ini lines, F2 F3 F4 F5 from frame 850, menu at 1190; control with `GameClearFlagNightMare=0`: unchanged. F5's drop we did not see in the picture.
+
+## Six seconds to reach the beach
+game: vi
+kind: hidden
+pic: vi-beach.jpg
+
+Boss Rush has a secret ending, and it is easy to miss even if you win. Majunun is the last fight. Land at least 20 hits in it, and when he falls one corner of the room quietly becomes a way out. You have about six seconds to walk into it. Nothing on the screen tells you. Then Adol is on the Moon Beach by day, and Olha comes down to meet him in beach clothes: "You've fought well."
+
+Which corner it is depends on where Adol stands at the last blow. On the right half of the room it is a left corner, on the left half a right one. Normally it is one of the two far corners; the other pair is chosen if Adol is high in the air.
+
+On Hard and on Nightmare she has a portrait of her own for the scene, a different one for each. On those two the game also writes a line called `SukuMizu`, Japanese for school swimsuit, into its settings file, with a number made from your Windows user name. Neither the game nor its configuration tools ever read it back. What it was for we do not know.
+
+proof: `0x42e4f0` (stage byte 0x578c12 = 0, hits 0x579d10 >= 20, reset with the map; corner = x < 0, + 2 when height >= 4), `S_2009\WARP0` to `WARP3` (corners x 6.4, z 10.2 / -2.1), `TIMEATTACK.XSO` waits 360 frames, `S_0550\BIKINI.XSO`, `0x42e600` writes the key; the name is in no config exe. Runs: `bikini-hard`, `bikini-nightmare` (the end of a rush set in memory), picture at 4800. The full rush in `boss-rush` ended without the beach: Adol stayed away from the corner.
+
+## Power Ring, Shield Ring, Clear Magic
+game: f
+kind: cut
+
+After the three bracelets, the item list goes on with three more pieces of the same family. The Power Ring "raises attack while active", the Shield Ring raises defense, and both slowly use up magic. Clear Magic says: "When equipped, this will disable your magic." Rings of this kind were the magic of the original Ys III, so an early plan may have been to bring them back. That is our guess.
+
+No chest, shop or person gives the Power Ring or Clear Magic. The Shield Ring is odder: the script that takes Adol off Genos Island near the end puts one in his bag without a word. You cannot see it. With all three in the bag the equipment screen showed none of them.
+
+Their icons are still Ys VI's emelas crystals; [TCRF](https://tcrf.net/Ys:_The_Oath_in_Felghana_(Windows)) shows them.
+
+proof: `INVINFO.DAT` 75 to 77 (icons `ma_03` to `ma_05`); all writes to those slots in all .XSO: the developers' menu (`S_1112`) and `S_6001\DETH_ISLAND.XSO` 0:528, started by `S_6001.XSO` 0:57. Run: 0x5c55bc, 0x5c55c0, 0x5c55c4 = 1, menu at 1240 to 1540. That the exe gives none we did not search for beyond the shops.
+
+## Yumina, Hugo and Cybele, who never got a part
+game: vi
+kind: cut
+
+The cast list of Ys VI has people you never meet. Yumina, Hugo and Cybele have names in the English release and their animations are in the archive, but they stand on no map, not even in the developers' hall of characters. No line of dialogue mentions their names as speakers.
+
+The animals were thinned out too: Fish 5, 6 and 7, a dragonfly and a butterfly are listed and drawn, and appear nowhere. One of the three homeless monsters below has a name as well: "Stoat EX".
+
+proof: `CASTINFO.DAT` kinds 110, 116, 119, 150 to 152, 154, 155, 54; `reach.py`: nothing places, scripts or spawns them; `ANI\C_440`, `C_500`, `C_530`, `C_840` to `C_860`, `C_880`, `C_890`. Not put on screen: our attempt did not take.
+
+## A settings line for speaking Osaka dialect
+game: both
+kind: hidden
+
+Both games write a curious comment into their own settings file: "; use osaka.exe for dictionary". It belongs to `TextFilter_Dictionary`. Give that line the path of a text file with pairs of words, and the game swaps them in everything it says. The comment suggests what the programmers had in mind: the whole cast talking in Osaka dialect. We found no `osaka.exe` in either game.
+
+In English it is nearly useless. The swap only looks at places where a double-width Japanese character begins, so plain English words are never touched.
+
+proof: strings 0x52cc48 (Ys VI), 0x555a90 (Felghana); `0x4486f0` loads the list, `0x447270` / `0x42cab0` apply it at SJIS lead bytes. Run: `ini-dictionary` (Ys VI).
+
+## "PikaLove"
+game: f
+kind: hidden
+
+Beat the Black Pikkard, the hidden fight at the end of the time attack, and the game notes it in `ysf_win.ini` as `PikaLove=71519`. The number is a fixed password: with any other value the line is not written back. As long as the note is there, the Time Attack entry stays open on the title screen even without a cleared game.
+
+The victory does not count if you used the cheat keys.
+
+proof: read, not tried in a run: `0x4f21c0` sets 0x5c1f74 = 0x1175f unless 0x5c5724; `0x406180` reads, `0x407fd0` writes it; `0x414170` is the title's test.
+
+## Too fast to be true
+game: f
+kind: hidden
+
+The Oath in Felghana does not believe every clear time. If the game is finished sooner than a set limit, the clear is treated as cheated: no best time, no leaderboard. The limits are 75, 80, 80, 90, 120 and 120 minutes, one for each difficulty, the shortest at the easy end.
+
+proof: read, not tried in a run: the table in `0x4f21c0` (4,500,000 to 7,200,000 ms), port `src/ysf/xx4.c`. That the rows run from the easiest up we take from their order and from the length of the times.
+
+## The Frog Game, and other names nobody was meant to read
+game: vi
+kind: leftover
+pic: vi-frog.jpg
+
+Every map has a working title in the list of scenes, and the English release translated those too. The hold of the Romun flagship, where Adol meets the admiral's beloved Elizabeth, is "Frog Game". Majunun's hall is the "Ruins Manju Room"; a manju is a steamed bun. There is an "Animal Land", a "Super Long Hallway" and a "Ruins Odd Room".
+
+The Frog Game's folder also holds copies of the scripts from the admiral's cabin next door, left in Japanese. In them the admiral promises Elizabeth ten lively pikkards. In English it became "fourteen or so".
+
+proof: `SCENELIST.SL` 136, 66, 224; `S_4611\STARTRELEASE.XSO` string 15 against `S_4610\STARTRELEASE.XSO` string 15. "Animal Land" (224, `s_9050`) is named only by the list. Run: map index 136, frame 1200.
+
+## Two spare recordings of one song
+game: vi
+kind: leftover
+
+The music folder holds the second track three times: `ys6_02.ogg`, `ys6_02_old.ogg` and `_ys6_02.ogg`. Only the first is on the game's play list. The other two differ from it by a fraction of a second. They are ordinary sound files; you can compare them in any player. We could not listen to them.
+
+proof: `release\music`, `bgmdef.txt` id 31 = `Ys6_02`; lengths 99.67, 99.85 and 99.86 s; no other line of the list names them.
+
+## The programmer's signature
+game: both
+kind: leftover
+
+Both PC releases carry a line that is never shown: "Ys VI: The Ark of Napishtim - Universal English DX9 - Compiled on Apr 13 2018 at 06:33:24 by Sara Leen", and "Ys: The Oath in Felghana - Universal Bilingual DX9 Voice Edition - Compiled on Feb 19 2020 at 08:52:30 by Sara Leen". So the voices were being built in more than a year before the update that brought them, which TCRF dates to 2021.
+
+proof: strings 0x5577b0 (Ys VI), 0x58e390 (Felghana); no reference to either in `data_xrefs.tsv`.
+
+## Reserved: "this is the test message's third line"
+game: f
+kind: leftover
+
+Four places in Felghana's item list are called "Reserved". Behind the first one's short English text the old Japanese description is still there, cut in half: "This is the second line of the test message. This is the third line of the test message."
+
+The list also has each of the four statues twice. The second set reads "Its power has been completely drained", and no script ever hands one out.
+
+proof: `INVINFO.DAT` 68 to 71 and 56 to 59; no .XSO reads or writes slots 56 to 59. Whether the exe swaps them in we did not search.
 
 ## The room with the pin-ups
 game: both
@@ -107,7 +222,7 @@ kind: unused
 
 179 of the numbered voice files are asked for by nothing we could find. The whole first block, from 01001 to 01059, is among them, and 41 files of the second; the rest are scattered.
 
-[TCRF](https://tcrf.net/Ys:_The_Oath_in_Felghana_(Windows)/Unused_Voicelines) has a page on unused lines. We did not compare our count with it.
+Twenty-four of them are Garland's, 06104 to 06127, most of what he should shout in battle. [TCRF](https://tcrf.net/Ys:_The_Oath_in_Felghana_(Windows)/Unused_Voicelines) describes them: "You can run but you can't hide!", "Taste my pain, partake of my suffering!" The PSP version plays them. Every line on that page is in our count; the other 155 are not on it.
 
 proof: 1,934 numbers `vo_NNNNN` in `release\vo`, less 1,626 numbers in `<voice:N>` tags of all .XSO, less the exe's 133 names. A number the exe calculates would escape this count.
 
