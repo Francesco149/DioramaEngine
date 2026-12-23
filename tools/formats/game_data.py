@@ -4,6 +4,8 @@ enemy level / HP / STR / DEF by kind, map exits.
 
   python3 tools/formats/game_data.py [swords|items|shops|bosses|chests|enemies|exits]...    (no argument: all)
 
+DE_ED=ysf = Felghana's data: only `chests` (by map, with positions) and `exits`; the other sections read Ys VI's tables.
+
 Reads the game's tables and scripts (gamefs) and the constant tables of ys6_win_dx9.exe (VAs below); writes nothing.
 """
 import collections
@@ -19,6 +21,8 @@ import sob
 import xso
 
 A = gamefs.Archive()
+YSF = gamefs.ED == "ysf"
+YSF_SECTIONS = ["chests", "exits"]
 
 
 def exe(va, fmt):
@@ -39,8 +43,8 @@ def recs(name, hdr=16):
     return [b[hdr + size * i:hdr + size * (i + 1)] for i in range(n)]
 
 
-ITEMS = [(gamefs.cstr(r[:32]), *struct.unpack_from("<iif", r, 0x20)) for r in recs("MISC\\INVINFO.DAT")]
-CURVE = recs("MISC\\GAMEINFO.DAT")[0]
+ITEMS = [] if YSF else [(gamefs.cstr(r[:32]), *struct.unpack_from("<iif", r, 0x20)) for r in recs("MISC\\INVINFO.DAT")]
+CURVE = b"" if YSF else recs("MISC\\GAMEINFO.DAT")[0]
 EXIT_BOX = 0x104                                # .SEN: origin, corners a and b (docs/formats/map.md §3)
 
 
@@ -116,7 +120,8 @@ def chests():
                         if g not in got:
                             got.append(g)
             mi, mn = place.get(d[4:], (None, "?"))
-            print(f"  map {mi} {d[4:-1].split(chr(92))[-1].lower()} {mn} {s}: {', '.join(got) or '-'}")
+            at = ", ".join(f"{v:g}" for v in r["pos"])     # (x, y, z)
+            print(f"  map {mi} {d[4:-1].split(chr(92))[-1].lower()} {mn} {s} ({at}): {', '.join(got) or '-'}")
 
 
 def enemies():
@@ -145,7 +150,9 @@ def exits():
 
 
 if __name__ == "__main__":
-    want = sys.argv[1:] or ["swords", "items", "shops", "bosses", "chests", "enemies", "exits"]
+    want = sys.argv[1:] or (YSF_SECTIONS if YSF else ["swords", "items", "shops", "bosses", "chests", "enemies", "exits"])
+    if YSF and set(want) - set(YSF_SECTIONS):
+        raise SystemExit(f"DE_ED=ysf: only {' '.join(YSF_SECTIONS)} (the other sections read Ys VI's tables)")
     for w in want:
         print(f"== {w}")
         {"swords": swords, "items": items, "shops": shops, "bosses": bosses, "chests": chests, "enemies": enemies, "exits": exits}[w]()

@@ -2,13 +2,17 @@ r"""gamefs — read-only access to the game's archives for the format parsers (d
 
 The merged index of release\data.ni + the data_1201 / data_a00 / data_us overlays (mount order FUN_004cff00, src/nnk.c;
 later archives replace a name's entry), the `.Z` entries unpacked (src/unpack.c FUN_004c1f00: u32 CRC, u32 size, zlib).
-Nothing is written to disk. Game data: $DIORAMA_GAME (default /mnt/ephemeral/ys6-decomp/game).
+Nothing is written to disk. Game data: $DIORAMA_GAME (default /mnt/ephemeral/ys6-decomp/game; with DE_ED=ysf,
+Felghana's $DIORAMA_EPHE/game/ysf).
 """
 import os
 import struct
 import zlib
 
-GAME = os.environ.get("DIORAMA_GAME", "/mnt/ephemeral/ys6-decomp/game")
+ED = os.environ.get("DE_ED", "dx9")
+GAME = os.environ.get("DIORAMA_GAME") or (
+    os.path.join(os.environ.get("DIORAMA_EPHE", "/mnt/ephemeral/diorama-engine"), "game", "ysf") if ED == "ysf"
+    else "/mnt/ephemeral/ys6-decomp/game")
 ARCHIVES = ("data", "data_1201", "data_a00", "data_us")
 SEED = 0x7C53F961
 
