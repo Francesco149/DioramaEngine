@@ -47,7 +47,7 @@ Remap: `config_dx9.exe`; `config.ini` keys `Assign{KEY_*}`. Mouse/pad tables exi
 - Keyboard only. Options worth setting early: dash auto (`AlwaysDashOK`) once Brocia Serum is used [A][G].
 - Deep falls cost time: F1 No-Fall where a leg says so [A] (changes state; keep it off in traces meant to exercise falls).
 
-## Handover (2026-12-23, after leg-22): where the next leg starts
+## Handover (2026-12-23, after leg-25): where the next leg starts
 Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs chain by `end:`; the side ones branch off a leg.
 | scenario | from | what / ends with |
 |---|---|---|
@@ -71,6 +71,9 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | leg-20 | leg-19 | branch roads (M540, M890), Elderm `S_4000` / `S_4001` (M300, M330, M520), Lv 24; save **No.31** (Mountain Road, map 39): HP 195, gold 1045, Raval 1 |
 | leg-21 | leg-20 | climb S_4000..S_4004, ice cave S_4500 / S_4501 / S_4503, M310 + M350 killed, Katol Elixir, warp map; save **No.32** (S_4005 "Midpoint", map 136), Lv 25 |
 | **leg-22** | leg-21 | **Ligaty beaten** (Lv 26); save **No.33** (S_4005): HP 210, gold 4249, Raval 1 |
+| leg-23 | leg-22 | `S_4006`..`S_4009`, `S_4504`, **Terra Bracelet** (`S_4505`), cracked wall, save room's chest; save **No.34** (`S_4505` "Within", map 148), Lv 27 |
+| leg-24 | leg-22 | the same movie, then `S_4508` → `S_4509` → **Stone Shoes** (`S_4510`, worn), warp back; save **No.35** ("Within"), Lv 28 |
+| leg-25 | leg-24 | `S_4511`, `S_4512`, into `S_4513`, warp back; save **No.36** ("Within"): HP 221, gold 6995, Raval 13 |
 | ta-ligaty | fresh + clear flags | Time Attack Ligaty (Lv 26), beaten |
 | ta-bosses | fresh + clear flags | Time Attack Death Faleon, Gildias, Schultiger, Zirduros, Chester 2, Dularn 2, Garland, Galbalan (Nightmare too) |
 | title-difficulty | fresh + clear flags | New Game Cancel, Inferno, Return to Title, Easy |
@@ -80,12 +83,21 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | focus-lost | leg-03 (shop's inputs) | three focus losses (title, field, shop): ysnd_pause 0x5144d0 |
 | quit-title-fps1 | quit-title's inputs | ShowFPS=1: 0x41d1b0 |
 
-**Next: leg-23.** `ld R 32` = No.33 (page 5, row 0; `sv` now writes page 5). Exit 0 of S_4005 leads back down, exit 1 to the
-arena `S_4099` (map 142, empty after the fight); its exit 1 → `S_4006` (map 137): walkthrough leg 9 (`S_4007` cabin, Berhardt,
-`S_4008`, `S_4009`, `S_4504`, save at `S_4505`; Terra Bracelet). New kinds to come: M320 M360 M370 M380 M340, then M530+.
-Left behind: M870 (228 HP, maps 134 / 135, not watched), chest box001 of `S_4503` (-36.7, y26) and two of `S_4004`, the
-spurs `S_4502`, level 27. Not done: Anya's game, Hugo / Antonio talk. Gear: Broad Sword, Large Shield, Plate Mail all Max;
-next tier Banded (16-24 k gold).
+**Next: leg-26.** `ld R 35` = No.36 (page 5, row 3; `sv R 4` next). Goal: `S_4514` "Ice Caves" monument, then boss 8
+Gildias (`S_4599`, Terra; rec Lv 32, now 28: 6.6 k EXP to 29, so farm on the way; gold 6995 buys no Banded piece yet).
+Way [RD leg-25], map ids `S_4006`..`4009` = 137..140, `S_4504` 147, `4505` 148, `4508`..`4513` = 151..156:
+- "Within" → exit 3 (warps to x 130) → **fight the landing at once** (M530 + M310, `rd fight --radius 30 --magic`) → the
+  opened tunnel at (101.8, 25): raw `{pad(101.9 - px, pz - 40)}*60` (`rd go` says no path past a broken wall) → `S_4508`.
+- `S_4508` → `S_4511`: `rd go exit 2 --plan` + `wps`; the last stretch by one `rd search` (goal `map == 154`, hp >= 120).
+- `S_4511`: fine waypoints up to the floor-8 shelf (-4.5, 17), double jump + whirl east to floor 12, over the gap at
+  x 37-41, over the closed M310 at (45, 20), then `wps` down the far side (all at no HP cost); exit 1 at the bottom.
+- `S_4512`: long `rd search` legs to (-48, 1), charged glide west from (-52, 2) (`gl R -75 2 20`), search to exit 1.
+- `S_4513` (156), **open**: `rd go --plan` finds no path; the first shelf's east edge is walled (x 6.5), the shaft has
+  stacked floors down to -74 (go west / down first), exit 1 → 157 at x 31..37, y -35..-14. Chests TAKARA_00, box001.
+- Stone Shoes side: `S_4509` was entered by falling from `S_4508` (its exit 3, the pit under x 12..100), not by exit 1.
+Left behind: M870 (maps 134 / 135), chest box001 of `S_4503`, two of `S_4004`, `S_4502`, Topaz (not seen as an item),
+the chests of `S_4508` / `S_4511` / `S_4512`, loop `S_4506` / `S_4507`, Anya's game, Hugo / Antonio talk. Gear: Broad
+Sword, Large Shield, Plate Mail all Max; next tier Banded (16-24 k gold).
 **Climbing [RD leg-21].** `rd go` takes double jumps itself (rise 5.8, plain 2.95). Where foes kill on the way: `rd go R exit N
 --plan` prints the way as waypoints, `wps R LOSS x,z,y ..` (ysf.sh) searches each without damage (S_4004: 20 legs, 0 HP).
 Spike pits (floor below the start) can sit on a planned way (S_4503): search to the far side first. A level up heals fully.
@@ -94,6 +106,11 @@ until an **Ignis** shot opens it. The warp map (seen before S_4005 was opened) l
 
 (leg-18's commit message says No.21: wrong, it is No.29 — the save list was left on page 4; `sv` writes row ROW of the page
 SHOWN. No.28 holds a stray leg-18 save.)
+
+**Ice caves [RD leg-23..25].** Closed M310 rocks are solid: Ignis opens them, or jump over. A cracked ice wall: Terra (`3`),
+C facing it. A `wps` / search goal can pass while Adol hovers in the air: idle 40 frames and read `py` before building on
+it. One `rd search` with all eight walk + double-jump macros and a 60-90 s limit beats many short `wps` legs; losing
+states go back with `rd rewind`. A warp inside a map (`rd map R exits`, "here (+ N)") is taken by `rd go exit N` (fixed).
 
 **What no scenario has entered:** `docs/game-ysf/unrun.md` (measured; `tools/xgame/unrun.py`). M500 (map 80, x -155) is still
 not fought; M630 died without its attack observed.
@@ -127,7 +144,7 @@ scenario. Warp, V boost, double jump, Ventus glide: in leg-16..19. Dash in the f
   further MP). Jumping works while charging.
 - `rd fight R --volley 0 14 --max 1900 --tries 30` beat Ellefale (arena 0, 14; boss at (0, 22), 400 HP in object pool 2; attacks about
   every 96 frames for 11 HP at that build, dodged by timed jumps). Won within 3000 frames at Lv 7, HP 94.
-- `rd look` replays on a real device: ~90 s at 9 k frames, 3-7 min at 30 k on a loaded farm. Read state instead.
+- `rd look` draws only the last 120 frames (`--draw-near`): ~4 s at 1 k frames, 10 s at 9 k, 18 s at 30 k (2026-12-23).
 - Savestate pool: ~10 named checkpoints exhaust it (`rd ck R drop NAME`); `ysf.sh` lowers the automatic ones.
 - After Guilen S_3501 holds a swarm of ~30 M570 (117 hp; ~950 EXP a round at Lv 18): `rd fight --radius 40 --magic`
   from S_3500 and back; 4-9 rounds = a level there. Before him:
@@ -163,7 +180,6 @@ scenario. Warp, V boost, double jump, Ventus glide: in leg-16..19. Dash in the f
   shield / armour, `R Z Z` tempers the second sword. Item use: camp `sp R Z`, `D` to the item, Z, question (`main2_state` 3), Z = Yes.
 - `ram dwords 0x5c5484 1` (f32) = EXP of the next level: Lv10 12333, 11 15229, 12 18430, 13 21936, 14 25747. Over-levelled foes give ~0.
 - After a load, wait ~60 frames before `sp` (ignored earlier: the next arrows walk).
-- `rd look` at 30-45 k frames took 7-10 min on a loaded farm: check state by `rd eval` there.
 - **Warp** (Wing Talisman): wait ~60 frames after a load, then `sp R Z` (Inventory grid), `R` (the feather), `Z`, `Z`
   (Yes): the map. `main2_state` 2 = grid, 3 = question. The camp remembers its tab and item cursor (later: `sp Z Z Z`;
   `s32(0x5ecdcc)` = grid cursor, feather = 1). Cursor starts on the current area; R/L = area, Z, D = monument, Z, Z.
@@ -174,4 +190,4 @@ scenario. Warp, V boost, double jump, Ventus glide: in leg-16..19. Dash in the f
   --boss --magic --target 62 --radius 60` (kills the spat crystals, M580, too); ~1000 HP in 12 chunks of 1000 frames, no
   HP lost. Phase 2 (below ~1000): Ventus, `--boss --hover`, 600 HP in 3000 frames; the last ~230 HP by `rd search` with
   jump attacks toward (24, 9). Lv 22, DEF 140.
-- A long scene or a 40 k movie: `rd look` takes 5-6 min (PENDING: `rd wait`). Prefer state.
+- A run keeps the binary it was made with: one older than `--draw-near` cannot `rd look` (rhost prints its usage).
