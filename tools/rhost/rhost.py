@@ -973,10 +973,10 @@ def standalone_record(a, names, bdir):
     prove the product (tools/standalone/prove_no_retail_code.py: the game exe + every run's audit) and write
     tools/ci/standalone_gate.json (Felghana: standalone_gate_ysf.json) — PASS with the proof's verdict; standalone_ready is ready only when it says PROVEN"""
     scen = os.path.relpath(SCEN, ROOT)
-    if a.only or getattr(a, "no_record", False) or os.environ.get("RHOST_DROP_HOOKS"):
-        print("RECORD: not written (" + ("--only: a partial corpus" if a.only else "RHOST_DROP_HOOKS: a reduced hook set"
-                                         if os.environ.get("RHOST_DROP_HOOKS") else "--no-record") + ")")
+    if a.only or os.environ.get("RHOST_DROP_HOOKS"):
+        print("RECORD: not written (" + ("--only: a partial corpus" if a.only else "RHOST_DROP_HOOKS: a reduced hook set") + ")")
         return
+    rehearsal = getattr(a, "no_record", False)   # everything the record asks for, but the file (2026-12-24: two refusals no rehearsal had shown)
     ready = [sys.executable, os.path.join(ROOT, "tools", "ci", "standalone_ready"), "--ed", "ysf" if ED == "ysf" else "dx9"]
     dirty = subprocess.run(["git", "status", "--porcelain", "--", "src", "tools/rhost", "tools/standalone", scen],
                            cwd=ROOT, capture_output=True, text=True).stdout.strip()
@@ -995,6 +995,9 @@ def standalone_record(a, names, bdir):
     verdict = "PROVEN" if pr.returncode == 0 else "NOT PROVEN"
     fails = [l[6:] for l in pr.stdout.splitlines() if l.startswith("FAIL  ")]
     print(f"PROOF: {verdict} ({bdir}/proof.txt)" + "".join(f"\n  FAIL {f}" for f in fails[:6]))
+    if rehearsal:
+        print(f"RECORD: not written (--no-record); it would say PASS, {len(names)} plays, {verdict}")
+        return
     r = subprocess.run(ready + ["--record", "pass", "--scenarios", str(len(names)), "--proof", verdict,
                                 "--proof-note", "; ".join(f[:160] for f in fails[:4])], cwd=ROOT, capture_output=True, text=True)
     print("RECORD: " + (r.stdout + r.stderr).strip())
@@ -1674,7 +1677,7 @@ def main():
     p = sub.add_parser("corpus"); p.add_argument("--only"); p.add_argument("--bless", action="store_true")
     p.add_argument("--check", action="store_true")
     p.add_argument("--standalone", action="store_true", help="retail's DATA only (no retail code): the standalone gate (docs/plans/standalone.md)")
-    p.add_argument("--no-record", action="store_true", help="--check --standalone: don't write tools/ci/standalone_gate.json")
+    p.add_argument("--no-record", action="store_true", help="--check --standalone: a rehearsal, the proof included; tools/ci/standalone_gate.json is not written")
     common(p); p.set_defaults(fn=cmd_corpus)
     p = sub.add_parser("verify"); p.add_argument("--only")
     p.add_argument("--pacer-every", type=int, default=1000, help="compare every Nth call of the pacer's full-state shadows (1 = all)")
