@@ -44,6 +44,8 @@ pad, users and code pages, variants, profiles. Recording and filing one: `README
                                              and the ANSI code page retail sees (rhost --user-hex / --acp: rh_files.c)
 {"frame": 1500, "poke": "579c2c=2"}          after frame 1500's Present retail's dword at that VA is set: a state the play did not
                                              make, as {"save_patch"} mid-play (579c2c: the difficulty). Say so in the scenario's comment
+                                             "*578a80+d8=V": the dword at +0xd8 of the object 0x578a80 points at (players[0], wherever
+                                             it was allocated); nothing poked while the pointer is not one into the heaps
 {"frame": 600, "fps": 144}                   from frame 600 on a Present lasts 1/144 s on the virtual clock (default 60, 1..1000):
                                              another display or a slower machine. Retail's pacer deals steps of 60 / fps — partial
                                              ones above 60 (actors think every 60th only), several per Present below. Inputs stay

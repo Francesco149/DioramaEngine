@@ -29,6 +29,7 @@
  *                                      alt-enter, maximize, restore, close, sizemove, … (rhost.c kPost); one per line,
  *                                      several lines may share a frame
  *   {"frame": N, "poke": "VA=V"}         after frame N's Present retail's dword at VA (hex) = V (decimal or 0x..): a state the
+ *                                      ("*VA+OFF=V": the dword at OFF in the object VA points at, none there = no poke)
  *                                      play did not make (as {"save_patch"}, mid-play: a map entered on another difficulty)
  *   {"frame": N, "fps": F}               from frame N on a Present lasts 1/F s on the virtual clock (default 60; 1..1000): a
  *                                      display / machine at another rate. Retail's pacer then deals partial sub-steps (F > 60:
@@ -59,8 +60,13 @@ typedef struct { uint32_t frame, n; } lentry_t;
 static lentry_t *g_le; static int g_ln, g_lcap, g_lcur;
 static lentry_t *g_be; static int g_bn, g_bcap, g_bcur;
 static lentry_t g_fe[64]; static int g_fn;      /* the {"fps"} lines */
-typedef struct { uint32_t frame, va, v; } kentry_t;
+typedef struct { uint32_t frame, va, v, off; int thru; } kentry_t;   /* thru: the dword is at *va + off */
 static kentry_t *g_ke; static int g_kn, g_kcap, g_kcur;
+/* where a poke may write: retail's .data, its two heaps */
+static int poke_range(uint32_t va)
+{
+    return (va >= 0x557000u && va < 0x5e8940u) || (va >= 0x20000000u && va < 0x24000000u) || (va >= 0x30000000u && va < 0x34000000u);
+}
 static lentry_t *g_po; static int g_pon, g_pocap, g_pocur;   /* n = the post's number */
 typedef struct { uint32_t frame; rh_mouse m; } mentry_t;
 static mentry_t *g_me; static int g_mn, g_mcap, g_mcur;
@@ -227,13 +233,17 @@ void rh_trace_init(void)
         }
         const char *pk = strstr(p, "\"poke\"");
         if (fr && pk) {
-            uint32_t frame = strtoul(strchr(fr + 7, ':') + 1, NULL, 0), va = 0;
+            uint32_t frame = strtoul(strchr(fr + 7, ':') + 1, NULL, 0), va = 0, off = 0;
             char vs[24] = "";
-            if (sscanf(pk + 6, " : \"%x=%23[0-9a-fxA-F-]\"", &va, vs) != 2 || ((va < 0x557000u || va >= 0x5e8940u) && (va < 0x20000000u || va >= 0x24000000u) && (va < 0x30000000u || va >= 0x34000000u)) || (va & 3))
-                rh_fatal("trace line %d: poke wants \"VA=V\" (a dword of retail's .data, or of its heap)", ln);
+            int thru = 0, ok = sscanf(pk + 6, " : \"*%x+%x=%23[0-9a-fxA-F-]\"", &va, &off, vs) == 3;
+            if (ok) thru = 1;
+            else ok = sscanf(pk + 6, " : \"%x=%23[0-9a-fxA-F-]\"", &va, vs) == 2;
+            if (!ok || !poke_range(va) || (va & 3) || (off & 3))
+                rh_fatal("trace line %d: poke wants \"VA=V\" or \"*VA+OFF=V\" (a dword of retail's .data, or of its heap)", ln);
             if (g_kn && frame < g_ke[g_kn - 1].frame) rh_fatal("trace line %d: poke frame %u goes backwards", ln, frame);
             if (g_kn == g_kcap) { g_kcap = g_kcap ? g_kcap * 2 : 8; g_ke = realloc(g_ke, g_kcap * sizeof *g_ke); }
-            g_ke[g_kn].frame = frame; g_ke[g_kn].va = va; g_ke[g_kn].v = (uint32_t)strtol(vs, NULL, 0); g_kn++;
+            g_ke[g_kn].frame = frame; g_ke[g_kn].va = va; g_ke[g_kn].off = off; g_ke[g_kn].thru = thru;
+            g_ke[g_kn].v = (uint32_t)strtol(vs, NULL, 0); g_kn++;
         }
         const char *fp = strstr(p, "\"fps\"");
         if (fr && fp) {
@@ -332,8 +342,14 @@ void rh_trace_pokes(uint32_t frame)
 {
     while (g_kcur < g_kn && g_ke[g_kcur].frame < frame) g_kcur++;
     for (; g_kcur < g_kn && g_ke[g_kcur].frame == frame; g_kcur++) {
-        rh_log("poke: %08x %d -> %d at frame %u\n", g_ke[g_kcur].va, (int)G32(g_ke[g_kcur].va), (int)g_ke[g_kcur].v, frame);
-        G32(g_ke[g_kcur].va) = g_ke[g_kcur].v;
+        uint32_t va = g_ke[g_kcur].va;
+        if (g_ke[g_kcur].thru) {                                        /* no object there (yet): no poke */
+            const uint32_t o = G32(va);
+            if (!poke_range(o) || !poke_range(o + g_ke[g_kcur].off)) continue;
+            va = o + g_ke[g_kcur].off;
+        }
+        rh_log("poke: %08x %d -> %d at frame %u\n", va, (int)G32(va), (int)g_ke[g_kcur].v, frame);
+        G32(va) = g_ke[g_kcur].v;
     }
 }
 int rh_trace_post(uint32_t frame)
