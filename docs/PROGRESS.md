@@ -3,8 +3,11 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
-## 2026-12-24 — Felghana: Garland, the long fights, real Windows
-- Story: legs 39..43 (Chester 2, Dularn, the Dark Shrine, Garland = boss 14 of 15; save No.54, Lv 48). Galbalan in work (run `g2`, then `g4`: `game-ysf/README.md` §Handover).
+## 2026-12-24 — Felghana played to its end; the long fights, real Windows
+- Story: legs 39..43 (Chester 2, Dularn, the Dark Shrine, Garland = boss 14 of 15; save No.54, Lv 48), leg-44 (Lv 51), **leg-45: Galbalan beaten and the ending**, leg-46 (New Game on Inferno from the
+  cleared files); each hybrid = standalone = pure. Two players had lost the last fight by hand (5 h); `tools/drive/beam.py`, a beam search over savestates, won it in 70 min at a cost of 22 HP.
+- `rd`: a run's movie now carries its start scenario's pokes (the event menu's switch): before, a rebuilt session and a filed copy silently played something else.
+  `tools/port/blocks.py` keeps what altered calls compared (`xgame/blocks-ysf-compared.txt`): the batches it counted are scratch.
 - 736 long fights (`tools/drive/longfight.py`: every boss and monster room of both games, every difficulty): no port error; then bosses held near defeat, a sky room, a whole Boss Rush with Berhardt
   (`tools/drive/bossrush.py`): eight plays filed, hybrid = standalone = pure.
 - The product on Windows 11 beside the original (`tools/standalone/winlive.py`; `plans/standalone.md` "On real Windows"): the same. Fixed: no manifest = writes redirected to VirtualStore; both products

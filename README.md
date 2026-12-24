@@ -16,7 +16,7 @@ reverse-engineering and preservation project. It ships **no game assets and no d
 - **Both games** run without any of the original's code. All recorded plays, 166 of Ys VI and 113 of Felghana, end exactly like the original.
 - **To play Ys VI**, put the nightly's `diorama-standalone.exe` beside your `ys6_win_dx9.exe` and start it.
 - **To play Felghana**, put `diorama-standalone-felghana.exe` beside your `ysf_win_dx9.exe`. It is new: keep copies of your saves.
-- **The story:** Ys VI is played from start to end. Felghana is played up to the last of its fifteen bosses; that fight and the ending are checked as single scenes.
+- **The story:** both games are played from New Game to the credits, all of Felghana's fifteen bosses included.
 - **Not done:** Steam's achievements, leaderboards and cloud saves in either game; branches no play has reached are read, not all compared.
 
 Current numbers, generated from the source: [`docs/STATUS.md`](docs/STATUS.md). Also: every ported function ([Ys VI](docs/port-ledger.md),

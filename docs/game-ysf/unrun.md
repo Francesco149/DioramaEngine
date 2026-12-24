@@ -10,6 +10,7 @@ coverage run = `python3 tools/farm/farm.py scen . --ed ysf -j 5 --coverage $DIOR
 | filed plays at 13:20 (105) | 236,543 | 144,582 |
 | 15:25 (116) | 221,023 | 135,888 |
 | filed plays now (+7: two `ini-textfilter*`, `wide-epilogue`, `wide-event-pictures`, `long-galbalan-rally`, `long-gildias-low`, `long-garland-castle`) | **210,484** | **127,005** |
+| 20:15 (+ leg-44..46, `wide-goodbyes`, `wide-study`: 128) | **208,622** | **125,630** |
 | 15:25 + every temporary run below | 211,415 | 130,688 |
 
 Temporary runs, none with a port error: a tour of maps 8..232 (random player, 3,600 frames), all 118 developers' menu rows at 4:3 and 117 at 16:9 (the 118th unfinished),
@@ -44,7 +45,7 @@ Functions, most left first:
 |---|---|---|
 | `yscript_run` | 6959 | at 15:25, of 7073: 4869: cases of funcids no shipped script calls; 1221: the interpreter's own paths; 983: cases scripts do call |
 | `yxx_proj_update` | 3714 | behaviours nothing spawns (below) |
-| `yxx_pic_draw` | 2163 | off 4:3, by the picture's name: `v_10*` (725 B: `v_100`, `v_101`, only in `S_0120`'s After_Garuba, the mayor's study after Galbalan: reachable, no play yet), `v_5*` (571 B: the ending; `wide-parting` runs it), `v_9*` (84 B: `v_999`, `BATTLE.XSO`), the rest small |
+| `yxx_pic_draw` | 1135 | off 4:3, by the picture's name: `v_10*` (725 B, 217 of them left since `wide-study`: `v_100`, `v_101`, only in `S_0120`'s After_Garuba = the two statues shown in the mayor's study after **Gyalva**: flag 197 set, 200 clear), `v_5*` (571 B: the ending; `wide-parting` runs it), `v_9*` (84 B: `v_999`, `BATTLE.XSO`), the rest small |
 | `title_extra` | 2572 | Steam's leaderboard pages |
 | `yen_ai81` | 2052 | state 81 is on no map (`ysf-enemy-states.tsv`) |
 | `yboss7_update`, `yboss3_think`, `yboss4_update` | 2264, 1613, 1409 | states nothing sets, guards (below) |

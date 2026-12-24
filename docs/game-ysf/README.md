@@ -111,7 +111,8 @@ from map 214 (the two M850, Lv 48, by the stair to 224): up to 1800 EXP a pair a
 From level n to n + 1: 150 + 305.08 · (n − 1) EXP (Lv 51 at 381,229 in all). It also brought gold 42918 and Raval 1378: enough for one Brave Sword temper (15000 G, 700 Raval,
 STR +2) or the Raval Shield (1000 Raval + the Lotus Hammer in 218); neither was needed.
 **The ending [RD leg-45].** `ending R` (ysf.sh): Chester and Elena in 228, down the stair (z 23 → 10), the island, Redmont (34) under control again with Dogi:
-everybody has a goodbye; the houses 30, 31, 32, 20, 24 (28 empty; 29 does not open). The town road (exit to 36) is the point of no return: Elena at the
+everybody has a goodbye; the houses 30, 31, 32, 20, 24 (28 empty; 29 does not open); not visited in leg-45: the mayor's (27), its study (25) with
+Edgar, McGuire, Elizabetha and Fran (`wide-goodbyes`). The town road (exit to 36) is the point of no return: Elena at the
 harbour (41), the credits, the title. No monument in between: a save after Galbalan does not exist; the title's Exit writes `GameClearFlag=1` (`ysf_win.ini`); `record.ta2` (the story's best time, 5:35 here) is written too.
 
 **Dark Shrine [RD leg-42].** 213 → hub 214 → 215 (`S_6101`) → 214 → 216 (`S_6102`) → the square hole at (-44, -12) → 218
