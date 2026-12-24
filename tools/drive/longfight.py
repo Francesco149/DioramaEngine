@@ -62,6 +62,8 @@ COLUMN = {"ysf": (0, 1, 1, 2, 3, 3), "dx9": (0, 1, 2, 3)}
 PHASES = {1: (1.0, 0.55, 0.2), 2: (1.0, 0.4, 0.08), 3: (0.9, 0.3, 0.1), 4: (0.74, 0.49, 0.24),
           5: (0.6, 0.25, 0.25), 6: (0.45, 0.45, 0.1), 7: (0.25, 0.25, 0.25),
           8: (0.6, 0.14, 0.14), 9: (0.14, 0.14, 0.1), 10: (0.6, 0.1, 0.1), 11: (0.1, 0.1, 0.1)}    # the boss's HP in each third of the fight, put back every 240 frames
+DUEL = 20                         # seeds from here on: the duelist (`player`), the boss low throughout
+OPENED = 30                       # .. and Galbalan opened in act 0 (full HP for two thirds), as by a charged fire on his forehead
 INTRO = 1200                      # Z at a beat after the pick: the talk before a fight
 BEAT = 30
 
@@ -76,6 +78,16 @@ def player(seed, first, last):
     r = random.Random(seed)
     lv = {}
     f = first
+    n = int(seed.rsplit("-", 1)[1])
+    if n >= DUEL:                                                 # stands where he is, face to the boss (up), and swings: strikes shots back
+        while f < last:
+            lv[f] = [UP] if (f - first) % 400 < 12 else []        # turned again after a knock-back
+            f += 12
+            for _ in range(r.randint(8, 24)):
+                gap = r.randint(4, 12) if n % 2 else 7
+                lv[f], lv[f + 4] = [Z], []
+                f += 4 + gap
+        return lv
     dirs = [[UP], [DOWN], [LEFT], [RIGHT], [UP, LEFT], [UP, RIGHT], [DOWN, LEFT], [DOWN, RIGHT]]
     back = {UP: DOWN, DOWN: UP, LEFT: RIGHT, RIGHT: LEFT}
     d = r.choice(dirs)
@@ -180,7 +192,7 @@ def trace(ed, fight, frames, intro=INTRO, probe=False, spots=None, zoo_row=None)
     if not probe:
         if kind == "b" and row in BOSS[ed]:
             objs, mx = BOSS[ed][row]
-            phases = PHASES.get(seed) or random.Random(seed).choice([(1.0, 0.7, 0.3), (1.0, 0.5, 0.05), (1.0, 0.33, 0.15)])
+            phases = PHASES.get(seed) or ((1.0, 1.0, 0.1) if seed >= OPENED else (0.1,) * 3 if seed >= DUEL else None) or random.Random(seed).choice([(1.0, 0.7, 0.3), (1.0, 0.5, 0.05), (1.0, 0.33, 0.15)])
             last = end - 1500                                   # then 1 HP: the next hit ends it, its death and what follows
             for f in range(picked + intro, last, 240):
                 v = f32bits(mx[COLUMN[ed][diff]] * phases[min(2, 3 * (f - picked - intro) // (last - picked - intro))])
@@ -188,6 +200,9 @@ def trace(ed, fight, frames, intro=INTRO, probe=False, spots=None, zoo_row=None)
                     poke(f, o + 0xd8, v)
             for o in objs:
                 poke(last, o + 0xd8, f32bits(1.0))
+            if ed == "ysf" and row == 14 and seed >= OPENED:        # Galbalan's forehead "hit by fire" (+0x464 bit 1) for a third: act 0's step 1
+                for f in range(picked + intro, picked + intro + 2 * (last - picked - intro) // 3, 10):
+                    poke(f, objs[0] + 0x464, 2)
             if seed >= 3 and len(objs) > 1:                     # partners: one of them down from the second third on
                 gone = objs[seed % len(objs)]
                 third = picked + intro + (last - picked - intro) // 3
