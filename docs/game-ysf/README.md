@@ -101,7 +101,7 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | focus-lost | leg-03 (shop's inputs) | three focus losses (title, field, shop): ysnd_pause 0x5144d0 |
 | quit-title-fps1 | quit-title's inputs | ShowFPS=1: 0x41d1b0 |
 
-**Next: leg-44** = Galbalan (6000) and the ending, from `end:leg-43` (save No.54). Not filed: three players have not beaten him.
+**Next: leg-44** = Galbalan (6000) and the ending, from `end:leg-43` (save No.54). Not filed: not beaten yet.
 State and recipe: `bosses.md` §15. Runs kept: `g2` (checkpoint `q` = phase 2's start, HP 186; `f2` boss 1303 with HP 26: a
 dead end), `g3` (from `g2:q`, phase 2 trials), `g4` (checkpoint `q0` @22831: phase 1 at boss 4541 with HP 314 / 339, continue
 here). If `g4` does not reach act 2 with >= 100 HP: levels first (plants M830 in maps 219 / 220, ~1400 EXP, to Lv 50..51 as the
