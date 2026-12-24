@@ -25,7 +25,7 @@ just before the nightly is due (> 24 h; `rhost.py corpus --check --standalone`, 
 
 ## Open: Felghana
 1. ★ Release: the product (`diorama-standalone-felghana.exe`) and its gate are done (73 / 73, PROVEN, 2026-12-23); it ships with the nightly once both records are fresh
-   (record both on the day, `plans/standalone.md`). Open: a run on real Windows, a real pad, `config_dx9.exe`.
+   (record both on the day, `plans/standalone.md`). Tried on real Windows 2026-12-24 (`winlive.py`: = the original). Open: a real pad.
 2. Story after leg-43 to the ending (`game-ysf/README.md` §Handover).
 3. Unproven: 216,161 function bytes never entered by a play, less after altered calls (`game-ysf/unrun.md`; the long fights, `tools/drive/longfight.py`, entered 107 KB). Left: menus, title,
    shop, late-map effects, the motion VM, projectile behaviours nobody spawns. Ported functions nobody calls: none left (`tools/port/callgraph.py`). One lead: `ymesh_setup` 0x4b3e40, one altered call differs.
@@ -47,6 +47,7 @@ just before the nightly is due (> 24 h; `rhost.py corpus --check --standalone`, 
 8. Legacy plain build (`build/diorama.exe`): placeholders only (`port-debt-notes.md`).
 
 ## Unclear, check
+- PrintWindow on our window during a movie = black, and black on the screen until the movie ends; the original's is not (`tools/standalone/README.md`; Felghana; which capture programs see it: unknown).
 - rhost flake 2026-11-28 "sound pool reservation failed" (apphelp.dll mapped inside the pool): no recorded fix.
 
 ## Decisions in force

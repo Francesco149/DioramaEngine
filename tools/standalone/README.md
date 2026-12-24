@@ -45,6 +45,12 @@ its own process object. Results: `$DIORAMA_EPHE/rhost-runs/<stamp>-standalone-pl
 Retail's ini template asks D3DPRESENT_INTERVAL_IMMEDIATE: the product presents as fast as the GPU goes (2,300 fps on the box,
 60,000 frames in 26 s) while the game's pacer keeps the logic at 60 Hz, as retail does. Use `--shot-every` in thousands.
 
+## Live on the Windows desktop, both games, ours beside the original — `winlive.py`
+`DE_ED=ysf tools/standalone/winlive.py run [--original] [--fresh] [--ini K=V] [--saves DIR] "SCRIPT"` (win/live.ps1; the docstring lists the script's tokens): the product or the original exe
+in a folder of its own (`C:\de-rhost\live\<ed>[-orig]\`: hard links to the staged copy), muted in the Windows mixer, real key presses, pictures of its own window only. The owner sits at that desktop:
+only with his word. Pictures: `scr` (the screen inside its window). `pic` (PrintWindow) misleads during a movie: ours comes out black and stays black on the screen until the movie ends, the original does not
+(cause unknown; neither manifest nor header versions; minimise / restore and full screen are fine in both). It shows what no farm run can (real D3D9, codecs, DirectSound); `standalone-play` above is Ys VI's older script.
+
 ## The proof — `prove_no_retail_code.py`
 `nix develop --command python3 tools/standalone/prove_no_retail_code.py [--audit RUN/standalone_audit.txt ..] [--no-game]`
 1. **product** (no game needed): GUI PE at 0x100000, fixed base; executable sections only ours, below 0x400000; retail's
