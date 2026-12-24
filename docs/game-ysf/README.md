@@ -47,7 +47,7 @@ Remap: `config_dx9.exe`; `config.ini` keys `Assign{KEY_*}`. Mouse/pad tables exi
 - Keyboard only. Options worth setting early: dash auto (`AlwaysDashOK`) once Brocia Serum is used [A][G].
 - Deep falls cost time: F1 No-Fall where a leg says so [A] (changes state; keep it off in traces meant to exercise falls).
 
-## Handover (2026-12-24, after leg-45): the story is done
+## Handover (2026-12-24, after leg-46): the story is done
 Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs chain by `end:`; the side ones branch off a leg.
 | scenario | from | what / ends with |
 |---|---|---|
@@ -94,6 +94,7 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | **leg-43** | leg-42 | **Garland beaten** (Lv 48); save **No.54**: HP 339, gold 16318, Raval 138 |
 | **leg-44** | leg-43 | map 214's two Levynades (M850) over and over, Lv 51; save **No.55** (map 224): HP 357, gold 42918, Raval 1378 |
 | **leg-45** | leg-44 | **Galbalan beaten** (`beam.py`), Chester's end, the goodbyes in Redmont, the harbour, the credits, the title, Exit |
+| leg-46 | leg-45 | the next start with the cleared files: New Game on Inferno, the fights at the bridge, the first evening; save **No.56** (town road, map 36), Lv 1 |
 | ta-ligaty | fresh + clear flags | Time Attack Ligaty (Lv 26), beaten |
 | ta-bosses | fresh + clear flags | Time Attack Death Faleon, Gildias, Schultiger, Zirduros, Chester 2, Dularn 2, Garland, Galbalan (Nightmare too) |
 | title-difficulty | fresh + clear flags | New Game Cancel, Inferno, Return to Title, Easy |
