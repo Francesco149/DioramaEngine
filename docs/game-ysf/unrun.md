@@ -103,4 +103,12 @@ Still only read: `mdl_dds_texture`, the ribbon, wakes (retail faults: no map s_0
 GoBoss8's set-up and update, `yen_ai81`, `yen_rise_after`, `ysky_layers`, `yboss_cmd` (its last two arms), `mot_cut` (motions 16, 17). Errors: sub 9's two textures (Ys VI's indices), `actor_init`'s kinds 71 .. 73 (a jump
 past the difficulty's test); a third by altered calls: `ypl_magic_kind` (items 0x4b .. 0x4d). `mot_step`, `mot_frames`: against Ys VI's twin only (`twindiff.py`).
 **Not read again**: `wndzzz_update`'s board rows, the start-up.
-Open: `ymesh_setup` 0x4b3e40, one altered call of leg-26 (material 0's flag byte 0xa0 > 3, 0x20a218e0): six dwords differ, 0x134 .. 0x26c behind it (0 in retail, leftovers in the port); the same every time (6 states, 1,439 compared, no other); not attributed.
+`ymesh_setup` 0x4b3e40's one altered call of leg-26 (0x20a218e0 a0>3): closed, the bench's: a dump at frame 798 shows a freed 0x1c0 block there, the byte is the link of `rh_heap.c`'s free list
+(0x20a21aa0 made 0x20a21a03), the next block lay misaligned over a live one.
+
+**2026-12-24, the nets again with the new plays** (leg-33 .. leg-38, `last-boss`, `epilogue`, `epilogue-cleared`, `tower-gears`, `escort`, `boss-test-ligaty`, the keys, voices off, `alt-enter`; 92 plays, 1,814 functions):
+322,869 of 1,177,143 bytes never entered, **187,365 left** after altered calls (before: 369,491 / 224,153). Of the 1,467 blocks only these plays enter 1,159 compared on altered states. 255 functions, 771,076 attempts,
+708,718 compared, every play ends as its pure run, **no port error**; `perturb_verdicts.tsv` has each divergence. Left, most first: `yboss7_update` 10.5 KB, `yboss5_update` 10.1, `yxx_proj_update` 8.8, `yscript_run` 7.1,
+`yboss4_update` 6.1, `yboss3_think` 4.8, `yboss7_think` 3.5, `yxx_pic_draw` 3.4; functions no play enters whole: `yen_ai84` 2.4, `yen_ai81` 2.1, the ribbon 1.8, `ypl_status_add` 1.7, `transition_draw` 1.6, blow, glow, mist 29.
+Read against the disassembly, no error: `boss8` (set-up, end, idle 0x4b1bc0, 0x4b1360: no play and no altered call enters these two; what is left of update), `mesh_update`'s effects 0x7D / 0x7E at `f_0002` .. `f_0011` and its
+blob shadows (0x4b49d1 .. 0x4b4ca6), `yen_keep_out`, `ygame_over` (map 142's three voices). Not judged by altered calls: `ykey_down` 0x408c70, `yxx_mark_setup` 0x4eaf80 (never hooked there; plays, hybrid).

@@ -35,6 +35,9 @@ Felghana. Index: `docs/plans/ysf-porting.md` §7.
   2 .. 6 minutes a play). An entry with a relative jump or call in its first five bytes is hooked too since 2026-12-23 (~100 functions never were: `xx_pool_free`, `yen_ai64` ..); a `no_shadow` row with `--force NAME` (`yscript_run`, `dialog_update`).
 - **A script command no play runs**: a script's code lies at the same heap address in every run: `--dump-at`, look for an instruction with as many operands (`0x02000000 | funcid << 12 | dwords`), poke the funcid:
   `probe.py cast s9 newgame-boot 7000 1500:20d9b9f4=34652164` turns `ysa_place` (130) into sub 9 (268) at frame 2961; + 4 is its first operand.
+- **After new plays**: coverage of all plays with `blocks-ysf.in` (3 minutes, `-j 5`), `blocks.py map`, then per play `perturb.py --only` the functions it calls that still have bytes left: `--k 120 --states 7`, 2 .. 20 minutes
+  a play; `--k 2500` on a boss's update adds next to nothing. `--force NAME` needs the VA in `--only` too. A play that dies long after the function in its last `B` line: an earlier altered call spoilt a host table
+  (`rs_resolve_flush` with 0x7f lights): leave that one out, not the one named.
 - Two constraints at once in altered calls (a kind in EDX *and* a global): a copy of `perturb.Dict.sites` that returns only `S` lines of those sites (`S VA 4 r 2 8 1 0 12 e47 e48` = register EDX at the entry, `e` = that very value).
 
 ## The developers' event menu, every row (2026-12-23 night)

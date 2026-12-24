@@ -101,3 +101,5 @@
 4d2ac0	(?:00590984:4@004d2aec|58ff[0-9a-f]+:4@004d2af1) \S+>(?![1-5] )[0-9a-f]+ 	retail-ub	Felghana: the shop window's state 0 or past 5 (written: 1..5): its rectangle is what lay on retail's stack
 4dee10	:1@004dee30 \S+>5c 	retail-ub	Felghana: a text that ends in a lone backslash: retail reads on past its copy, its dead stack
 406180	0057ef6[4-9a-f]:1@	retail-ub	Felghana: the name ends in half a two-byte character: the ini reader (0x50bec5) steps over its end, on into its dead stack
+41a510	PORT: CreateCompatibleDC	host	Felghana: the game over's dialog makes a DC in both; the bench stops only the port's call (its row says so)
+4a8b90	005c5648:4@004aa169 \S+>(?![012] )[0-9a-f]+ 	retail-ub	Felghana: the difficulty (0..2) past its table 0x559aec
