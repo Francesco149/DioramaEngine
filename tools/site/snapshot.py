@@ -125,7 +125,7 @@ def measured(ed, F, batches):
     cov = [p for b in batches for p in glob.glob(os.path.join(runs, b, "*", "coverage.txt"))]
     if not cov:
         sys.exit("snapshot: no coverage.txt in " + " ".join(batches))
-    hit, alt = blocks.vas(cov), blocks.vas(glob.glob(os.path.join(runs, "*-perturb", "*", "perturb.txt")), "O ")
+    hit, alt = blocks.vas(cov), blocks.compared()
     return {f: [(b, n, b in hit, b in alt) for b, n in g.blk[f]] for f in g.blk}, len(cov)
 
 

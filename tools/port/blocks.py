@@ -5,7 +5,8 @@
                                                           (perturb.py's walk of the code from each entry, jump tables included)
   python3 tools/farm/farm.py scen . --ed ysf -j 3 --coverage $DIORAMA_EPHE/xgame/blocks-ysf.in      pure retail over all plays (it prints the batch)
   tools/cap python3 tools/port/blocks.py map BATCH ..     blocks-ysf.tsv: function, name, module, area, blocks, bytes, blocks / bytes never entered, of those
-                                                          blocks / bytes no altered call compared equal either (every *-perturb batch still there), their VAs
+                                                          blocks / bytes no altered call compared equal either (every *-perturb batch, and blocks-ysf-compared.txt
+                                                          = what earlier batches gave), their VAs
   tools/port/blocks.py top [N] [RE]                       the functions by those last bytes (RE on module, area or name); `areas`: the page's table
   tools/port/blocks.py show VA                            the runs of blocks one function is left with: first and last address, bytes
 
@@ -21,6 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 EPHE = os.environ.get("DIORAMA_EPHE", "/mnt/ephemeral/diorama-engine")
 OUT = os.path.join(EPHE, "xgame", "blocks-ysf")
+ALT = OUT + "-compared.txt"
 SKIP = ("crt", "platform")
 
 
@@ -51,6 +53,16 @@ def vas(paths, tag=None):
     return out
 
 
+def compared():
+    """blocks an altered call entered with the port equal to retail: every *-perturb batch on disk and what earlier ones gave (ALT; batches are scratch)"""
+    alt = vas(glob.glob(os.path.join(EPHE, "rhost-runs", "*-perturb", "*", "perturb.txt")), "O ")
+    if os.path.exists(ALT):
+        alt |= vas([ALT])
+    with open(ALT, "w") as f:
+        f.write("".join(f"{b:08x}\n" for b in sorted(alt)))
+    return alt
+
+
 def rows():
     return [l.rstrip("\n").split("\t") for l in open(OUT + ".tsv", encoding="utf-8")][1:]
 
@@ -69,7 +81,7 @@ def main():
         cov = [p for b in a for p in glob.glob(os.path.join(runs, os.path.basename(b.rstrip("/")), "*", "coverage.txt"))]
         if not cov:
             sys.exit("blocks: no coverage.txt in " + " ".join(a))
-        hit, alt = vas(cov), vas(glob.glob(os.path.join(runs, "*-perturb", "*", "perturb.txt")), "O ")
+        hit, alt = vas(cov), compared()
         with open(OUT + ".tsv", "w") as f:
             f.write("va\tname\tmodule\tarea\tblocks\tbytes\tnever\tnever_bytes\tleft\tleft_bytes\tleft_vas\n")
             for v in sorted(g.blk):
