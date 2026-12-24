@@ -268,6 +268,8 @@ f	long-west-tower	modes	The base of the west tower, started from the developers'
 f	long-gyalva-low	bosses	Gyalva held near defeat on Nightmare; the game ends and the title's options are turned.	
 f	long-schultiger-low	bosses	Z. Z. Schultiger held near defeat on Nightmare.	
 f	long-boss-rush	bosses	The whole Boss Rush on Nightmare, its record written, and the fight with Berhardt that follows it.	Berhardt
+f	epilogue-story-time	modes	The ending after a long enough play: the story's best time is written down.	
+f	records-ranking	menus	The title's ranking page, with the best time kept by the play before.	
 vi	long-orjugan	bosses	A long fight with Orjugan on Hard, Adol set down near and far.	
 vi	long-zonplas	bosses	A long fight with Zonplas in Catastrophe mode, through every stage of its health.	
 vi	long-monsters-9010	modes	A test room of monsters on Hard, a long while among them.	
