@@ -90,6 +90,7 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | **leg-39** | leg-38 | **Chester 2 beaten** (Lv 43), the lost Garland fight, **Brave Sword** (worn), warp; save **No.50** ("Castle - Entrance", map 40): HP 311, STR 250, DEF 229, gold 11252, Raval 128 |
 | leg-40 | leg-39 | dock `S_1005` (map 41), Dogi, sail; save **No.51** ("Genos Island", `S_6000`, map 209) |
 | **leg-41** | leg-40 | **Dularn 2 beaten** (Lv 44), back one room; save **No.52** ("Genos Island"): HP 316 |
+| **leg-42** | leg-41 | the Dark Shrine (`S_6101`, `S_6102`, `S_6104`..`S_6106`), **Raval Armor** (worn), Lv 46, both Mirrors used; save **No.53** (`S_6110` "Dark Shrine", map 224): HP 328, gold 16318, Raval 138 |
 | ta-ligaty | fresh + clear flags | Time Attack Ligaty (Lv 26), beaten |
 | ta-bosses | fresh + clear flags | Time Attack Death Faleon, Gildias, Schultiger, Zirduros, Chester 2, Dularn 2, Garland, Galbalan (Nightmare too) |
 | title-difficulty | fresh + clear flags | New Game Cancel, Inferno, Return to Title, Easy |
@@ -99,19 +100,30 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | focus-lost | leg-03 (shop's inputs) | three focus losses (title, field, shop): ysnd_pause 0x5144d0 |
 | quit-title-fps1 | quit-title's inputs | ShowFPS=1: 0x41d1b0 |
 
-**Next: leg-42** = the Dark Shrine up to its last monument (guide: "Dark Shrine", before Garland), one long leg: no
-monument on the way. `ld R 51` = No.52 (page 7 row 3; the next save is No.53, row 4). Then Garland = leg-43, Galbalan and
-the ending = leg-44 (play to the title; file what the game writes there). Garland 5000 HP, Galbalan 6000: not measured;
-Adol is Lv 44 (guide: 51), fight on the way up (a level = full heal). Before the first run: `DE_ED=ysf python3 tools/farm/farm.py build`.
-**Shrine layout [RD]:** 209 → 213 (`exit 0`) → 214 (`S_6100`, the hub). `rd go R exit 0` there (→ 224, the spiral stair) has
-no path: each side room 215..220 is entered by its "へ" exit and left by its "から" exit onto a new part of the hub: exit 2
-→ 215 → out at (26, 113) → exit 4 → 216 → exit 6 → 217 → exit 8 → 218 → exit 10 → 219 → exit 12 → 220 → out at (-15, 124),
-down the ramp at x 0 to exit 0 (only the first leg of this chain walked).
-**Room 1 (`S_6101`, map 215):** out is exit 0 (-24, y 20, 46); `rd go` has no path: terraces -4 → 4 → 8 → 12 → 16 → 20 north
-of the lower room, spiked rollers `roll_edge2` (move in x, `gom`; the second runs x 23.7..32.7 at y 6, period ~320 frames)
-on the way, then a double jump + glide west over the chasm at y 20 (chest Raval 750). Got to the y 4 terrace only. Run
-`c5`, checkpoint `r1b` (lower room cleared, Lv 45 by the level up, HP 322): `rd new X --from c5:r1b`. Walking past the
-M560 swarm with `rd go` costs ~300 HP; `rd fight R --radius 60 --min-hp 100` clears it in 3 min.
+**Next: leg-43** = Garland with the save after him. `ld R 52` = No.53 (page 7 row 4, "Dark Shrine", map 224 = `S_6110`, at
+(0, -44, -33); the next save is No.54, row 5). Exit 0 of map 224 (north, (0, -45, -16)) → map 226 = the boss room. Garland 5000
+HP: not fought in the story (Time Attack notes in `bosses.md`); only the Brave Sword (worn) breaks his shield. Adol Lv 46 (guide:
+51), HP 328, gold 16318, Raval 138, 3 Amulets, no Mirror (60000 G buys a Spirit Necklace: not held). More levels if he wins:
+a Levynade (M850) is ~1800 EXP, a plant (M830) ~1400, in maps 219 / 220 below. Then leg-44 = Galbalan (6000) and the ending
+(play to the title; file what the game writes there). Before the first run: `DE_ED=ysf python3 tools/farm/farm.py build`.
+
+**Dark Shrine [RD leg-42].** 213 → hub 214 → 215 (`S_6101`) → 214 → 216 (`S_6102`) → the square hole at (-44, -12) → 218
+(`S_6104`) → 214 → 219 (`S_6105`) → 214 → 220 (`S_6106`) → 214 → exit 0 → 224. The hole skips 217 (`S_6103`, Silver Chimes).
+- 215: lower room y -4 → blue y0 (x 14..22) → `gs` (x z y) 26 39 4, 34 44 8, 28 46 12, 40 52 16, 42 60 20 → walk to (36, 60),
+  `gl R 18 60` → `wps` down the west ramp → exit 0.
+- 216: the first chasm: walk to (-13, 0), `L*3 {X|L}*12 L*4 {X|L}*12 L*6 {C|L}*3 L*60`. Walk off into the hole (not the outer
+  floor: exits 3..6 are the abyss).
+- 218: high platforms north to box001 (-60, y20, 9) = **Raval Armor** (camp Equip: armour row, column 6), drop, exit 0 (east of
+  the bottom). Lotus Hammer (box002, among skeletons) left: the Raval Shield also wants 1000 Raval.
+- 219: skeletons M500 (590) / M510 give no EXP and come back; plants M830 (703) die to `snipe` (Ignis) or `kl1` at no cost. Up:
+  `gs` 42 43.5 -6, 22 52 2, 33 52 6, 49 50 6 (Levynade at (60, 52), `snipe`), 75.5 52 10, 75.5 56 14, then `up` past the
+  moving spikes to (70, 56, 19), (56, 56, 19) and (43, 56, 23) (glide: walk-off macro `L*3 {X|L}*12 L*10 {X|L}*12 L*20` after
+  90 idle frames), west over the top, exit 0.
+- 220: north through the hall, `gs` 7 49 8, 8 58 12, -1 58 16, -11 63 20; walk to (-23, 63) (drops to y16); `leap R -34 54 16
+  "px < -30.5 and abs(py - 17.075) < 0.5"`; walk into the hole (-36, 52); `way` south and east past the Levynades (55 a hit).
+- `way` (ysf.sh: one search, one far goal) crosses these rooms without damage; `rd go` / `rd fight` die in them. Fire (`1`) must
+  be selected before `snipe` / `kl1`. A level up refills HP: 45 → 46 in 219 by the plants was what made the leg possible.
+- Left: Emerald, Topaz, Raval ×750 / ×640 / ×720 / ×960, Silver Chimes, Lotus Hammer, M840 / M820 never seen die at close range.
 
 **Bosses of leg-39 / 41 [RD]** (stretches of `bosshp`, `SETTLE=20 CHUNK=200..250`, loss 15..40 a stretch):
 - Chester 2 (`S_5599` = map 206, from 204 exit 1; actor kind 80, 3500 HP): sword only, ~240 a stretch, beaten at Lv 41 with

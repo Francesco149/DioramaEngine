@@ -68,6 +68,30 @@ clr() {
     ./rd eval "$1" frame map level exp hp gold raval | sed 's/ *(0x.*//;s/.*= //' | tr '\n' ' '; echo " <- frame map level exp hp gold raval"
 }
 here() { ./rd map "$1" actors | sed 1,3d | cut -c1-125; ./rd map "$1" exits | sed 1,2d | cut -c1-175; }
+# way R M X Z [HPMIN [T]]: one search for a way past foes to within TOL (4) of (X, Z) of map M, never under HPMIN hp: walks,
+# dash jumps, whirls, one far goal. The Dark Shrine's Levynades and skeletons are passed at no cost where `rd go` dies and short
+# `wps` legs stall. Fails with "fires inside EVERY first action" = a hit is already on its way: start from an earlier state
+way() {
+    local r=$1 a d
+    a=()
+    for d in L R U D UL UR DL DR; do a+=("$d*12" "{$d|X}*12 $d*16" "{$d|X}*12 $d*4 {$d|X}*12 $d*16" "{$d|X}*12 $d*4 {$d|X}*12 $d*4 {$d|C}*3 $d*30"); done
+    ./rd search $r --goal "map == $2 and hypot(px - ($3), pz - ($4)) < ${TOL:-4}" --avoid "hp < ${5:-100} or map != $2 or py < ${PYMIN:--99}" \
+        --cell "(px // 3, pz // 3, py // 3)" --score "-hypot(px - ($3), pz - ($4))" --settle 16 --apply-best --time-limit ${6:-110} \
+        --shorten-time 4 --actions "${a[@]}" ".*20" "Z .*7" 2>&1 | grep -E "found:|PENDING|rror|fires inside|applied" | cut -c1-120
+    ./rd eval $r map px py pz hp mp | sed 's/ *(0x.*//;s/.*= //' | tr '\n' ' '; echo " <- map px py pz hp mp"
+}
+# leap R X Z Y GOAL [HPMIN [T [PYMIN]]]: a long double jump + whirl toward (X, Z) onto a floor at Y, many timings of the three
+# presses, until GOAL (your own expression: a ledge behind a moving roller, a terrace over a drop)
+leap() {
+    local r=$1 d="pad($2 - px, pz - ($3))" a k j
+    a=()
+    for k in 4 10 16; do for j in 6 14 24 34; do a+=("{$d}*3 {$d|X}*12 {$d}*$k {$d|X}*12 {$d}*$j {$d|C}*3 {$d}*50 .*20"); done; done
+    for k in 4 12; do a+=("{$d}*3 {$d|X}*12 {$d}*$k {$d|X}*12 {$d}*40 .*20" "{X}*12 .*4 {X}*12 .*4 {$d|C}*3 {$d}*50 .*20"); done
+    ./rd search $r --goal "$5" --avoid "hp < ${6:-80} or py < ${8:-8}" --cell "(px // 2, py // 2, pz // 2, frame // 8)" \
+        --score "-(abs(px - ($2)) + abs(pz - ($3)) + 2 * abs(py - ($4) - 1.075))" --apply-best --min-score ${MINS:--5} \
+        --time-limit ${7:-70} --shorten-time 4 --actions "${a[@]}" "L*6" "R*6" "D*6" "U*6" ".*11" 2>&1 | grep -E "found:|PENDING|NOT applied|applied:" | cut -c1-110
+    ./rd eval $r map px py pz hp | sed 's/ *(0x.*//;s/.*= //' | tr '\n' ' '; echo " <- map px py pz hp"
+}
 # ld R N : at the title of a fresh run (--from end:…): Load Game → save No.N+1 (0-based; 8 a page, R turns) → confirm → in the map
 ld() {
     ./rd play "$1" ".*600" --until "wdlg and frame > 420" >/dev/null
