@@ -24,7 +24,7 @@ if [ "${FELGHANA:-}" = true ]; then
     echo
     boss=$(awk -F'\t' '$1 == "f" && $3 == "story" && $5 != "" { b = $5 } END { print b }' site/plays.tsv)   # the last story boss a play beats
     place=$(awk -F'\t' '$1 == "f" { p = $9 } END { print p }' site/saves.tsv)   # where the last story save stands
-    echo "Felghana is the younger port: played through up to ${boss} (last save: ${place}); what comes after that is checked scene by scene, the ending included, but not yet played in one go. Tried live under Wine only so far. Keep copies of your saves."
+    echo "Felghana is the younger port: played through up to ${boss} (last save: ${place}); what comes after that is checked scene by scene, the ending included, but not yet played in one go. Tried on Windows 11 beside the original (start, first fight, saving, loading, full screen), not yet for hours nor with a gamepad. Keep copies of your saves."
 else
     echo
     echo "Ys: The Oath in Felghana is not in this build: its own test run has not passed on this version of the code."

@@ -14,21 +14,20 @@
 `docs/plans/rd-agent-play.md`)** — the siblings' autonomous-play method; agent-authored traces through the whole game
 become the corpus the hybrid (and later the standalone) is gated on.
 
-**State 2026-12-23** (narrative: `PROGRESS.md`; counts: `STATUS.md`).
+**State 2026-12-24** (narrative: `PROGRESS.md`; counts: `STATUS.md`).
 - **Ys VI:** campaign played to the ending by agents (legs 1–19). Standalone ready, the product runs live; `corpus --check --standalone`
-  144/144 PASS on the farm, proof PROVEN (2026-12-23, `tools/ci/standalone_gate.json`; `tools/rhost/ys6_win.ini` settings). Coverage 88.78 % of game bytes (`STATUS.md`). The farm (ampere, wine) gives
+  166/166 PASS on the farm, proof PROVEN (2026-12-24, `tools/ci/standalone_gate.json`; `tools/rhost/ys6_win.ini` settings). Coverage 88.78 % of game bytes (`STATUS.md`). The farm (ampere, wine) gives
   the box's hashes (`findings/headless-devices.md` §5): box = real-device samples and new recordings only.
 - **Felghana** (`plans/felghana.md`): F0, F1, F3–F5 done: 2021 / 2103 game functions, 98.45 % of bytes (`port-ledger-ysf.md`); hybrid = pure on all
-  82 plays, standalone too (8f9be53); every row of the developers' menus too (118 + 139 scenes, the ending: `tools/drive/evmenu.py`). Story at leg-43 (boss 14 of 15, before Galbalan). Porting notes: `plans/ysf-porting.md` §7.
+  115 plays, standalone too, its product in the nightly since 2026-12-24 (113/113, PROVEN); every row of the developers' menus too (118 + 139 scenes, the ending: `tools/drive/evmenu.py`). Story at leg-43 (boss 14 of 15, before Galbalan). Porting notes: `plans/ysf-porting.md` §7.
 **Release gate** (Ys VI): `tools/ci/standalone_gate.json` goes stale with every merge touching `src/`, `tools/rhost/`, `tests/scenarios/`: record it once a day,
 just before the nightly is due (> 24 h; `rhost.py corpus --check --standalone`, ~10 min at `-j 8`), commit it alone.
 
 ## Open: Felghana
-1. ★ Release: the product (`diorama-standalone-felghana.exe`) and its gate are done (73 / 73, PROVEN, 2026-12-23); it ships with the nightly once both records are fresh
-   (record both on the day, `plans/standalone.md`). Tried on real Windows 2026-12-24 (`winlive.py`: = the original). Open: a real pad.
-2. Story after leg-43 to the ending (`game-ysf/README.md` §Handover).
-3. Unproven: 216,161 function bytes never entered by a play, less after altered calls (`game-ysf/unrun.md`; the long fights, `tools/drive/longfight.py`, entered 107 KB). Left: menus, title,
-   shop, late-map effects, the motion VM, projectile behaviours nobody spawns. Ported functions nobody calls: none left (`tools/port/callgraph.py`). One lead: `ymesh_setup` 0x4b3e40, one altered call differs.
+1. Release: `diorama-standalone-felghana.exe` ships with the nightly when both records are fresh (record both on the day, `plans/standalone.md`). Tried on real Windows 2026-12-24 (`winlive.py`: = the original). Open: a real pad.
+2. ★ Story after leg-43 to the ending (`game-ysf/README.md` §Handover).
+3. Unproven: 221,023 function bytes no filed play enters, 135,888 of them not compared by altered calls either (`game-ysf/unrun.md`: each group with its reason). Next: the text filter (`TextFilter_Dictionary`: `_mbstok`'s
+   saved pointer, one dword off in state), the wide event pictures, Galbalan's update (3.8 KB) and attacks of bosses 3, 4, 5; is `xx_ribbon_update` really never spawned?
 4. After every merge: the hybrid of all ported functions on **all** filed scenarios (a new leg finds what older ones cannot: quirk 92).
 
 ## Open: Ys VI, ranked

@@ -4,19 +4,19 @@ A C reimplementation of the engine behind **Ys VI: The Ark of Napishtim** and **
 releases). It is meant to behave exactly like the original programs, their mistakes included, for people who own the games.
 
 **[The web page](https://francesco149.github.io/DioramaEngine/)**: a map of both programs, the quirks of the originals, cut and hidden content, every recorded play.
-**[Nightly build](https://github.com/Francesco149/DioramaEngine/releases/tag/nightly)**: Ys VI, playable.
+**[Nightly build](https://github.com/Francesco149/DioramaEngine/releases/tag/nightly)**: both games, playable.
 
 ![The core of the Ark, drawn by the port](site/img/vi-ark.jpg)
 
 The name is a nod to how the engine stages its worlds: hand-built 3D sets seen from a fixed camera, like a diorama. This is an educational
 reverse-engineering and preservation project. It ships **no game assets and no decompiled code**; you bring your own copy.
 
-## Status (2026-12-23)
+## Status (2026-12-24)
 
-- **Ys VI** runs without any of the original's code. All 144 recorded plays, the whole story included, end exactly like the original.
-- **Ys VI** can be played: put the nightly's `diorama-standalone.exe` beside your `ys6_win_dx9.exe` and start it.
-- **Felghana** is almost all ported (98.45 % of its code's bytes) and matches the original while running inside it.
-- **Felghana** has no build to download yet: its program without the original's code still has to pass its own full check. The story is played to the fourteenth of fifteen bosses.
+- **Both games** run without any of the original's code. All recorded plays, 166 of Ys VI and 113 of Felghana, end exactly like the original.
+- **To play Ys VI**, put the nightly's `diorama-standalone.exe` beside your `ys6_win_dx9.exe` and start it.
+- **To play Felghana**, put `diorama-standalone-felghana.exe` beside your `ysf_win_dx9.exe`. It is new: keep copies of your saves.
+- **The story:** Ys VI is played from start to end. Felghana is played up to the last of its fifteen bosses; that fight and the ending are checked as single scenes.
 - **Not done:** Steam's achievements, leaderboards and cloud saves in either game; branches no play has reached are read, not all compared.
 
 Current numbers, generated from the source: [`docs/STATUS.md`](docs/STATUS.md). Also: every ported function ([Ys VI](docs/port-ledger.md),
