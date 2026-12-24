@@ -22,8 +22,8 @@ just before the nightly is due (> 24 h; `rhost.py corpus --check --standalone`, 
 1. ★ Release: the product (`diorama-standalone-felghana.exe`) and its gate are done (73 / 73, PROVEN, 2026-12-23); it ships with the nightly once both records are fresh
    (record both on the day, `plans/standalone.md`). Open: a run on real Windows, a real pad, `config_dx9.exe`.
 2. Story after leg-42 to the ending (`game-ysf/README.md` §Handover).
-3. Unproven: 369,491 function bytes never entered by 53 plays, 224,153 left after altered calls (`game-ysf/unrun.md`). Being looked for: ported functions nobody calls
-   (the function keys were such a case, 3463399). One lead: `ymesh_setup` 0x4b3e40, one altered call differs.
+3. Unproven: 216,161 function bytes never entered by a play, less after altered calls (`game-ysf/unrun.md`; the long fights, `tools/drive/longfight.py`, entered 107 KB). Left: menus, title,
+   shop, late-map effects, the motion VM, projectile behaviours nobody spawns. Ported functions nobody calls: none left (`tools/port/callgraph.py`). One lead: `ymesh_setup` 0x4b3e40, one altered call differs.
 4. After every merge: the hybrid of all ported functions on **all** filed scenarios (a new leg finds what older ones cannot: quirk 92).
 
 ## Open: Ys VI, ranked
