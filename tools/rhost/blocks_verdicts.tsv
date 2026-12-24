@@ -149,3 +149,163 @@ va:4e7750	.	read	a track with matrix keys read (80 bytes each): compared with th
 va:4ee320	.	read	the stream past its loop's end, a lost sound buffer, a lock that fails, an effect's stream that ends inside a half: compared with ga_ogg_refill
 va:428790	.	read	a moving texture on a mesh of 4 or more materials (unrolled by 4): compared with the draw's loop (ractor.c)
 va:42a370	.	read	an effect that is another effect's child under a particle: compared with fx_child
+# 2026-12-24 (docs/findings/unrun-blocks.md §Seventh part)
+fn:pool_free	.	dead	the free list's mark above the live count: nothing but the constructor writes it (0); compared with pool_free all the same
+va:4f2530	reg,(0|3c0)|sub_|0x5e6cd8	system	wuvorbisfile.dll absent, older, or without one of its 34 exports (the game ships it): each leads to "not loaded"
+va:426450	.	system	xvid.ax's factory asked by a stranger, or a step of its set-up failing: retail's one caller passes what it accepts
+va:4265b0	.	system	as above
+va:426640	.	system	as above: LoadLibrary / GetProcAddress / the class refused
+va:426770	.	system	a DirectShow call fails (graph, filter, pins)
+va:4e1880	0x5d9	read	a stage state not cached yet: every one is stage()'s write through the cache; the pushed stage, type and value compared
+va:4e1880	0x4000000	hardware	a card that magnifies anisotropically (0x04000000): compared with aniso_filters
+va:4e1220	0x4000000	hardware	as above
+va:40a320	.	read	common.ini without UserProfileHere: written with its comment, English or Japanese: compared with app_init
+va:4d78d0	.	read	the message of a failed CreateDevice, for other formats and flags: compared with rd_describe
+va:4d8710	.	read	SimpleWindowed (no key sets it): compared with rd_params
+va:4d8800	0x13[89]	hardware	a card without hardware transform or vs_1_1: compared with rd_init
+va:4d8800	reg_open	system	HKLM\Software\Microsoft\Direct3D there (LoadDebugRuntime): compared with rd_init
+va:4ef610	.	system	as above
+va:4d8100	0x42	hardware	one display driver of 2001..2002 (6.13.10 below build 2832): compared with rd_validate
+va:4d7c40	stack	read	the straight ramp (gamma off again): compared with rd_gamma, the products' order too
+va:4d7c40	op test ah, 5	read	gamma under 0.25 / over 5: compared with rd_gamma
+va:4d7c40	0x5da3bc	hardware	a card that calibrates its gamma ramp
+va:4d6ed0	.	hardware	a mode without any multisampling
+va:407c70	0x52ca8c|crt_stricmp	read	PlayerName "??" or in Shift-JIS, the separator "??": compared with game_config
+va:407c70	R \+ 0xe,0	steam	an achievement read back from the store
+va:407c70	.	read	the separator a double byte: compared with game_config
+va:4a89f0	.	read	the trail's vertices, four quads a pass (retail unrolled): compared with xx_homing_setup
+va:4b0510	.	read	a bolt of more than one segment pushed on: compared with bolt_push
+va:4b1350	call eax	read	the aim on an actor: its model's offset added: compared with xx_aim_update
+va:4067b0	.	hardware	Windows before Vista
+va:40a820	0x56eea	steam	a store client to shut down
+va:40a820	.	hardware	Windows before Vista (the input method put back)
+va:4d8b40	.	hardware	Windows before Vista (another way to the profile's directory), or no such directory
+va:4cf230	.	read	the window minimized (-32000): the place before: compared with window_origin
+va:4cfc60	.	system	less than a third of the memory free; compared with mem_trim (the part for Windows before 2000 too)
+va:4d0500	0x5dadd8	read	GamePadID above the number of pads: compared with pad_open
+va:4d0500	0x5dade0	hardware	a pad with more than two force-feedback axes: compared with pad_open
+va:4eda50	.	dead	its two callers pass 0 and 1: 1 is compared with pad_fx_desc, a third kind nobody asks for
+va:4dc8d0	.	throw	more than 31 million textures
+va:4c9ec0	.	throw	more than 76 million ini lines
+va:47e960	.	dead	the shuffled list's end at 25: ten items are thrown
+va:48acc0	.	read	the light's colour, a static set once: boss 8 beaten twice in one process; compared with boss8_core_dead
+va:4dbef0	.	read	a resource list's running number past 0xFFFFFF: back to 0: compared with rc_new_id
+va:44fea0	0x531174	dead	the three swords' effects are 16, 26, 37 (0x531174), none is 0
+va:4c3520	.	read	the text fills its buffer exactly: compared with str_cat_n
+va:4cfb10	.	read	fullscreen with vsync and a rate asked for: compared with eng_mode_set
+va:49a050	.	dead	a demo's state is 0 or 1
+va:4ae610	.	dead	GoXx sub 32 has no maker (unreached.md 0x4a26e0), none is above 32
+va:48fd50	.	read	an effect without its particle: compared with particle_find
+va:406960	.	read	ClampInternalFrameRateMax over 10,000: compared with engine_config
+va:4c3680	.	read	a double byte in a stripped text: compared with str_strip_ws
+va:4cff00	call	system	a subsystem that does not start: its message
+va:4cff00	.	read	ProcessPriorityClass 0x20 / 0x40 / 0x80 / 0x100: compared with subsys_startup
+va:4d5d00	.	hardware	a second sound device
+va:4d6570	0x5dd71c	hardware	an EAX sound card
+va:4d6570	call sub	system	no DirectSound
+va:4d5d90	.	hardware	an EAX sound card
+va:4eefe0	.	hardware	an EAX sound card
+va:4c19e0	.	hardware	Windows before 2000 (files not overlapped)
+va:4c1ba0	.	hardware	Windows before 2000 (files not overlapped), nothing to write; compared with file_write
+va:40bce0	.	system	the credits' timer thread inside its tick at this moment
+va:40bd00	.	system	as above
+va:4c98e0	File__Write	system	a write of the ini fails (disk full)
+va:4c98e0	.	file	a path shorter than 16 characters
+va:4c7a00	5d22	dead	the bracket's end is held against 0x5d22, a byte is never that: compared with gini_tokenize
+va:4c7a00	.	read	a value in single quotes: compared with gini_tokenize
+va:4c8ca0	.	read	\r and \n in a value: compared with ini_str
+va:4cb2f0	.	read	a line end or a quote in a written value: compared with gini_set_str
+va:4cc180	.	read	a key over 1,023 characters: compared with the item's parser
+va:4cc2f0	.	dead	no caller passes no section name: compared with gini_select
+va:4405c0	.	read	the time attack's start: the two clocks 0: compared with gload
+va:427b90	.	dead	the interval found is always below the last key: compared with ptcurve_at
+va:490f40	.	read	compared with mot_cmp
+va:4f18e0	.	file	a texture that is not a DDS, or a card without DXT1 / DXT3: compared with mdl_dds_parse
+va:4e7910	.	file	not a model
+va:4e7ff0	.	alloc	no memory for the model
+va:4017b0	.	file	a motion file of another version
+va:401540	.	file	a sprite table of another version
+va:401cd0	.	read	the 0.3 and -20 put into two tables' frames, the odd ones after the unrolled four: compared with ani_get
+va:448ca0	.	read	no such motion mark: the static 0: compared with mot_value
+va:41fdc0	.	read	compared with aim_throw
+va:4d59b0	.	read	a sound at a volume; a pass longer than 16 ms: compared with ga_thread_pass
+va:4d50a0	.	read	the stream busy when the next music starts: compared with ga_music_play
+va:4d5b90	.	system	no sound device: compared with gam_init
+va:4edc70	.	system	no thread
+va:408f40	.	system	the window class or the window refused
+va:4b9e00	.	hardware	a card without A1R5G5B5 render targets: compared with mirror_target
+va:4eb2c0	.	data	a collision file not packed (.Z): the archives hold packed ones; compared with col_load
+va:43b070	.	data	more than 32 exits on a map: compared with gentries_add
+va:4402c0	.	data	as above
+va:43b370	.	data	more than 16 fog zones
+va:43f2e0	.	data	as above: compared with map_sfo
+va:439200	.	data	more than 64 camera regions
+va:43ecd0	0x44	read	a map's own HP, strength or defence for the actor: compared with map_objs_load
+va:40c2b0	.	read	the game finished on Hard and on Nightmare, or again: compared with game_cleared
+va:48eda0	.	read	compared with mesh_node
+va:4a1730	.	read	a flare that follows an object: compared with xx_flare_setup
+va:4aaf70	0x160	read	as above: compared with xx_flare_update
+va:4aaf70	.	read	a flare behind the scenery: compared with xx_flare_update
+va:490800	.	read	a number that follows its object: compared with popup_update
+va:4a1d30	.	read	compared with xx_puff_setup
+va:436900	.	read	a window, a menu or an effect alive at a map's change: compared with objs_reset
+va:446fd0	.	read	compared with the clean-up
+va:4a0a20	0x579cf8	read	the boss rush's last stage: compared with ta_start
+va:4a0a20	.	read	a game over inside a time attack: compared with ta_start
+va:499520	.	read	back from a time attack to the title: compared with title_start
+va:408720	.	read	a window as large as the desktop: compared with app_set_active
+va:408820	case|\?,\?	read	WM_PAINT, another WM_SYSCOMMAND: compared with wndproc
+va:49ebb0	.	read	compared with wndzzz_open
+va:4ef250	.	system	a lost sound buffer, a lock in two parts: compared with gs_wave_upload
+va:4d5eb0	.	system	a lost sound buffer
+va:4d3660	.	read	a path that starts with "..": compared with nnk_collapse
+va:4d3850	.	dead	a fifth archive: the game mounts one
+va:4dcf70	.	hardware	no performance counter
+va:4dcfc0	.	hardware	no performance counter
+va:4d7110	.	read	compared with rs_aspect_x
+va:4d7130	.	read	compared with rs_aspect_y
+va:4df190	.	read	compared with rt_fixed
+va:4459a0	.	read	a time of 10,000 hours: compared with fmt_time
+va:49ee00	.	read	as above: compared with ta_fmt_time
+va:4c3c90	.	read	a suffix put before the extension (no play passes one): compared with path_compose but the returned number, which its callers here drop
+va:4c3de0	.	read	a path without a dot: compared with path_set_ext
+va:4c37a0	0x569930	read	double bytes in a list of numbers: compared with str_parse_ints
+va:4dd8d0	.	read	the blur's centre left of the screen or above: compared with blur_centre_at
+va:42a760	0x41|ah, 1	read	the particle's turn limited at both ends (three axes): compared with particle_step
+va:43b520	.	read	compared with fog_blend
+va:43aeb0	.	read	an actor inside an exit that kills: compared with gentries_update
+va:496d90	.	read	compared with wnd_drop
+va:497490	.	read	compared with scr_msg
+fn:pool_build	.	alloc	no memory for a pool's slots at the start: compared with pool_build
+va:4098d0	.	library	MSVC's std::string / std::vector: too long, assigned to itself, 16 characters and more
+va:4099b0	.	library	as above
+va:409440	.	library	as above
+va:408e90	.	library	as above
+va:4c7f00	.	library	as above
+va:4c7f80	.	library	as above
+va:4c88b0	.	library	as above
+va:4c89b0	.	library	as above
+va:4c96e0	.	library	as above
+va:4c97e0	.	library	as above
+va:4c9f70	.	library	as above
+va:4cb060	.	library	as above
+va:4cb700	.	library	as above
+va:4cb110	.	library	as above
+va:4cbfe0	.	library	as above
+va:4db510	.	library	as above
+va:4db670	.	library	as above
+va:4ca790	.	library	as above: the handlers after a throw
+va:4cbab0	.	library	as above: the handlers after a throw
+va:4d5c40	.	hardware	an EAX sound card
+va:4d6480	.	hardware	an EAX sound card
+va:4d6900	.	hardware	an EAX sound card
+va:4c02b0	.	steam	a store client is up
+va:4c0310	.	steam	as above
+va:4c0250	.	steam	as above
+va:4c01c0	.	steam	as above
+va:4bfc80	.	steam	as above
+va:406210	.	steam	as above
+va:4bef20	.	steam	the store's list of listeners, empty without a client
+va:408180	.	steam	as above
+va:4d69b0	.	system	a sound that does not load, no buffer
+va:4d5610	.	system	no sound device
