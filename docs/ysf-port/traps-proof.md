@@ -19,7 +19,8 @@ Felghana. Index: `docs/plans/ysf-porting.md` §7.
   game-over --ed ysf "--extra=--hook replace:NAME"`, 20 s each), then shadow that scenario.
 - `P rows` takes ~20 s per function: not in a loop over an area. Write the rows from the disassembly, let `P check` correct them (pipe its errors through `| head`).
 - An address in retail's own frame that outlives the call (strtok's position in the CRT's per-thread data, +0x18, pointing into the `_alloca`): the row hands the entry's ESP over
-  (`"call": "({ g_ysound_esp = f->in.esp; … })"`), the port computes retail's address (`ysf/sound.c` `token_out`). Whoever ports the *caller* (0x42a870) sets it there.
+  (`"call": "({ g_ysound_esp = f->in.esp; … })"`), the port computes retail's address (`ysf/sound.c` `token_out`). A ported *caller* (0x42a870, `ysf/gtabs.c`) sets it before
+  each such call: a direct C call passes no stub (`g_ytextsub_esp` stayed 0 there: one dword of state, only with `TextFilter_Dictionary` set).
 - A function that calls the x87-word changers (`yaudio_init`) needs the `fnstcw` hand-back in its own row too, up the whole chain.
 - The x87 word again: `frame_pre` (its gate, the map change 0x4220d0, loads music) was clean under shadow and different in **every** hybrid. Any row on the way to
   `vorbis_load` hands the word back, through gates too (`gstate.json`). A new function that calls a gate which may load music: put it in from the start.

@@ -12,6 +12,7 @@
 #include "ysf/cache.h"
 #include "ysf/gstats.h"
 #include "ysf/sound.h"
+#include "ysf/textsub.h"
 
 ygtabs_refs g_ygtabs;
 ygtabs_calls g_ygtabs_calls;
@@ -103,6 +104,7 @@ void ygame_tables_init(void)
         *T->font = K->CreateFontW(h, 0, 0, 0, 400, 0, 0, 0, try[i].charset, 7, 0x80, 2, 0x32, try[i].face);
     rt_setup(T->text, *T->font, 0x200, 0x1e, *T->hires);
     K->effects_sl2();
+    g_ytextsub_esp = esp;                                                        /* 0x42abaf: the same depth */
     K->text_subst();
     K->map_go(demo6, 0);
 }
