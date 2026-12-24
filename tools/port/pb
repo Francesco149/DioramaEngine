@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""pb — the port bench for Felghana (docs/plans/ysf-porting.md: the page to read first).
+'''':; exec python3 "$0" "$@"  # started by a shell: hand over (else `import` = ImageMagick, which grabs the desktop's pointer) '''
+__doc__ = """pb — the port bench for Felghana (docs/plans/ysf-porting.md: the page to read first).
 
   tools/port/pb modules [AREA..]           the game cut into units of work (areas.tsv): size, twins, what is ported, dependencies; one: its functions
   tools/port/pb twins MODULE|FILE.c        the Felghana functions whose Ys VI twin a port file holds, with their ABI

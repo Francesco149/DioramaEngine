@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Exit 0 only when the standalone exists and passes its gate — the precondition for ANY release.
+'''':; exec python3 "$0" "$@"  # started by a shell: hand over (else `import` = ImageMagick, which grabs the desktop's pointer) '''
+__doc__ = """Exit 0 only when the standalone exists and passes its gate — the precondition for ANY release.
 
 Owner rule (2026-11-28): publish a build (rolling `nightly`) whenever the last one is > 24 h old, but only once the
 port builds to a standalone exe that runs NO retail code (docs/plans/standalone.md). Callers:

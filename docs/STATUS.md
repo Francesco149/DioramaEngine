@@ -16,10 +16,10 @@ become the corpus the hybrid (and later the standalone) is gated on.
 
 **State 2026-12-24** (narrative: `PROGRESS.md`; counts: `STATUS.md`).
 - **Ys VI:** campaign played to the ending by agents (legs 1–19). Standalone ready, the product runs live; `corpus --check --standalone`
-  166/166 PASS on the farm (172 plays since), proof PROVEN (2026-12-24, `tools/ci/standalone_gate.json`; `tools/rhost/ys6_win.ini` settings). Coverage 88.78 % of game bytes (`STATUS.md`). The farm (ampere, wine) gives
+  172/172 PASS on the farm, proof PROVEN (2026-12-24, `tools/ci/standalone_gate.json`; `tools/rhost/ys6_win.ini` settings). Coverage 88.78 % of game bytes (`STATUS.md`). The farm (ampere, wine) gives
   the box's hashes (`findings/headless-devices.md` §5): box = real-device samples and new recordings only.
 - **Felghana** (`plans/felghana.md`): F0, F1, F3–F5 done: 2021 / 2103 game functions, 98.45 % of bytes (`port-ledger-ysf.md`); hybrid = pure on all
-  128 plays, standalone too, its product in the nightly since 2026-12-24 (113/113, PROVEN); every row of the developers' menus too (118 + 139 scenes, the ending: `tools/drive/evmenu.py`). Story played to the end (leg-45: Galbalan, boss 15 of 15, by `tools/drive/beam.py`, the credits; leg-46: New Game on Inferno). Porting notes: `plans/ysf-porting.md` §7.
+  128 plays, standalone too, its product in the nightly since 2026-12-24 (128/128, PROVEN); every row of the developers' menus too (118 + 139 scenes, the ending: `tools/drive/evmenu.py`). Story played to the end (leg-45: Galbalan, boss 15 of 15, by `tools/drive/beam.py`, the credits; leg-46: New Game on Inferno). Porting notes: `plans/ysf-porting.md` §7.
 **Release gate** (Ys VI): `tools/ci/standalone_gate.json` goes stale with every merge touching `src/`, `tools/rhost/`, `tests/scenarios/`: record it once a day,
 just before the nightly is due (> 24 h; `rhost.py corpus --check --standalone`, ~10 min at `-j 8`), commit it alone.
 
