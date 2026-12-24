@@ -357,7 +357,7 @@ void xx_aim_update(gxx *x)
 #ifdef DE_GAME_YSF
                 gobj *const boss = ((gobj *const *)g_gobj.pool[GP_BOSS1].live)[0];
                 if (r->obj && boss) {
-                    YSF_TABLE(0x55c1ec, const float, k, [8]) = { 0x1.99999ap-1f, 0x1.ccccccp-1f, 1.0f, 0x1.1eb852p-2f, 0x1.28f5c2p-2f, 0x1.333334p-2f, 0.75f };   /* by the difficulty */
+                    YSF_TABLE(0x55c1ec, const float, k, [8]) = { 0x1.99999ap-1f, 0x1.ccccccp-1f, 1.0f, 0x1.1eb852p-2f, 0x1.28f5c2p-2f, 0x1.333334p-2f, 0.75f, 1.0f };   /* by the difficulty */
                     const float z[3] = { 0.0f, 0.0f, 0.0f };
                     float sc[3];
                     sc[0] = sc[1] = sc[2] = xf32((long double)k[*g_yxx.difficulty] * 1.5);
