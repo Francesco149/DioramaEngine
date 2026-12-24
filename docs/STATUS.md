@@ -19,14 +19,14 @@ become the corpus the hybrid (and later the standalone) is gated on.
   144/144 PASS on the farm, proof PROVEN (2026-12-23, `tools/ci/standalone_gate.json`; `tools/rhost/ys6_win.ini` settings). Coverage 88.78 % of game bytes (`STATUS.md`). The farm (ampere, wine) gives
   the box's hashes (`findings/headless-devices.md` §5): box = real-device samples and new recordings only.
 - **Felghana** (`plans/felghana.md`): F0, F1, F3–F5 done: 2021 / 2103 game functions, 98.45 % of bytes (`port-ledger-ysf.md`); hybrid = pure on all
-  82 plays, standalone too (8f9be53); every row of the developers' menus too (118 + 139 scenes, the ending: `tools/drive/evmenu.py`). Story at leg-42 (boss 13 of 15, before Garland). Porting notes: `plans/ysf-porting.md` §7.
+  82 plays, standalone too (8f9be53); every row of the developers' menus too (118 + 139 scenes, the ending: `tools/drive/evmenu.py`). Story at leg-43 (boss 14 of 15, before Galbalan). Porting notes: `plans/ysf-porting.md` §7.
 **Release gate** (Ys VI): `tools/ci/standalone_gate.json` goes stale with every merge touching `src/`, `tools/rhost/`, `tests/scenarios/`: record it once a day,
 just before the nightly is due (> 24 h; `rhost.py corpus --check --standalone`, ~10 min at `-j 8`), commit it alone.
 
 ## Open: Felghana
 1. ★ Release: the product (`diorama-standalone-felghana.exe`) and its gate are done (73 / 73, PROVEN, 2026-12-23); it ships with the nightly once both records are fresh
    (record both on the day, `plans/standalone.md`). Open: a run on real Windows, a real pad, `config_dx9.exe`.
-2. Story after leg-42 to the ending (`game-ysf/README.md` §Handover).
+2. Story after leg-43 to the ending (`game-ysf/README.md` §Handover).
 3. Unproven: 216,161 function bytes never entered by a play, less after altered calls (`game-ysf/unrun.md`; the long fights, `tools/drive/longfight.py`, entered 107 KB). Left: menus, title,
    shop, late-map effects, the motion VM, projectile behaviours nobody spawns. Ported functions nobody calls: none left (`tools/port/callgraph.py`). One lead: `ymesh_setup` 0x4b3e40, one altered call differs.
 4. After every merge: the hybrid of all ported functions on **all** filed scenarios (a new leg finds what older ones cannot: quirk 92).

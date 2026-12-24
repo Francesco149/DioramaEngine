@@ -16,7 +16,7 @@ reverse-engineering and preservation project. It ships **no game assets and no d
 - **Ys VI** runs without any of the original's code. All 144 recorded plays, the whole story included, end exactly like the original.
 - **Ys VI** can be played: put the nightly's `diorama-standalone.exe` beside your `ys6_win_dx9.exe` and start it.
 - **Felghana** is almost all ported (98.45 % of its code's bytes) and matches the original while running inside it.
-- **Felghana** has no build to download yet: its program without the original's code still has to pass its own full check. The story is played to the thirteenth of fifteen bosses.
+- **Felghana** has no build to download yet: its program without the original's code still has to pass its own full check. The story is played to the fourteenth of fifteen bosses.
 - **Not done:** Steam's achievements, leaderboards and cloud saves in either game; branches no play has reached are read, not all compared.
 
 Current numbers, generated from the source: [`docs/STATUS.md`](docs/STATUS.md). Also: every ported function ([Ys VI](docs/port-ledger.md),
