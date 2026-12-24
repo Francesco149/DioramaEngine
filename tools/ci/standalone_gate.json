@@ -1,10 +1,10 @@
 {
  "gate": "rhost.py corpus --check --standalone",
  "result": "PASS",
- "scenarios": 144,
+ "scenarios": 166,
  "proof": "PROVEN",
  "proof_note": "",
- "inputs": "1f2d605a5a3d68b26005c82d48fb9f38db75a116eb20408e72f79ebde48a51a4",
- "commit": "e145638ade3abc3a6f115f36ec06a4753ba050eb",
- "date": "2026-12-23 14:46 UTC"
+ "inputs": "4331a5b263b9ba12a16358df17c859723e30461efd4a65393183f07d1a619a39",
+ "commit": "e70f9b93e71087ae0a6953dd3d49b503a6c6ca67",
+ "date": "2026-12-24 15:11 UTC"
 }
