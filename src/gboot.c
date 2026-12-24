@@ -637,7 +637,7 @@ int32_t mouse_open(HWND hwnd, uint8_t exclusive)
     p.diph.dwHeaderSize = 16;
     p.diph.dwObj = 0;
     p.diph.dwHow = DIPH_DEVICE;
-    p.dwData = DIPROPAXISMODE_ABS;
+    p.dwData = DIPROPAXISMODE_REL;   /* 1 (0x4d0378) */
     hr = c->mouse_prop(*m, DIPROP_AXISMODE, &p.diph);                           /* 0x4d0388 */
     if (hr < 0) return 0;
     c->mouse_acquire(*m);                                                       /* 0x4d03a2 */

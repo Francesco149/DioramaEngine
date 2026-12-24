@@ -193,7 +193,7 @@ typedef struct gboot_calls {              /* one per retail call site (rhost: re
     HRESULT (*mouse_coop)(IDirectInputDevice8A *d, HWND w, DWORD fl);   /* 0x4d0331 → SetCooperativeLevel +0x34 (depth 0x20) */
     HRESULT (*mouse_format)(IDirectInputDevice8A *d, const DIDATAFORMAT *f);   /* 0x4d0347 → SetDataFormat +0x2c (depth 0x1c) */
     HRESULT (*mouse_prop)(IDirectInputDevice8A *d, REFGUID p, const DIPROPHEADER *h);   /* 0x4d0388 → SetProperty +0x18
-                                           * (2 DIPROP_AXISMODE, 1 DIPROPAXISMODE_ABS; depth 0x24) */
+                                           * (2 DIPROP_AXISMODE, 1 DIPROPAXISMODE_REL; depth 0x24) */
     HRESULT (*mouse_acquire)(IDirectInputDevice8A *d);   /* 0x4d03a2 → Acquire +0x1c (depth 0x1c) */
     /* 0x4d03b0 (the keyboard) */
     HRESULT (*kbd_create)(IDirectInput8A *di, REFGUID g, IDirectInputDevice8A **out, IUnknown *outer);   /* 0x4d03c7 →
