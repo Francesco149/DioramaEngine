@@ -84,16 +84,7 @@ Probe first: boss objects and `players[0]` sit elsewhere from row to row. **736 
 Without a boss HP stage (no one fighter to hold): Ys VI rows 0, 2, 5, 7. **Filed** (`long-*`): Felghana 5 bosses and 3 monster rooms (80 kB of the 107 kB),
 Ys VI 2 bosses and 3 rooms (98 of the 134 blocks).
 
-**Still waiting (Felghana), with what is known:**
-
-| where | bytes | waits for |
-|---|---|---|
-| `yxx_proj_update` | ~18 kB | behaviours 4, 6, 10..23, 36, 37 (ranges of its jump table `0x500aa8`): no fight spawned them. The C's constant spawns pass 0..3, 5, 8, 9, 26, 29..39, the motions' data (`.ASO` 37) 0, 2, 7, 8, 25..27; a spawner of 10..21 was not found |
-| `yscript_run` | 7.5 kB | commands no script of a fight has |
-| `yboss7_update` | 4.1 kB | not attributed |
-| `yen_ai81` | 3.9 kB | state 81 is on no map (`ysf-enemy-states.tsv`) |
-| `ypl_status_add` | 1.7 kB | a hit with status bits: none of these hits had them, or the armour of that Adol blocked them |
-| title, menus, shop, effects of later maps, motion VM | the rest | not fights |
+What is still left, and why: `docs/game-ysf/unrun.md`.
 
 ## Speed
 
