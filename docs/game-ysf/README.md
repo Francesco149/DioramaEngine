@@ -47,7 +47,7 @@ Remap: `config_dx9.exe`; `config.ini` keys `Assign{KEY_*}`. Mouse/pad tables exi
 - Keyboard only. Options worth setting early: dash auto (`AlwaysDashOK`) once Brocia Serum is used [A][G].
 - Deep falls cost time: F1 No-Fall where a leg says so [A] (changes state; keep it off in traces meant to exercise falls).
 
-## Handover (2026-12-24, after leg-41): where the next leg starts
+## Handover (2026-12-24, after leg-45): the story is done
 Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs chain by `end:`; the side ones branch off a leg.
 | scenario | from | what / ends with |
 |---|---|---|
@@ -92,6 +92,8 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | **leg-41** | leg-40 | **Dularn 2 beaten** (Lv 44), back one room; save **No.52** ("Genos Island"): HP 316 |
 | **leg-42** | leg-41 | the Dark Shrine (`S_6101`, `S_6102`, `S_6104`..`S_6106`), **Raval Armor** (worn), Lv 46, both Mirrors used; save **No.53** (`S_6110` "Dark Shrine", map 224): HP 328, gold 16318, Raval 138 |
 | **leg-43** | leg-42 | **Garland beaten** (Lv 48); save **No.54**: HP 339, gold 16318, Raval 138 |
+| **leg-44** | leg-43 | map 214's two Levynades (M850) over and over, Lv 51; save **No.55** (map 224): HP 357, gold 42918, Raval 1378 |
+| **leg-45** | leg-44 | **Galbalan beaten** (`beam.py`), Chester's end, the goodbyes in Redmont, the harbour, the credits, the title, Exit |
 | ta-ligaty | fresh + clear flags | Time Attack Ligaty (Lv 26), beaten |
 | ta-bosses | fresh + clear flags | Time Attack Death Faleon, Gildias, Schultiger, Zirduros, Chester 2, Dularn 2, Garland, Galbalan (Nightmare too) |
 | title-difficulty | fresh + clear flags | New Game Cancel, Inferno, Return to Title, Easy |
@@ -101,12 +103,15 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | focus-lost | leg-03 (shop's inputs) | three focus losses (title, field, shop): ysnd_pause 0x5144d0 |
 | quit-title-fps1 | quit-title's inputs | ShowFPS=1: 0x41d1b0 |
 
-**Next: leg-44** = Galbalan (6000) and the ending, from `end:leg-43` (save No.54). Not filed: not beaten yet.
-State and recipe: `bosses.md` §15. Runs kept: `g2` (checkpoint `q` = phase 2's start, HP 186; `f2` boss 1303 with HP 26: a
-dead end), `g3` (from `g2:q`, phase 2 trials), `g4` (checkpoint `q0` @22831: phase 1 at boss 4541 with HP 314 / 339, continue
-here). If `g4` does not reach act 2 with >= 100 HP: levels first (plants M830 in maps 219 / 220, ~1400 EXP, to Lv 50..51 as the
-guide has it), filed as its own leg with a save. Then the ending: play to the title, file what the game writes there.
-Before the first run: `DE_ED=ysf python3 tools/farm/farm.py build`.
+**The story is played to its end** (leg-45). A boss that eats an evening by hand: `tools/drive/beam.py RUN -j 6` (`bosses.md` §15; another
+boss = another profile class: what to read, which inputs, what is worth what); one detached job, one line a round.
+Levels: `beam.py RUN --boss foes --addr 0x30003aa0,0x30004460 --farm --level N -j 6 --horizon 130 --width 3 --tries 3 --loss 1 --redo 1`
+from map 214 (the two M850, Lv 48, by the stair to 224): up to 1800 EXP a pair at Lv 48, 907 at 49, 454 at 50, halved per level; ~800 frames and ~40 s a round.
+From level n to n + 1: 150 + 305.08 · (n − 1) EXP (Lv 51 at 381,229 in all). It also brought gold 42918 and Raval 1378: enough for one Brave Sword temper (15000 G, 700 Raval,
+STR +2) or the Raval Shield (1000 Raval + the Lotus Hammer in 218); neither was needed.
+**The ending [RD leg-45].** `ending R` (ysf.sh): Chester and Elena in 228, down the stair (z 23 → 10), the island, Redmont (34) under control again with Dogi:
+everybody has a goodbye; the houses 30, 31, 32, 20, 24 (28 empty; 29 does not open). The town road (exit to 36) is the point of no return: Elena at the
+harbour (41), the credits, the title. No monument in between: a save after Galbalan does not exist; the title's Exit writes `GameClearFlag=1` (`ysf_win.ini`); `record.ta2` (the story's best time, 5:35 here) is written too.
 
 **Dark Shrine [RD leg-42].** 213 → hub 214 → 215 (`S_6101`) → 214 → 216 (`S_6102`) → the square hole at (-44, -12) → 218
 (`S_6104`) → 214 → 219 (`S_6105`) → 214 → 220 (`S_6106`) → 214 → exit 0 → 224. The hole skips 217 (`S_6103`, Silver Chimes).

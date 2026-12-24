@@ -9,7 +9,7 @@ Earliest leg in `walkthrough.md`. Sources: [D] labels/strings + the other files.
 - [ ] Game over: `Retry` and `Return to Title` (field death, boss death)
 - [ ] Quick Save F12 + resume (`continue`); delete save (`Delete this data?`)
 - [ ] No-Fall F1 on/off (fall with and without)
-- [ ] Clear: credits, clear flags, Time Attack unlocked
+- [x] Clear: credits, clear flags, Time Attack unlocked (leg-45: `GameClearFlag=1`, `record.ta2`)
 
 ## Camp menu (leg 1+)
 - [ ] Sword / Shield / Armor / Accessory / Bracelet equip, each item at least once (sprite sets change with gear [J])

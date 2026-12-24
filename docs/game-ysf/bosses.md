@@ -110,23 +110,30 @@ Story "loss": Garland at `S_5699` cannot be won [A][G].
 - Phase 2: magic drained; hit the **hands** with the sword (down-thrust from ice platforms); magic returns → fire the eye.
 - Phase 3 (~1000 HP): magic drained; sword-rally his energy ball (6 returns ≈ 200 dmg [A]); avoid claw grab.
 
-**Measured [RD leg-44 attempts, 2026-12-24; not beaten].** Helpers: `tools/drive/ysf_galbalan.sh`. Read `src/ysf/boss7a.c` first.
+**[RD, 2026-12-24] Beaten by `tools/drive/beam.py`** (a beam search over savestates: the file's docstring), first from the old checkpoint
+`g4:q0` at Lv 48 (boss 4541, HP 314): 32 rounds, 7000 frames, 30 HP lost in all. Then leg-45, from his start: the table below.
+Two players had failed by hand before (5 h): their searches ended in states that were already doomed. States: `src/ysf/boss7a.c`.
+| part | rounds | frames | boss HP | Adol's HP lost |
+|---|---|---|---|---|
+| act 0, ball not yet hit (step 0) | 5 | 1041 | 6000 → 5999 | 0 |
+| act 0, he lies open (step 1) + one more ball | 10 | 1931 | 5999 → 3948 | 0 |
+| act 1, steps 0..3 (fire till the drain, hands) | 5 | 769 | 3948 → 3406 | 0 |
+| act 1, step 4 (the body close) | 5 | 755 | 3406 → 1000 | 22 |
+| act 2 (five balls returned) | 15 | 3128 | 1000 → 0 | 0 |
+Leg-45, Lv 51: 40 rounds, 7625 frames, HP 357 → 335; ~100 s a round on 6 sessions (`-j 6`), 70 min in all.
 - `A=0x20017eb0` (same heap address in every run of this lineage): HP `+0xd8`, motion `+0x370` (hands `+0x374/8`), act `+0x468`,
   step `+0x46c`, `parts[]` `+0x830` (each: position `+0x50`, radius `+0x118`, resists `+0xf4..0x100`, 0 = full damage).
   Parts 28 forehead, 29..34 hands. Floor: map 229, |px| <= 8.325, pz -1.3..11.3, py 1.075.
-- A hit costs 25..54 of his 339 HP. A search's best state is often doomed (a blow already on its way): apply only FOUND paths
-  whose goal also asks to be alive later (`--apply --settle 30`), give back the last 24 idle frames (`sf`).
-- **Phase 1** (act 0, to < 4000). Ball charging (motion 9): forehead at (0, 7.5, 24.8), resists all; a fire hit there drops him
-  (step 1). Recipe that worked: from (0, 8) double jump, ~16 frames later `U` + `C`. Open: forehead at (0, 3.4, 24.8), 63 a
-  fireball from (0, 11) on the ground, 300 MP a shot, ~40 frames in flight; the hands strike at z ~12.8 (the front edge).
-- **Phase 2** (act 1). Magic drained: sword only. A round ends at 300 damage (this difficulty). Idle hands are at
-  (±5.2, 5.5, 15.4), out of reach: searching for damage there finds nothing (the hour lost). Low and reachable only while they
-  attack: motion 17 (ray) both sides at x ±9.8..10.1, y 1.2, z -2 → 12, ~150 frames; motion 25 (slams) land at x ±4.9, y 1.3,
-  z 3.3 then 9, resting ~70..100 frames each. Seen standing idle; no run has used it yet. Step 3 = the charge (dodge), step 4 =
-  close (the body, ~300 frames). Search each step on its own.
-- **Phase 3** by the code: magic drained; no floor holes on this difficulty; aimed shots (projectile 347), then the homing
-  ball (349). Not reached.
-- Boost (`V`, gauge `f32(0x5c5d18)`, 30000 full, about 1000 frames) not used in a close step yet; the Amulet not tried.
+- By level (damage formula, STR 265 / DEF 250 on Normal): a plain hit takes ~50 HP at Lv 48, ~34 at 51, ~24 at 53, ~13 at 55; each level adds
+  ~6 to a blow of ours. The camp menu does not open here: no Amulet, no Mirror in the fight [RD].
+- **Phase 1** (act 0, to < 4000). Ball charging (motion 9): forehead at (0, 7.5, 24.8), resists all; a fire hit there drops him (step 1):
+  double jump from about (0, 8), 2..18 frames later face him + `C`. Then the forehead lies at (0, 3.4, 24.8): fire from the ground, 300 MP a
+  shot, ~40 frames in flight, MP comes back ~4 a frame; step back when the hands strike (z ~12.8).
+- **Phase 2** (act 1). Magic drained from step 2 on. A round of the hands ends at 300 damage (Normal); step 2 gives only ~50 a pass (sword at a hand
+  that rests low: motions 17, 25). **The damage is in step 4** (~360 frames, the body close): the sword at the body from (0, 9.5..11), boost
+  on: 1700 HP in one pass at Lv 48.
+- **Phase 3** (act 2, 1000 HP): stand near (0, 11), hit the slow ball back with the sword: each return takes 207 HP (Lv 48), one in ~380 frames,
+  five in all; no damage taken.
 
 ## Optional (Time Attack only; no difficulty)
 | boss | map | HP | unlock | how |

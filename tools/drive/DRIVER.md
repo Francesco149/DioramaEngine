@@ -47,6 +47,7 @@ short searches (`--time-limit 60–180`, `--apply-best`) over one long one.
 
 `rd fight R [--radius U] [--magic] [--boss] [--dy H]`: rollouts of small policies; a foe above gets jump attacks, a segment without
 damage walks a planned way to a foe (drops, jumps; exits avoided), leaving the room is refused. `--dy`: height a foe still counts within (4).
+`tools/drive/beam.py R -j 6` (Felghana): a boss as a beam search on several sessions, for fights the rollouts lose (Galbalan); see its docstring.
 `--target 77,76`: those actor kinds first (a boss's weak part). `--hover` (Felghana, Ventus worn): charge C, jump onto the foe, let go above it.
 
 ```
