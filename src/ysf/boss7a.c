@@ -386,7 +386,7 @@ static void a2_storm(yboss7 *o)
         gs_play_at(215, at);
     }
 }
-/* 0x4a95ad .. 0x4a98ed: the holes: under the player, or (nobody sets it) anywhere */
+/* 0x4a95ad .. 0x4a98ed: the holes: under the player, or anywhere (unk_9d8: turned by the tenth stroke of his ball, xx5.c b_orb) */
 static void a2_holes(yboss7 *o)
 {
     static const int32_t k_t[3] = { 90, 60, 0 }, k_n[3] = { -2, -1, 0 };   /* .rdata 0x559e14, 0x559e20 */

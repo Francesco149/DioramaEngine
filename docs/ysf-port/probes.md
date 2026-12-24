@@ -4,7 +4,8 @@ Felghana. Index: `docs/plans/ysf-porting.md` §7.
 
 - Code behind an ini key no scenario sets: a scenario of your own (`tests/scenarios-ysf/tmp-NAME`, never committed) = another's `trace.jsonl` + a line
   `{"ini": {"game": {"KEY": "value"}}}`, its `expected.json` copied. A text file of the game serves as `TextFilter_Dictionary` (`xrelease/music/bgmdef.txt`: forward slashes; the
-  value goes in quotes: `gini_get_str` 0x50bde0 drops the first character unseen, as in Ys VI; without quotes a letter is lost).
+  value goes in quotes: `gini_get_str` 0x50bde0 drops the first character unseen, as in Ys VI; without quotes a letter is lost). Filed: `ini-textfilter`, `ini-textfilter-japanese`
+  (map 232: Japanese texts, so the replacement runs; the English game has no SJIS character).
 - **A state no scenario has is proven by a probe play** (`tools/port/probe.py`): a filed play + one `poke` a pair at frame 2, retail's table 0x591350 at the state its monsters run = the
   VA of the new state's update. `make leg-02 4=23 5=24`, `pb hybrid --only '^tmp-probe'`, `probe.py expect`, `pb perturb enemy --only '^tmp-probe'`, `probe.py rm`. Pure, hybrid and altered calls
   as for any play: 14 states in a build and 8 minutes, no wait for the campaign. The monsters keep their own sprite: a motion it lacks is refused as in retail, its marks come from the altered

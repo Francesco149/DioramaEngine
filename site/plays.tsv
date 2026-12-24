@@ -280,7 +280,8 @@ f	leg-40	story	Dogi rows Adol to Genos Island, falls to his old wounds on the la
 f	leg-41	story	Dularn is burnt down with Ignis at the temple gate, Nell confesses, and Adol goes back to save at the village.	Dularn
 f	leg-42	story	Adol climbs through the Dark Shrine, drops down a shaft to the Raval Armor, reaches level 46 and saves on the spiral stair.	
 f	leg-43	story	Adol fights Garland through his shield and his pull into the void, ends him with a shot of fire at level 48, and saves below the arena.	Garland
-f	ini-textfilter	limits	A dictionary that rewrites the game's texts.	
+f	ini-textfilter	limits	The opening with a text dictionary of 1,100 entries loaded.	
+f	ini-textfilter-japanese	limits	A dictionary that rewrites the texts of the developers' picture room, still in Japanese.	
 f	wide-epilogue	screen	The end of the game at 1920 x 1080: its pictures with their side panels.	
 f	wide-event-pictures	screen	The abandoned mine's mission tablet, a scene from the developers' menu, at 1920 x 1080.	
 f	long-galbalan-rally	bosses	Galbalan's last act played out: his ball struck back and forth ten times, then the holes in the floor.	
