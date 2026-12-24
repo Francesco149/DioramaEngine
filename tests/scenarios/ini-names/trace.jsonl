@@ -1,0 +1,4 @@
+# quit-title with a name of control characters and a quote, the separator "??", gamma 0.1, an idle priority, a frame rate limit over 10,000
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:quit-title"}
+{"ini": {"game": {"PlayerName": "\"A\\nd\\r\\\"ol x\"", "AlternateNameSeparator": "\"??\""}, "kernel": {"ProcessPriorityClass": 32, "ClampInternalFrameRateMax": 20000}, "renderer": {"GammaEnable": 1, "GammaValue": "0.1"}}}

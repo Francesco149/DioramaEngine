@@ -1,0 +1,4 @@
+# shop-mouse's play at 600x800 (a screen higher than wide)
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:shop-mouse"}
+{"ini": {"kernel": {"HighResoText": 0}, "renderer": {"Windowed": 1, "BackBufferWidth": 600, "BackBufferHeight": 800}}}

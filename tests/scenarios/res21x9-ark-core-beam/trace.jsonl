@@ -1,4 +1,4 @@
-# ark-core-beam's play at 2560x1080 (21:9)
+# ark-core-beam's play at 1680x720 (21:9; 2560x1080, asked until 2026-12-24, is larger than every mode of the reference desktop: the game went to 640x480)
 {"meta": {"edition": "dx9"}}
 {"inputs": "@scenario:ark-core-beam"}
-{"ini": {"renderer": {"BackBufferWidth": 2560, "BackBufferHeight": 1080}}}
+{"ini": {"renderer": {"BackBufferWidth": 1680, "BackBufferHeight": 720}}}

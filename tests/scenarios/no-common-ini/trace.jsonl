@@ -1,0 +1,4 @@
+# quit-title without common.ini: the game writes a new one
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:quit-title"}
+{"missing": ["common.ini"]}

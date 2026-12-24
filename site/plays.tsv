@@ -288,3 +288,10 @@ f	long-galbalan-rally	bosses	Galbalan's last act played out: his ball struck bac
 f	long-gildias-low	bosses	Gildias held near defeat.	
 f	long-garland-castle	bosses	Garland at the castle, the fight the story does not let him lose, by an Adol who cannot die.	
 f	leg-44	story	Adol trains on the two Levynades under the spiral stair, in and out of their hall about fifty times, to level 51, and saves below the arena.	
+vi	res21x9-shop-mouse	screen	The shop by mouse on a 21:9 screen.	
+vi	res3x4-shop-mouse	screen	The shop by mouse on a screen higher than it is wide.	
+vi	ini-names	start	A player name with control characters and a quote in the settings file.	
+vi	no-common-ini	start	The game started without its common.ini: it writes a new one.	
+vi	ending-hard	story	The ending on Hard.	
+vi	ending-nightmare	story	The ending on Nightmare.	
+f	wide-parting	screen	The ending's farewell on a wide screen.	

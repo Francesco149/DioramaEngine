@@ -1,0 +1,4 @@
+# shop-mouse's play at 1680x720 (21:9)
+{"meta": {"edition": "dx9"}}
+{"inputs": "@scenario:shop-mouse"}
+{"ini": {"renderer": {"Windowed": 1, "BackBufferWidth": 1680, "BackBufferHeight": 720}}}
