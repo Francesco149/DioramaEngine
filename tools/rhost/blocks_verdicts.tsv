@@ -167,7 +167,6 @@ va:4d8800	reg_open	system	HKLM\Software\Microsoft\Direct3D there (LoadDebugRunti
 va:4ef610	.	system	as above
 va:4d8100	0x42	hardware	one display driver of 2001..2002 (6.13.10 below build 2832): compared with rd_validate
 va:4d7c40	stack	read	the straight ramp (gamma off again): compared with rd_gamma, the products' order too
-va:4d7c40	op test ah, 5	read	gamma under 0.25 / over 5: compared with rd_gamma
 va:4d7c40	0x5da3bc	hardware	a card that calibrates its gamma ramp
 va:4d6ed0	.	hardware	a mode without any multisampling
 va:407c70	0x52ca8c|crt_stricmp	read	PlayerName "??" or in Shift-JIS, the separator "??": compared with game_config
@@ -182,7 +181,6 @@ va:40a820	.	hardware	Windows before Vista (the input method put back)
 va:4d8b40	.	hardware	Windows before Vista (another way to the profile's directory), or no such directory
 va:4cf230	.	read	the window minimized (-32000): the place before: compared with window_origin
 va:4cfc60	.	system	less than a third of the memory free; compared with mem_trim (the part for Windows before 2000 too)
-va:4d0500	0x5dadd8	read	GamePadID above the number of pads: compared with pad_open
 va:4d0500	0x5dade0	hardware	a pad with more than two force-feedback axes: compared with pad_open
 va:4eda50	.	dead	its two callers pass 0 and 1: 1 is compared with pad_fx_desc, a third kind nobody asks for
 va:4dc8d0	.	throw	more than 31 million textures
@@ -196,13 +194,11 @@ va:4cfb10	.	read	fullscreen with vsync and a rate asked for: compared with eng_m
 va:49a050	.	dead	a demo's state is 0 or 1
 va:4ae610	.	dead	GoXx sub 32 has no maker (unreached.md 0x4a26e0), none is above 32
 va:48fd50	.	read	an effect without its particle: compared with particle_find
-va:406960	.	read	ClampInternalFrameRateMax over 10,000: compared with engine_config
 va:4c3680	.	read	a double byte in a stripped text: compared with str_strip_ws
 va:4cff00	call	system	a subsystem that does not start: its message
 va:4cff00	.	read	ProcessPriorityClass 0x20 / 0x40 / 0x80 / 0x100: compared with subsys_startup
 va:4d5d00	.	hardware	a second sound device
 va:4d6570	0x5dd71c	hardware	an EAX sound card
-va:4d6570	call sub	system	no DirectSound
 va:4d5d90	.	hardware	an EAX sound card
 va:4eefe0	.	hardware	an EAX sound card
 va:4c19e0	.	hardware	Windows before 2000 (files not overlapped)
@@ -276,7 +272,6 @@ va:43b520	.	read	compared with fog_blend
 va:43aeb0	.	read	an actor inside an exit that kills: compared with gentries_update
 va:496d90	.	read	compared with wnd_drop
 va:497490	.	read	compared with scr_msg
-fn:pool_build	.	alloc	no memory for a pool's slots at the start: compared with pool_build
 va:4098d0	.	library	MSVC's std::string / std::vector: too long, assigned to itself, 16 characters and more
 va:4099b0	.	library	as above
 va:409440	.	library	as above
@@ -309,3 +304,28 @@ va:4bef20	.	steam	the store's list of listeners, empty without a client
 va:408180	.	steam	as above
 va:4d69b0	.	system	a sound that does not load, no buffer
 va:4d5610	.	system	no sound device
+va:431c10	.	alloc	no memory for a pool's slots at the start: compared with pool_build
+va:431d30	.	alloc	as above
+va:431e50	.	alloc	as above
+va:431f70	.	alloc	as above
+va:432090	.	alloc	as above
+va:4321b0	.	alloc	as above
+va:4322d0	.	alloc	as above
+va:4323f0	.	alloc	as above
+va:432510	.	alloc	as above
+va:432630	.	alloc	as above
+va:432750	.	alloc	as above
+va:432870	.	alloc	as above
+va:432990	.	alloc	as above
+va:432ab0	.	alloc	as above
+va:432bd0	.	alloc	as above
+va:432cf0	.	alloc	as above
+va:432e10	.	alloc	as above
+va:432f30	.	alloc	as above
+va:433050	.	alloc	as above
+va:433170	.	alloc	as above
+va:433290	.	alloc	as above
+va:4333b0	.	alloc	as above
+va:4334d0	.	alloc	as above
+va:4335f0	.	alloc	as above
+va:433710	.	alloc	as above

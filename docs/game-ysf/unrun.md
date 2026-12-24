@@ -44,7 +44,7 @@ Functions, most left first:
 |---|---|---|
 | `yscript_run` | 6959 | at 15:25, of 7073: 4869: cases of funcids no shipped script calls; 1221: the interpreter's own paths; 983: cases scripts do call |
 | `yxx_proj_update` | 3714 | behaviours nothing spawns (below) |
-| `yxx_pic_draw` | 2163 | off 4:3: what the two wide plays do not reach; not attributed |
+| `yxx_pic_draw` | 2163 | off 4:3, by the picture's name: `v_10*` (725 B: `v_100`, `v_101`, only in `S_0120`'s After_Garuba, the mayor's study after Galbalan: reachable, no play yet), `v_5*` (571 B: the ending; `wide-parting` runs it), `v_9*` (84 B: `v_999`, `BATTLE.XSO`), the rest small |
 | `title_extra` | 2572 | Steam's leaderboard pages |
 | `yen_ai81` | 2052 | state 81 is on no map (`ysf-enemy-states.tsv`) |
 | `yboss7_update`, `yboss3_think`, `yboss4_update` | 2264, 1613, 1409 | states nothing sets, guards (below) |
@@ -56,7 +56,7 @@ Functions, most left first:
 | `cpu_caches`, `os_identify` | 1198, 1108 | the start-up's CPU and Windows identification: one machine |
 | `ysky_layers`, `xx_ripples_update`, `xx_climb_update`, `xx_mirror_update`, `xx_wakes_update` | 1190, 1182, 982, 927, 797 | funcids 281, 283, 250, 258, 251 |
 | `ym_book_fill` | 1127 | picture-book pages: needs a save with the entries |
-| `yscript_start`, `mot_step` | 1113, 1079 | not attributed (much of it: error paths, motion funcids no `.ASO` uses) |
+| `yscript_start`, `mot_step` | 1113, 1079 | rows of the script name table (one compare and one 10-byte copy each) no map asks for; 0x4040cd (927 B): the error thrown for a motion file without its table |
 
 ## Unreachable by play, with the evidence
 

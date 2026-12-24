@@ -4,7 +4,7 @@
 + ~250 one-time sweeps. `python3 tools/rhost/blocks.py` prints the current numbers; the rules are its docstring, verdicts by reading
 `tools/rhost/blocks_verdicts.tsv`.
 
-**State 2026-12-23 night: not finished.** 693 blocks (9.0 KB) are `open`: neither run, compared nor explained
+**State 2026-12-24 evening: not finished.** 223 blocks (3.2 KB) are `open` (§Seventh part; 693 / 9.0 KB before it): neither run, compared nor explained
 (2,578 before the altered calls below, 1,668 before §Second part, 1,056 before §Third part). The table is the state of 2026-12-22; `blocks.py` prints today's.
 
 | class | before | after | meaning |
@@ -217,6 +217,33 @@ a new Ys VI play stales its standalone record, and these are one-time. `open` 69
 
 `tools/drive/longfight.py --ed dx9`, 310 fights (`docs/ysf-port/probes.md`: what was poked): all hybrid = pure, standalone every third. 134 blocks no run had
 reached, 53 of them in one (`z217-d1-s1`, filed as `long-monsters-9010`); filed with it `long-orjugan`, `long-zonplas`, `long-monsters-9006`, `-9009`.
+
+## Seventh part (2026-12-24 evening): what was left, by its reason — no port error, one test that did not test
+
+Measured again with the 22 plays since: 653 to 674 open. Then **223 blocks (3,175 B)**. Never run: 4,506 → 4,264.
+
+- **The error was in a test:** `res21x9-ark-core-beam` asked for 2560x1080. `rd_validate` 0x4d8100 looks for a display mode at least that large, finds none on the reference desktop (1920x1080)
+  and takes the defaults: the play ran at **640x480, fullscreen**, in every build alike. §Second part's 21:9 plays asked for the same kind of size: do not count them. Now 1680x720; the log line
+  `d3d: CreateDevice WxH` says what a play really had. The other filed sizes were looked up there: as asked.
+- **Run now** (pure = hybrid, state and D3D stream, 19 one-time plays): 21:9 (1680x720) on eight plays, a screen higher than wide (600x800) on five, both endings with the difficulty poked in, a name
+  with control characters, "??", gamma 0.1 and 9, a pad number above the pads there are, no `common.ini`. 29 blocks for the first time.
+  Filed (standalone too): `res21x9-shop-mouse`, `res3x4-shop-mouse`, `ending-hard`, `ending-nightmare`, `ini-names`, `no-common-ini`; `res21x9-ark-core-beam` recorded again.
+- **Altered calls** (`--open --k 15 --states 1`; nightmare-leg-17a, alt-enter-odd-size, mouse-warp, res16x10-shop-mouse, ini-keys, pad-play): 83 functions, 61 K comparisons, 8 divergences, each with an older verdict.
+  **`nightmare-leg-17a`'s death in `rs_flush` was the bench:** an altered draw record made retail call data (0x4dda23, 0x4dda7c, not changed any more: `KEEP`); the play now ends as the pure run.
+- **Read** against the disassembly (`blocks_verdicts.tsv`, the lines from "2026-12-24"):
+
+| reason | what |
+|---|---|
+| hardware | Windows before Vista / 2000, an EAX card, a card without vs_1_1, A1R5G5B5 targets or anisotropic magnifying, no performance counter |
+| system | a lost sound buffer, a DLL or an export missing, a DirectShow or start-up call that fails, a full disk |
+| steam | a store client is up |
+| library / alloc / throw | std::string and std::vector's insides; no memory for the 25 pools; a vector too long |
+| data | more exits, fog zones or cameras than a map has; a collision file not packed |
+| dead | GoXx sub 32, a fifth archive, `ptcurve_at` past its last key, the rumble's second kind, the ini reader's bracket (held against 0x5d22) |
+| read | the time attack's two ends, windows alive at a map's change, flares and numbers that follow an object, the message of a failed device |
+
+**Open, not looked at closely:** `rs_mesh_material` with a pair of textures (138 B), `sub_4DE6E0` (92), the font's `<` markup (0x42d990, 92), the bosses' textures after a reset (231), `rs_flush` (65),
+`script_run` (73), `rf_build` / `rf_sys_draw` / `cursor_set_pos` at an aspect that is not 1.0 (140; neither 21:9 nor 600x800 gets there), catch handlers without an edge (250).
 
 ## Go on
 
