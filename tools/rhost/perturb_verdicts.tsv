@@ -19,7 +19,7 @@
 *	PORT: GoWndZzz: a leaderboard's 	host	Steam's leaderboards are not ported (owner policy)
 40b1f0	:4@0040b212 \S+>fffffff	retail-ub	the new menu page -2 (-1, 0..30): the copied rectangles read before their start
 49d960	:1@0049d980 	retail-ub	a string that ends in a lone backslash / lead byte: retail walks past its copy's end (0x49d9c7)
-49dbc0	:1@0049dce0 	retail-ub	a string cut in the middle: the bytes after the NUL come from retail's unset local
+49dbc0	:[14]@0049d(?:ce0|cff) 	retail-ub	a string cut in the middle: the bytes after the NUL come from retail's unset local
 4dd9b0	005e6298:4@	retail-ub	the light count (0..4) past the shader tables 0x538e8c ...
 401960	:4@0040196d \S+>0 	retail-ub	no rows to unpack: eax is whatever it held (no caller reads it)
 4a9f90	:4@004a9fe2 \S+>0 	retail-ub	no burst asked for: eax is whatever it held (no caller reads it)
@@ -40,7 +40,7 @@
 5284e0	005923e8:4@	const	Felghana: retail's own table of display formats changed; the port has its copy
 529570	:4@005296d9 	retail-ub	Felghana: a shader's length cut: the token stream ends nowhere
 *	zi_[a-z_]+ 	library	zlib on a broken stream
-407c70	005676f4:1@00407e40 20>0 	retail-ub	no separator between the names (never: a space or a double-byte one): the search for a NUL succeeds, the last name is read past the string's end
+407c70	005676f4:1@004(?:07e40|07f60|08030) 20>0 	retail-ub	no separator between the names (never: a space or a double-byte one): the search for a NUL succeeds, the last name is read past the string's end
 41c330	00579c2c:4@	retail-ub	the difficulty (0..3) past its table
 49d960	:1@0049db90 	retail-ub	a string that ends in a lone backslash / lead byte: retail walks past its copy's end (0x49d9c7)
 4dae80	005e6298:4@	retail-ub	the light count (0..4) past the shader tables
@@ -103,3 +103,4 @@
 406180	0057ef6[4-9a-f]:1@	retail-ub	Felghana: the name ends in half a two-byte character: the ini reader (0x50bec5) steps over its end, on into its dead stack
 41a510	PORT: CreateCompatibleDC	host	Felghana: the game over's dialog makes a DC in both; the bench stops only the port's call (its row says so)
 4a8b90	005c5648:4@004aa169 \S+>(?![012] )[0-9a-f]+ 	retail-ub	Felghana: the difficulty (0..2) past its table 0x559aec
+491660	:4@00491(?:bd3|c6c) \S+>(?![12]?[0-9a-f] )[0-9a-f]+ 	retail-ub	a text number past the script's strings (alt-enter's has 0x26): the text starts anywhere, a character cut in half, then what follows its NUL
