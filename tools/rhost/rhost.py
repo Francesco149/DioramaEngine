@@ -931,8 +931,15 @@ def cmd_corpus(a):
             print(f"  NOTE {n} started from {ref[len('@scenario:'):]}'s previous profile: bless again")
     if a.check:
         print(f"CHECK: {'PASS' if not bad else 'FAIL'} ({bad} scenario(s) differ from expected.json)")
-        if getattr(a, "standalone", False) and not bad and done == len(names):
-            standalone_record(a, names, bdir)
+        if getattr(a, "standalone", False) and not bad:
+            # every play compared (it has an expected.json) and ended as planned: its last frame, or retail's own exit before the trace's end (complete=0:
+            # quirk 115's RuntimeError, a quit in a menu), at the frame and in the state expected.json has from the pure run
+            no_exp = [n for n in names if not os.path.exists(os.path.join(SCEN, n, "expected.json"))]
+            cut = [n for n in names if not ended_ok(res.get(n, {}))]
+            if no_exp or cut:
+                print("RECORD: not written — " + "; ".join(w + ": " + " ".join(l[:12]) for w, l in (("without expected.json", no_exp), ("not ended", cut)) if l))
+            else:
+                standalone_record(a, names, bdir)
         return 1 if bad else 0
     return 0 if done == len(names) else 1
 
