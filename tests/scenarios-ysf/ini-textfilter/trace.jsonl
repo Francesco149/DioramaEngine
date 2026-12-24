@@ -1,0 +1,7 @@
+# newgame-boot's play with a text-substitution dictionary (ysf_win.ini TextFilter_Dictionary: a hand edit, the config tool writes ""): 0x42c480 loads
+# and sorts it (1,100 filler pairs: past the vector's 1,024; texts of 16 characters and more), 0x42cab0 rewrites each text at its SJIS characters.
+# The dictionary = Ys VI's (tests/scenarios/ini-dictionary)
+{"meta": {"edition": "ysf"}}
+{"savefile": "profile"}
+{"ini": {"game": {"TextFilter_Dictionary": "\"C:\\de-rhost\\game\\ysf\\appdata\\FALCOM\\ysf_win\\dict.txt\"", "TextFilter_Delimiter": "\"\t\""}}}
+{"inputs": "@scenario:newgame-boot"}

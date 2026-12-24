@@ -1,0 +1,4 @@
+# epilogue's play at 1920x1080 (16:9): the ending's event pictures off 4:3 (yxx_pic_draw's fits and side panels). HighResoText=0 as wide-leg-08.
+{"meta": {"edition": "ysf"}}
+{"ini": {"kernel": {"HighResoText": 0}, "renderer": {"BackBufferWidth": 1920, "BackBufferHeight": 1080}}}
+{"inputs": "@scenario:epilogue"}
