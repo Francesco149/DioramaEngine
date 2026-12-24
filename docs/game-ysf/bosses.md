@@ -110,6 +110,24 @@ Story "loss": Garland at `S_5699` cannot be won [A][G].
 - Phase 2: magic drained; hit the **hands** with the sword (down-thrust from ice platforms); magic returns → fire the eye.
 - Phase 3 (~1000 HP): magic drained; sword-rally his energy ball (6 returns ≈ 200 dmg [A]); avoid claw grab.
 
+**Measured [RD leg-44 attempts, 2026-12-24; not beaten].** Helpers: `tools/drive/ysf_galbalan.sh`. Read `src/ysf/boss7a.c` first.
+- `A=0x20017eb0` (same heap address in every run of this lineage): HP `+0xd8`, motion `+0x370` (hands `+0x374/8`), act `+0x468`,
+  step `+0x46c`, `parts[]` `+0x830` (each: position `+0x50`, radius `+0x118`, resists `+0xf4..0x100`, 0 = full damage).
+  Parts 28 forehead, 29..34 hands. Floor: map 229, |px| <= 8.325, pz -1.3..11.3, py 1.075.
+- A hit costs 25..54 of his 339 HP. A search's best state is often doomed (a blow already on its way): apply only FOUND paths
+  whose goal also asks to be alive later (`--apply --settle 30`), give back the last 24 idle frames (`sf`).
+- **Phase 1** (act 0, to < 4000). Ball charging (motion 9): forehead at (0, 7.5, 24.8), resists all; a fire hit there drops him
+  (step 1). Recipe that worked: from (0, 8) double jump, ~16 frames later `U` + `C`. Open: forehead at (0, 3.4, 24.8), 63 a
+  fireball from (0, 11) on the ground, 300 MP a shot, ~40 frames in flight; the hands strike at z ~12.8 (the front edge).
+- **Phase 2** (act 1). Magic drained: sword only. A round ends at 300 damage (this difficulty). Idle hands are at
+  (±5.2, 5.5, 15.4), out of reach: searching for damage there finds nothing (the hour lost). Low and reachable only while they
+  attack: motion 17 (ray) both sides at x ±9.8..10.1, y 1.2, z -2 → 12, ~150 frames; motion 25 (slams) land at x ±4.9, y 1.3,
+  z 3.3 then 9, resting ~70..100 frames each. Seen standing idle; no run has used it yet. Step 3 = the charge (dodge), step 4 =
+  close (the body, ~300 frames). Search each step on its own.
+- **Phase 3** by the code: magic drained; no floor holes on this difficulty; aimed shots (projectile 347), then the homing
+  ball (349). Not reached.
+- Boost (`V`, gauge `f32(0x5c5d18)`, 30000 full, about 1000 frames) not used in a close step yet; the Amulet not tried.
+
 ## Optional (Time Attack only; no difficulty)
 | boss | map | HP | unlock | how |
 |---|---|---|---|---|

@@ -91,6 +91,7 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | leg-40 | leg-39 | dock `S_1005` (map 41), Dogi, sail; save **No.51** ("Genos Island", `S_6000`, map 209) |
 | **leg-41** | leg-40 | **Dularn 2 beaten** (Lv 44), back one room; save **No.52** ("Genos Island"): HP 316 |
 | **leg-42** | leg-41 | the Dark Shrine (`S_6101`, `S_6102`, `S_6104`..`S_6106`), **Raval Armor** (worn), Lv 46, both Mirrors used; save **No.53** (`S_6110` "Dark Shrine", map 224): HP 328, gold 16318, Raval 138 |
+| **leg-43** | leg-42 | **Garland beaten** (Lv 48); save **No.54**: HP 339, gold 16318, Raval 138 |
 | ta-ligaty | fresh + clear flags | Time Attack Ligaty (Lv 26), beaten |
 | ta-bosses | fresh + clear flags | Time Attack Death Faleon, Gildias, Schultiger, Zirduros, Chester 2, Dularn 2, Garland, Galbalan (Nightmare too) |
 | title-difficulty | fresh + clear flags | New Game Cancel, Inferno, Return to Title, Easy |
@@ -100,12 +101,12 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | focus-lost | leg-03 (shop's inputs) | three focus losses (title, field, shop): ysnd_pause 0x5144d0 |
 | quit-title-fps1 | quit-title's inputs | ShowFPS=1: 0x41d1b0 |
 
-**Next: leg-43** = Garland with the save after him. `ld R 52` = No.53 (page 7 row 4, "Dark Shrine", map 224 = `S_6110`, at
-(0, -44, -33); the next save is No.54, row 5). Exit 0 of map 224 (north, (0, -45, -16)) → map 226 = the boss room. Garland 5000
-HP: not fought in the story (Time Attack notes in `bosses.md`); only the Brave Sword (worn) breaks his shield. Adol Lv 46 (guide:
-51), HP 328, gold 16318, Raval 138, 3 Amulets, no Mirror (60000 G buys a Spirit Necklace: not held). More levels if he wins:
-a Levynade (M850) is ~1800 EXP, a plant (M830) ~1400, in maps 219 / 220 below. Then leg-44 = Galbalan (6000) and the ending
-(play to the title; file what the game writes there). Before the first run: `DE_ED=ysf python3 tools/farm/farm.py build`.
+**Next: leg-44** = Galbalan (6000) and the ending, from `end:leg-43` (save No.54). Not filed: three players have not beaten him.
+State and recipe: `bosses.md` §15. Runs kept: `g2` (checkpoint `q` = phase 2's start, HP 186; `f2` boss 1303 with HP 26: a
+dead end), `g3` (from `g2:q`, phase 2 trials), `g4` (checkpoint `q0` @22831: phase 1 at boss 4541 with HP 314 / 339, continue
+here). If `g4` does not reach act 2 with >= 100 HP: levels first (plants M830 in maps 219 / 220, ~1400 EXP, to Lv 50..51 as the
+guide has it), filed as its own leg with a save. Then the ending: play to the title, file what the game writes there.
+Before the first run: `DE_ED=ysf python3 tools/farm/farm.py build`.
 
 **Dark Shrine [RD leg-42].** 213 → hub 214 → 215 (`S_6101`) → 214 → 216 (`S_6102`) → the square hole at (-44, -12) → 218
 (`S_6104`) → 214 → 219 (`S_6105`) → 214 → 220 (`S_6106`) → 214 → exit 0 → 224. The hole skips 217 (`S_6103`, Silver Chimes).
