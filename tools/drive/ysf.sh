@@ -439,3 +439,13 @@ lev() {
         FIGHT=0 to $r 224 | tail -1
     done
 }
+# visit R M [BACK]  into map M, every npc there talked to once (companions left out), then to map BACK
+visit() {
+    local r=$1 m=$2 n
+    to $r $m | tail -1; [ "$(mapof $r)" = $m ] || return 1
+    for n in $(./rd map $r actors | awk '$1 ~ /^[0-9]+$/ && $3 != 87 && $3 != 13 && /npc +84/ { print $1 }'); do
+        echo "-- $m: $n"; tk $r $n | cut -c1-110 | grep -v "^  fr\|talking\|earlier rows"
+        [ "$(mapof $r)" = $m ] || return 1
+    done
+    [ -z "$3" ] || to $r $3 | tail -1
+}

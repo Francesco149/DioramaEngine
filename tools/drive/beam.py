@@ -18,6 +18,7 @@ import argparse
 import math
 import os
 import random
+import signal
 import sys
 import threading
 import time
@@ -307,8 +308,9 @@ class Sess:
         return (sc, steps[::-1], s), furthest * BIN
 
 
-# ------------------------------------------------------------------ the fight
-def fight(r, prof, a):
+# ------------------------------------------------------------------ the sessions
+def sessions(r, prof, jobs):
+    """→ ([Sess], [handles to kill]): the run's own session + JOBS − 1 replayed to its head"""
     lv = r.attach()
     r.push_undo()
     S = [Sess(lv, prof, r.vars)]
@@ -323,28 +325,45 @@ def fight(r, prof, a):
         except BaseException as e:  # noqa: B902
             errs.append(str(e)[:200])
 
-    ts = [threading.Thread(target=boot, args=(i,)) for i in range(1, a.jobs)]
+    ts = [threading.Thread(target=boot, args=(i,)) for i in range(1, jobs)]
     [t.start() for t in ts]
     [t.join() for t in ts]
     print(f"[{len(S)} sessions at f{r.movie.frame}, {time.time() - t0:.0f} s{'; ' + errs[0] if errs else ''}]", flush=True)
+    return S, hs
+
+
+def each_of(S, fn):
+    """fn(session, i) on all of them at once"""
+    out, er = [None] * len(S), []
+
+    def one(i):
+        try:
+            out[i] = fn(S[i], i)
+        except BaseException as e:  # noqa: B902
+            er.append(f"session {i}: {type(e).__name__}: {e}")
+    th = [threading.Thread(target=one, args=(i,)) for i in range(len(S))]
+    [t.start() for t in th]
+    [t.join() for t in th]
+    if er:
+        raise RuntimeError("; ".join(er)[:500])
+    return out
+
+
+def close(S, hs):
+    for s in S[1:]:
+        s.lv.close()
+    ks = [threading.Thread(target=DR.kill_session, args=(h,)) for h in hs]
+    [t.start() for t in ks]
+    [t.join() for t in ks]
+
+
+# ------------------------------------------------------------------ the fight
+def fight(r, prof, a):
+    S, hs = sessions(r, prof, a.jobs)
+    each = lambda fn: each_of(S, fn)  # noqa: E731
     stop = os.path.join(DR.EPHE, "ysf-rd", f"stop-{r.name}")
     why = "the round limit"
     try:
-        def each(fn):
-            out, er = [None] * len(S), []
-
-            def one(i):
-                try:
-                    out[i] = fn(S[i], i)
-                except BaseException as e:  # noqa: B902
-                    er.append(f"session {i}: {type(e).__name__}: {e}")
-            th = [threading.Thread(target=one, args=(i,)) for i in range(len(S))]
-            [t.start() for t in th]
-            [t.join() for t in th]
-            if er:
-                raise RuntimeError("; ".join(er)[:500])
-            return out
-
         s0 = each(lambda s, i: s.run([(None, "", 1)]))[0]
         roots = [each(lambda s, i: s.snap())]                 # a stack: roots[k][i] = session i's savestate at round k's start
         states, plans, bad, k = [s0], [[]], 0, 0
@@ -417,11 +436,7 @@ def fight(r, prof, a):
                 why = "the goal"
                 break
     finally:
-        for s in S[1:]:
-            s.lv.close()
-        ks = [threading.Thread(target=DR.kill_session, args=(h,)) for h in hs]
-        [t.start() for t in ks]
-        [t.join() for t in ks]
+        close(S, hs)
     # the run stands at the last root
     S[0].pipe([f"restore {roots[-1][0]}"])
     r.sync_movie()
@@ -432,60 +447,81 @@ def fight(r, prof, a):
 
 
 def farm(r, prof, a):
-    """--farm: the Dark Shrine's level farm on one session: map 214's two M850 (Lv 48) by its stair to 224, killed by a beam, out and in again
+    """--farm: the Dark Shrine's level farm: map 214's two M850 (Lv 48) by its stair to 224, killed by a beam, out and in again
     (they stand again), until --level. A kill's EXP halves per level above theirs; x (1 + combo / 100), the combo outlives the doors"""
-    lv = r.attach()
-    r.push_undo()
     prof.cols["exp"], prof.cols["lvl"] = "exp", "level"
-    S, V, n, why = Sess(lv, prof, r.vars), r.vars, 0, "the round limit"
+    S, hs = sessions(r, prof, a.jobs)
+    each = lambda fn: each_of(S, fn)  # noqa: E731
+    V, n, why = r.vars, 0, "the round limit"
     stop = os.path.join(DR.EPHE, "ysf-rd", f"stop-{r.name}")
 
     def go(mask, until, most=900):
-        m, u = lv.prog(V.compile(mask)), lv.prog(V.program(until))
-        k = DR.Live.kv(S.pipe([f"run p{m}:{most} u={u}"])[0])
-        if k["stop"] != "until":
-            raise RuntimeError(f"walk: never {until} (f{k['frame']}, map {r.ev('map')[0]})")
+        def one(s, _i):
+            m, u = s.lv.prog(V.compile(mask)), s.lv.prog(V.program(until))
+            k = DR.Live.kv(s.pipe([f"run p{m}:{most} u={u}"])[0])
+            if k["stop"] != "until":
+                raise RuntimeError(f"walk: never {until} (f{k['frame']})")
+        each(one)
 
     free = "not pl_locked and player and not wtext and not wdlg"
-    while n < a.epochs and not os.path.exists(stop):
-        n += 1
-        t0 = time.time()
-        if r.ev("map")[0] == 214:
-            if r.ev("pz")[0] > 60 and n > 1:
-                go("pad(0 - px, pz - 60)", "map == 224")
-            S.pipe(["run 0:4"])
-        if r.ev("map")[0] == 224:
-            go("0", free)
-            go("pad(0 - px, pz + 10)", "map == 214")
-        go("0", free + " and map == 214")
-        S.pipe(["run 1000:2,0:4"])
-        go("pad(0 - px, pz - 100)", f"pz > {a.near}")
-        s0 = S.run([(None, "", 1)])
-        f0, h0, given, bad = s0["frame"], s0["hp"], [], 0
-        root = S.snap()
-        while s0["bhp"] > 0 and s0["frame"] - f0 < 3000:
-            got, _far = S.beam(root, s0, a.seed + s0["frame"] + 7 * bad, a.horizon, a.commit, a.width + 2 * bad, a.tries, a.w, a.min_hp, given=[given] if given else [])
-            if not got or (got[2]["hp"] < s0["hp"] - a.loss and bad < a.redo):
-                bad += 1
-                if bad > 8:
-                    raise RuntimeError("stuck")
-                continue
-            bad = 0
-            _sc, steps, end = got
-            cut = len(steps) if end["bhp"] <= 0 else next((j for j, (_m, s) in enumerate(steps) if s["frame"] - s0["frame"] >= a.commit), len(steps) - 1) + 1
-            S.pipe([f"restore {root}"])
-            for m, _s in steps[:cut]:
-                s0 = S.run(m)
-            given = [m for m, _s in steps[cut:]]
-            S.pipe([f"free {root}"])
-            root = S.snap()
-        S.pipe([f"free {root}"])
-        r.sync_movie()
-        r.save_sess()
-        print(f"  {n} f{f0}..{s0['frame']}: Lv {s0['lvl']:.0f} exp {s0['exp']:.0f} hp {h0:.0f} -> {s0['hp']:.0f} combo {s0['combo']:.0f} boost {s0['gauge'] / 300:.0f}%, {time.time() - t0:.0f} s", flush=True)
-        if s0["lvl"] >= a.level:
-            why = "the level"
-            break
+    try:
+        while n < a.epochs and not os.path.exists(stop):
+            n += 1
+            t0 = time.time()
+            if r.ev("map")[0] == 214:
+                if r.ev("pz")[0] > 60 and n > 1:
+                    go("pad(0 - px, pz - 60)", "map == 224")
+                each(lambda s, i: s.pipe(["run 0:4"]))
+            if r.ev("map")[0] == 224:
+                go("0", free)
+                go("pad(0 - px, pz + 10)", "map == 214")
+            go("0", free + " and map == 214")
+            each(lambda s, i: s.pipe(["run 1000:2,0:4"]))
+            door, hp = each(lambda s, i: s.snap()), r.ev("hp")[0]
+            for z in (a.near, a.near - 5, a.near - 10, a.near - 15):   # up to where they come down to, no blow on the way
+                go("pad(0 - px, pz - 100)", f"pz > {z} or hp < {hp}")
+                s0 = each(lambda s, i: s.run([(None, "", 1)]))[0]
+                if s0["hp"] >= hp:
+                    break
+                each(lambda s, i: s.pipe([f"restore {door[i]}"]))
+            f0, h0, given, bad = s0["frame"], s0["hp"], [], 0
+            again = 0
+            root = each(lambda s, i: s.snap())
+            while s0["bhp"] > 0 and s0["frame"] - f0 < 3000:
+                got = each(lambda s, i: s.beam(root[i], s0, a.seed + s0["frame"] + 7 * bad + 1009 * i, a.horizon, a.commit, a.width + 2 * bad, a.tries, a.w,
+                                               a.min_hp, given=[given] if given else [])[0])
+                got = max((g for g in got if g), key=lambda t: t[0], default=None)
+                if not got or (got[2]["hp"] < s0["hp"] - a.loss and bad < a.redo):
+                    bad += 1
+                    if bad > 5:                              # nothing lives from here: the room again, a little later
+                        again += 1
+                        if again > 6:
+                            raise RuntimeError("stuck")
+                        each(lambda s, i: s.pipe([f"free {root[i]}", f"restore {door[i]}", f"run 0:{17 * again}"]))
+                        s0 = each(lambda s, i: s.run([(None, "", 1)]))[0]
+                        root, given, bad = each(lambda s, i: s.snap()), [], 0
+                    continue
+                bad = 0
+                _sc, steps, end = got
+                cut = len(steps) if end["bhp"] <= 0 else next((j for j, (_m, s) in enumerate(steps) if s["frame"] - s0["frame"] >= a.commit), len(steps) - 1) + 1
+
+                def play(s, i):
+                    s.pipe([f"restore {root[i]}"])
+                    for m, _s in steps[:cut]:
+                        q = s.run(m)
+                    s.pipe([f"free {root[i]}"])
+                    return q, s.snap()
+                q = each(play)
+                s0, root, given = q[0][0], [x[1] for x in q], [m for m, _s in steps[cut:]]
+            each(lambda s, i: s.pipe([f"free {root[i]}", f"free {door[i]}"]))
+            r.sync_movie()
+            r.save_sess()
+            print(f"  {n} f{f0}..{s0['frame']}: Lv {s0['lvl']:.0f} exp {s0['exp']:.0f} hp {h0:.0f} -> {s0['hp']:.0f} combo {s0['combo']:.0f} boost {s0['gauge'] / 300:.0f}%, {time.time() - t0:.0f} s", flush=True)
+            if s0["lvl"] >= a.level:
+                why = "the level"
+                break
+    finally:
+        close(S, hs)
     print(f"farm: {why}  " + r.status_line())
     r.close()
     return why
@@ -513,6 +549,7 @@ def main():
     ap.add_argument("--level", type=int, default=51)
     ap.add_argument("--near", type=float, default=92.0)
     a = ap.parse_args()
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit("beam: ended by a signal"))      # (tools/job stop: the extra sessions go too)
     r = DR.Run(a.run)
     r.attach()
     if a.boss == "foes":
