@@ -64,6 +64,37 @@ The two rows that end in a game exit: the scene kills level-1 Adol (or ends), an
 | 10 Escort Event | 10,276 .. 10,290 | 00 Christof escort mission; 01 Elena escort mission |
 | 11 Boss Test | 10,290 .. 46,486 | 00 * Dularn 1; 01 * Ellefale; 02 * Chester 1; 03 * Guilen; 04 * Gyalva; 05 * Istersiva; 06 * Ligaty; 07 * Gildias; 08 * Death Faleon; 09 * Z. Z. Schultiger; 10 * Zirduros; 11 * Chester 2; 12 * Dularn 2; 13 * Garland 2; 14 * Galbalan |
 
+## Long fights: every boss and monster room, every difficulty (2026-12-24)
+
+`tools/drive/longfight.py probe|gen|run|rm` (docstring): a boss row of the developers' menu (Ys VI: Boss Balance, Enemy Balance), then a seeded random player
+for 12,000 frames. Poked: the difficulty's dwords, Adol's HP every 30 frames (`*players0+d8`: the trace's pointer poke, `SCENARIOS.md`), a boss's HP to a lower
+stage at a third and two thirds and 1 near the end. `--spots` (from `probe`'s dumps): Adol put beside each fighter in turn, near to far, in the air; seeds 3, 4
+also leave one of Ligaty's harpies down. Monster rooms: the row's pending map change (`0x5c423c`, Ys VI `0x579934`) overwritten in the pick's frame.
+Probe first: boss objects and `players[0]` sit elsewhere from row to row. **736 fights, all hybrid = pure (standalone every third): state hash, D3D stream. No port error.**
+
+| game, round | fights | what | never entered after (Felghana, bytes) |
+|---|---|---|---|
+| Felghana, before | | filed plays | 322,869 |
+| 1 | 228 | 15 bosses × Very Easy .. Inferno × 2 seeds; maps 233..240 × 6 | 230,389 |
+| 2 | 134 | `--spots`: bosses × Normal, Nightmare, Inferno × 2; maps 233..240 and the test maps 10, 12, 13 with a weak and a strong Adol | 216,834 |
+| 3 | 64 | rows 0, 3..7, 13, 14 × Hard, Inferno × 4 more seeds | 216,161 |
+| Ys VI, 1 | 196 | 15 bosses × Normal, Hard, Nightmare, Catastrophe × 2; 11 Enemy Balance regions, maps 210..217 × 4 | (107 blocks new) |
+| Ys VI, 2 | 114 | `--spots`: bosses × Hard, Nightmare × 2; regions and maps again | (134 in all) |
+
+Without a boss HP stage (no one fighter to hold): Ys VI rows 0, 2, 5, 7. **Filed** (`long-*`): Felghana 5 bosses and 3 monster rooms (80 kB of the 107 kB),
+Ys VI 2 bosses and 3 rooms (98 of the 134 blocks).
+
+**Still waiting (Felghana), with what is known:**
+
+| where | bytes | waits for |
+|---|---|---|
+| `yxx_proj_update` | ~18 kB | behaviours 4, 6, 10..23, 36, 37 (ranges of its jump table `0x500aa8`): no fight spawned them. The C's constant spawns pass 0..3, 5, 8, 9, 26, 29..39, the motions' data (`.ASO` 37) 0, 2, 7, 8, 25..27; a spawner of 10..21 was not found |
+| `yscript_run` | 7.5 kB | commands no script of a fight has |
+| `yboss7_update` | 4.1 kB | not attributed |
+| `yen_ai81` | 3.9 kB | state 81 is on no map (`ysf-enemy-states.tsv`) |
+| `ypl_status_add` | 1.7 kB | a hit with status bits: none of these hits had them, or the armour of that Adol blocked them |
+| title, menus, shop, effects of later maps, motion VM | the rest | not fights |
+
 ## Speed
 
 - **Speed** (`leg-29`, alone on 1 of the farm's threads, headless, 24,257 frames): pure 1,330 frames a second (0.75 ms), hybrid 623 (1.6 ms). 63 % of the hybrid's time is the bench: `zero_dead` (`rh_scrub_gate`: the dead stack

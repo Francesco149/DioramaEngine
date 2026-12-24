@@ -44,6 +44,11 @@ Placement = `CAST_Mxxx` in a map's `.SCT`; AI = state `rec+0x64` of the kind rec
 | input_pad / pad_enum / stick, coreimg img16, movie mv_cf, `rs_fit` | a joystick, 16-bit colour, narrow text: not under rhost |
 | transition_draw 0x427510, cursor_draw 0x419ee0, actor_gauge_draw 0x43a220, hud_time 0x428800 | by pointer; hud_time = a timer on screen (time attack) |
 
+## After the long fights (2026-12-24)
+
+Bytes of ported functions' blocks no run entered: **322,869 before → 216,161** after 426 long fights (`docs/ysf-port/probes.md`); the eight filed `long-*` keep 80 kB
+of the 107 kB. The tables below are from before them: their boss and enemy rows overstate.
+
 ## Blocks inside the ported functions (2026-12-23, 51 filed plays)
 
 `tools/port/blocks.py` (its docstring: list, coverage run, map, top, show): 1,805 functions, 44,626 blocks. **346,263 of 1,139,164 bytes never entered by a filed play**, 95,057 of them

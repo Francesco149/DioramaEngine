@@ -213,6 +213,11 @@ a new Ys VI play stales its standalone record, and these are one-time. `open` 69
 | 10 Enemy Balance | 10,476 .. 10,616 | 00 Quatera Woods; 01 Mythos Path; 02 Canaan Plains First Half; 03 Canaan Plains Second Half; 04 Grana-Vallis; 05 Ruins of Lost Time; 06 Quatera Woods West; 07 Limewater Cave First Half; 08 Limewater Cave Second Half; 09 Romun Fleet; 10 Alma's Tomb |
 | 11 Boss Balance | 10,490 .. 46,686 | 00 Demi-Galba; 01 Zonplas; 02 Ud-Meiyu; 03 Flower; 04 Bee; 05 Slime Boss; 06 Orjugan; 07 Lanaluna; 08 Flower 2; 09 Slime Boss 2; 10 Bee 2; 11 Door; 12 Galba-Roa; 13 Ernst; 14 Napishtim |
 
+## Sixth part (2026-12-24): long fights — no port error
+
+`tools/drive/longfight.py --ed dx9`, 310 fights (`docs/ysf-port/probes.md`: what was poked): all hybrid = pure, standalone every third. 134 blocks no run had
+reached, 53 of them in one (`z217-d1-s1`, filed as `long-monsters-9010`); filed with it `long-orjugan`, `long-zonplas`, `long-monsters-9006`, `-9009`.
+
 ## Go on
 
 0. `perturb.py --open --run PLAY..` on plays that call the functions left (201 of them were called by none of the nine).
