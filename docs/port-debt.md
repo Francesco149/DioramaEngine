@@ -88,7 +88,7 @@ Triage (`docs/port-debt-triage.tsv`, hand-maintained, joined by tag + retail VA)
 | c | `diff-mul-range` | simplified | `0x440760` | src/gload.c:143 | a difficulty past 2 makes retail read the floats after the | difficulty past 2: the picker offers 0..2 and saves hold 0..2 (rhost reads retail's neighbours anyway) |
 | c | `ctor-unwind` | simplified | `0x43fac0` | src/gload.c:260 | retail's EH frame frees a window's slot if its constructor throws; the | a window's constructor throwing (none does) |
 | c | `bgm-missing` | stub | `0x43dfa0` | src/gload.c:339 | an unknown music throws RuntimeError in retail; the port | an unknown music id: never with the game's data |
-| c | `profile-legacy` | stub | `0x4f1100` | src/gpath.c:10 | the shell's special folder (SHGetSpecialFolderLocation, the fsetup.dll walk) | NT 4 / 5 and Win9x profile paths: the product needs NT 6+ |
+| c | `profile-legacy` | stub | `0x4f1100` | src/gpath.c:15 | the shell's special folder (SHGetSpecialFolderLocation, the fsetup.dll walk) | NT 4 / 5 and Win9x profile paths: the product needs NT 6+ |
 | c | `platform-glue` | stub | `0x4c1510` | src/gplatform.c:7 | the platform-present paths' glue (the stats object 0x4c1510, the achievements | steam_api.dll / Galaxy.dll present only: the product hides both (decision: not worth porting while hidden) |
 | c | `platform-galaxy-eh` | simplified | `0x408395` | src/gplatform.c:77 | Galaxy's two calls run in try blocks (the init's catch clears | Galaxy.dll present only: the product hides it (decision: not worth porting while hidden) |
 | c | `gscr-steam` | stub | `0x4c00d0` | src/gscr_env.c:18 | the achievements' unlock (0x4c00d0: Steam / Galaxy user stats) is not ported — the | the achievements' unlock: Steam / Galaxy flags only (hidden) |

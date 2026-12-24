@@ -1,10 +1,15 @@
 /* gpath.c — see gpath.h. */
 #include "gpath.h"
+#include "retail_data.h"
 #include <stdio.h>
 #include <string.h>
 
 static const uint8_t s_legacy;
-static const GUID s_roaming = { 0x4C5C32FF, 0xBB9D, 0x43B0, { 0xB5, 0xB4, 0x2D, 0x72, 0xE5, 0x4E, 0xAA, 0xA4 } };
+#ifdef DE_GAME_YSF   /* the exe's own (src/retail_data.h): no copy in our binaries */
+YSF_TABLE(0x5566c0, const GUID, s_roaming, ) = { 0x4C5C32FF, 0xBB9D, 0x43B0, { 0xB5, 0xB4, 0x2D, 0x72, 0xE5, 0x4E, 0xAA, 0xA4 } };
+#else
+RETAIL_STATIC(0x53a8cc, const GUID, s_roaming, ) = { 0x4C5C32FF, 0xBB9D, 0x43B0, { 0xB5, 0xB4, 0x2D, 0x72, 0xE5, 0x4E, 0xAA, 0xA4 } };
+#endif
 gpath_refs g_gpath = { &s_legacy, &s_roaming };
 
 /* PORT-DEBT(profile-legacy, stub, 0x4f1100): the shell's special folder (SHGetSpecialFolderLocation, the fsetup.dll walk)
