@@ -13,6 +13,7 @@ tests/scenarios/**/golden/
 
 # ─── User save data (scenario saves; never auto-commit) ───────────────────
 tests/scenarios/**/_saves/
+tests/scenarios-ysf/**/_saves/
 *.sav.gz
 
 # ─── Build outputs ────────────────────────────────────────────────────────
