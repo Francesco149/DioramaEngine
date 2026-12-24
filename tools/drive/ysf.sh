@@ -449,3 +449,21 @@ visit() {
     done
     [ -z "$3" ] || to $r $3 | tail -1
 }
+# ending R   from Galbalan's death (map 229) to the title: the scenes in 228, down the stair to Chester, home, every goodbye in the town, the town road
+#            (no way back: the harbour, the credits). Stops before the road with WAIT=1
+ending() {
+    local r=$1 n m
+    ./rd play $r ".*1500" --until "map == 228" | tail -1 | cut -c1-60; ROWS=2 adv $r
+    ./rd walk $r 0 5 --n 400 --off-ledge --until "pl_locked" | tail -1 | cut -c1-60; ROWS=2 adv $r
+    [ "$(mapof $r)" = 34 ] || { echo "ending: in map $(mapof $r)"; return 1; }
+    [ "$(./rd eval $r pl_locked | sed 's/.*= //;s/ .*//')" = 1 ] && ROWS=2 adv $r
+    bye $r && [ -z "$WAIT" ] && { to $r 36; ROWS=4 adv $r; }
+}
+# bye R      the goodbyes: everybody in the town's street, then the houses
+bye() {
+    local r=$1 n
+    for n in 6 8 13 11 12 15 7 10 9 3 5 4; do [ "$(mapof $r)" = 34 ] || return 1; tk $r $n | grep "text:\|wdlg" | cut -c1-90; done
+    for n in 30 31 32 28 20; do visit $r $n 34 | grep "text:\|--\|to:" | cut -c1-90; done
+    armory $r >/dev/null; ./rd play $r ".*20" >/dev/null; [ "$(mapof $r)" = 24 ] && visit $r 24 34 | grep "text:\|--" | cut -c1-90
+    [ "$(mapof $r)" = 34 ]
+}

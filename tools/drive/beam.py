@@ -100,7 +100,7 @@ class Galbalan:
         move = [([(P, "", n)], 5), ([(None, "", rng.choice((8, 16, 24)))], 2), ([(P, "X", 12), (P, "", rng.choice((4, 14, 24)))], 2), ([(P, "X", rng.choice((2, 4))), (P, "", 20)], 1),
                 ([(P, "X", 12), (P, "", rng.choice((2, 6, 12))), (P, "X", 12), (P, "", rng.choice((4, 16, 26)))], 2)]
         o = move if ground else air
-        fire = s["mp"] >= 300 and s["act"] == 0
+        fire = s["mp"] >= 300 and (s["act"] == 0 or s["act"] == 1 and s["step"] in (1, 4) and rng.random() < 0.4)
         if fire:
             o = o + [([("fb", "", 3), ("fb", "C", 3), (None, "", rng.choice((4, 10, 18)))], 7 if s["step"] == 1 else 3),
                      ([("fb", "X", 12), (None, "", rng.choice((2, 6, 12))), ("fb", "X", 12), (None, "", rng.choice((2, 6, 10, 14, 18))), ("fb", "C", 3), (None, "", 8)], (8 if abs(s["px"]) < 3 else 4) if s["s0"] == 9 else 1)]
