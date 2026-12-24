@@ -47,7 +47,7 @@ Remap: `config_dx9.exe`; `config.ini` keys `Assign{KEY_*}`. Mouse/pad tables exi
 - Keyboard only. Options worth setting early: dash auto (`AlwaysDashOK`) once Brocia Serum is used [A][G].
 - Deep falls cost time: F1 No-Fall where a leg says so [A] (changes state; keep it off in traces meant to exercise falls).
 
-## Handover (2026-12-24, after leg-38): where the next leg starts
+## Handover (2026-12-24, after leg-41): where the next leg starts
 Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs chain by `end:`; the side ones branch off a leg.
 | scenario | from | what / ends with |
 |---|---|---|
@@ -87,6 +87,9 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | **leg-36** | leg-35 | `S_5302` platforms → `S_5301` from above → `S_5300`: **Battle Saber** (worn), Lv 38; save **No.47** (`S_5303`): STR 220, gold 7752 |
 | **leg-37** | leg-36 | **Zirduros beaten** (Lv 40), `S_5304` (Elena, Bob, Andre: **Clock Tower Key**); save **No.48** (`S_5303`): HP 293, STR 226, gold 7752, Raval 93 |
 | **leg-38** | leg-37 | the Clock Tower `S_5400`..`S_5404`, `S_5501` (four statues), Lv 41; save **No.49** (`S_5502` "Castle - Keep", map 204): HP 299, gold 11252 |
+| **leg-39** | leg-38 | **Chester 2 beaten** (Lv 43), the lost Garland fight, **Brave Sword** (worn), warp; save **No.50** ("Castle - Entrance", map 40): HP 311, STR 250, DEF 229, gold 11252, Raval 128 |
+| leg-40 | leg-39 | dock `S_1005` (map 41), Dogi, sail; save **No.51** ("Genos Island", `S_6000`, map 209) |
+| **leg-41** | leg-40 | **Dularn 2 beaten** (Lv 44), back one room; save **No.52** ("Genos Island"): HP 316 |
 | ta-ligaty | fresh + clear flags | Time Attack Ligaty (Lv 26), beaten |
 | ta-bosses | fresh + clear flags | Time Attack Death Faleon, Gildias, Schultiger, Zirduros, Chester 2, Dularn 2, Garland, Galbalan (Nightmare too) |
 | title-difficulty | fresh + clear flags | New Game Cancel, Inferno, Return to Title, Easy |
@@ -96,10 +99,28 @@ Filed (`tests/scenarios-ysf/`, each `corpus --check --target farm` PASS). Legs c
 | focus-lost | leg-03 (shop's inputs) | three focus losses (title, field, shop): ysnd_pause 0x5144d0 |
 | quit-title-fps1 | quit-title's inputs | ShowFPS=1: 0x41d1b0 |
 
-**Next: leg-39** = Chester 2 from the `S_5502` monument (map 204; `ld R 48` = No.49, page 7 row 0; the next save is No.50,
-page 7 row 1). Walk west and north: exit 1 → map 206, the scene, `S_5599` (read `bosses.md`: Time Attack beat him with other
-gear), then the unwinnable Garland fight (HP stays 1) and town. Then Dularn 2, Garland, the island, Galbalan.
-**Before the first run: `DE_ED=ysf python3 tools/farm/farm.py build`** (a stale `rhost.exe` replays differently).
+**Next: leg-42** = the Dark Shrine up to its last monument (guide: "Dark Shrine", before Garland), one long leg: no
+monument on the way. `ld R 51` = No.52 (page 7 row 3; the next save is No.53, row 4). Then Garland = leg-43, Galbalan and
+the ending = leg-44 (play to the title; file what the game writes there). Garland 5000 HP, Galbalan 6000: not measured;
+Adol is Lv 44 (guide: 51), fight on the way up (a level = full heal). Before the first run: `DE_ED=ysf python3 tools/farm/farm.py build`.
+**Shrine layout [RD]:** 209 → 213 (`exit 0`) → 214 (`S_6100`, the hub). `rd go R exit 0` there (→ 224, the spiral stair) has
+no path: each side room 215..220 is entered by its "へ" exit and left by its "から" exit onto a new part of the hub: exit 2
+→ 215 → out at (26, 113) → exit 4 → 216 → exit 6 → 217 → exit 8 → 218 → exit 10 → 219 → exit 12 → 220 → out at (-15, 124),
+down the ramp at x 0 to exit 0 (only the first leg of this chain walked).
+**Room 1 (`S_6101`, map 215):** out is exit 0 (-24, y 20, 46); `rd go` has no path: terraces -4 → 4 → 8 → 12 → 16 → 20 north
+of the lower room, spiked rollers `roll_edge2` (move in x, `gom`; the second runs x 23.7..32.7 at y 6, period ~320 frames)
+on the way, then a double jump + glide west over the chasm at y 20 (chest Raval 750). Got to the y 4 terrace only. Run
+`c5`, checkpoint `r1b` (lower room cleared, Lv 45 by the level up, HP 322): `rd new X --from c5:r1b`. Walking past the
+M560 swarm with `rd go` costs ~300 HP; `rd fight R --radius 60 --min-hp 100` clears it in 3 min.
+
+**Bosses of leg-39 / 41 [RD]** (stretches of `bosshp`, `SETTLE=20 CHUNK=200..250`, loss 15..40 a stretch):
+- Chester 2 (`S_5599` = map 206, from 204 exit 1; actor kind 80, 3500 HP): sword only, ~240 a stretch, beaten at Lv 41 with
+  the Battle Saber in ~3300 frames. Then 208: walk off its south exit's side by `rd go R 0 -2` (holding U walks back out).
+  Garland there cannot be hurt; idle until HP 1.
+- After it: town, room 25 → 27 → 26 (the door to 26: `rd walk` stalls, `R*40` / `U*40`), Chester gives the Brave Sword;
+  camp Equip: column 6 of the weapon row. Dialog at the dock: `.*40 D*4 .*20 U*4 .*30 Z*6`.
+- Dularn 2 (map 213, walk to (0, 80); actor kind 82, 4000 HP): `1` (Ignis), shots from range, ~270 a stretch, ~6000 frames.
+  Actor state "off 08" = gone for a moment (wait); a search with "1 cells" = a hit that cannot be avoided: `dodge R 90 60`.
 
 **Climbing a shaft [RD leg-38].** `rd map R --side` draws every ledge and moving platform: look at it first. `gom R` =
 the live platforms (object addresses; x y z at +0x190; a platform's y = its floor, Adol stands at `py` = y + 1.075).

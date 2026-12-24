@@ -89,11 +89,13 @@ Story "loss": Garland at `S_5699` cannot be won [A][G].
 - Machine gun: rotate with him. Missiles: run; mines: keep away. Laser: stay behind.
 
 ## 12 Chester 2 `S_5599`
+- [RD leg-39] 3500 HP (Normal), map 206. Beaten at Lv 41, Battle Saber, by sword (`README.md` Handover).
 - Magic does no damage. Sword openings after charges and ring blasts. Terra active = damage block [J][G].
 - Big light sword (balls scatter: double jump out), ball volleys (jump), white charge = ring blast (back off), backflip +
   wide beam, teleport-dashes. Fail → farm Estarion `S_5501` [A].
 
 ## 13 Dularn 2 `S_6099`
+- [RD leg-41] 4000 HP, map 213. Beaten at Lv 43, Brave Sword worn, by Ignis shots.
 - As fight 1 with more swords; after shield drops, clones: hit the real one (odd attack out). Late: laser drones → keep
   double-jumping. Terra blocks nearly everything [G].
 
