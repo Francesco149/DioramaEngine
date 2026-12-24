@@ -42,6 +42,7 @@ Not done yet
 ------------
 - Steam / GOG Galaxy integration (achievements, leaderboards, cloud saves, Steam's language setting): the product hides
   steam_api.dll / Galaxy.dll from the game and runs the original's own no-Steam path. Saves are the local files only.
-- The port is verified play by play (the test corpus): the story up to and including Death Faleon, the menus, shops, time
-  attack. The rest of the story is ported but not yet played through; it may stop as above, or differ.
-- Tried live only under Wine so far, not on Windows.
+- The port is verified play by play (the test corpus): the story up to the last boss, the last boss and the ending as
+  single scenes, the menus, shops, time attack. What no play has reached may stop as above, or differ.
+- Tried on Windows 11 beside the original (2026-12-24: start, movies, first fight, saving, loading, full screen); long sessions only
+  under Wine so far, a gamepad not at all.

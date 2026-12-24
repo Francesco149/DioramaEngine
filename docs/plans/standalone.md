@@ -261,7 +261,11 @@ Tools: `DE_ED=ysf RHOST_TARGET=farm rhost.py standalone-survey PLAYS` → `$DIOR
   `profile-sjis-1252` `error-bgmdef` `error-bgmdef-sstp` (SSTP's send, so far unrun) `error-vorbisfile` `error-cmdline` `quit-title-sstp` `quit-title-reverb` `pad-play` `pad-play-ini` `screenshot`: standalone = pure on
   the first run, 20/20. No twin yet: the saves and records of a finished game (no play reaches the ending).
 - Quirk, retail's too: a boot error's message box under the mouse → `WM_SETCURSOR` with no device yet → a null read (0x4092f9); logged as an exception, the box stays, OK ends the game.
-- ☐ **Open:** a run on real Windows (real D3D9, DirectSound, codec: wine only so far); a real pad; the story after Death Faleon; Steam's side (PORT-DEBT platform-glue).
+- ☑ **On real Windows** (2026-12-24, Windows 11 26200, RTX 5060, `tools/standalone/winlive.py`: both exes, the same keys, pictures of the screen side by side): logo movie (Microsoft's MPEG-1 decoder: `xvid.ax` answers
+  80040111), title, difficulty, the first scene, fight and dialogues, options, leg-43's save loaded, saved over No.01, second start loading it, minimise / restore in the movie, 1920x1080 full screen → window → full screen,
+  close button: the same in both, exit code 0, the ini written the same; sound runs (mixer peak alike). Private memory +30 MB over the original (the host), handles −3. Ys VI's product: start, movie, title.
+  **Found and fixed:** no manifest = Windows redirects writes into a protected game folder to VirtualStore; the originals carry `asInvoker`, now ours too (`tools/standalone/product.manifest`).
+- ☐ **Open:** a real pad; hours on real Windows; Steam's side (PORT-DEBT platform-glue).
 - The CRT's rows run under shadow too (`pb shadow crt`): 149 of 169; not the locks, threads, exits, the control word, `HeapCreate` (the next heap's handle): `crtmap.py` `ONCE`.
 - Traps: `job ls` shows few lines: keep the id; the hook glue gives the caller's x87 state back — a port that sets the control word needs it stored in `f->in.fpu` (`rep_msvccrt` does);
   Felghana's `__xi` table is in another order than Ys VI's (pair by bytes, never by position); DSOUND is imported by ordinal: `init` lines read the slots 0x551020 / 0x55101c.
