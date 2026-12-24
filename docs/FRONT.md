@@ -14,15 +14,15 @@ become the corpus the hybrid (and later the standalone) is gated on.
   166/166 PASS on the farm, proof PROVEN (2026-12-24, `tools/ci/standalone_gate.json`; `tools/rhost/ys6_win.ini` settings). Coverage 88.78 % of game bytes (`STATUS.md`). The farm (ampere, wine) gives
   the box's hashes (`findings/headless-devices.md` §5): box = real-device samples and new recordings only.
 - **Felghana** (`plans/felghana.md`): F0, F1, F3–F5 done: 2021 / 2103 game functions, 98.45 % of bytes (`port-ledger-ysf.md`); hybrid = pure on all
-  115 plays, standalone too, its product in the nightly since 2026-12-24 (113/113, PROVEN); every row of the developers' menus too (118 + 139 scenes, the ending: `tools/drive/evmenu.py`). Story at leg-43 (boss 14 of 15, before Galbalan). Porting notes: `plans/ysf-porting.md` §7.
+  122 plays, standalone too, its product in the nightly since 2026-12-24 (113/113, PROVEN); every row of the developers' menus too (118 + 139 scenes, the ending: `tools/drive/evmenu.py`). Story at leg-43 (boss 14 of 15, before Galbalan). Porting notes: `plans/ysf-porting.md` §7.
 **Release gate** (Ys VI): `tools/ci/standalone_gate.json` goes stale with every merge touching `src/`, `tools/rhost/`, `tests/scenarios/`: record it once a day,
 just before the nightly is due (> 24 h; `rhost.py corpus --check --standalone`, ~10 min at `-j 8`), commit it alone.
 
 ## Open: Felghana
 1. Release: `diorama-standalone-felghana.exe` ships with the nightly when both records are fresh (record both on the day, `plans/standalone.md`). Tried on real Windows 2026-12-24 (`winlive.py`: = the original). Open: a real pad.
 2. ★ Story after leg-43 to the ending (`game-ysf/README.md` §Handover).
-3. Unproven: 221,023 function bytes no filed play enters, 135,888 of them not compared by altered calls either (`game-ysf/unrun.md`: each group with its reason). Next: the text filter (`TextFilter_Dictionary`: `_mbstok`'s
-   saved pointer, one dword off in state), the wide event pictures, Galbalan's update (3.8 KB) and attacks of bosses 3, 4, 5; is `xx_ribbon_update` really never spawned?
+3. Unproven: 210,484 function bytes no filed play enters, 127,005 of them not compared by altered calls either (`game-ysf/unrun.md`: each group with its reason; most cannot be reached). Next: `yxx_pic_draw` (2.2 KB), `yscript_start`, `mot_step`,
+   `ym_book_fill` (a save with the book's entries), boss 3's effect 86 made again, boss 5's blast killing Adol.
 4. After every merge: the hybrid of all ported functions on **all** filed scenarios (a new leg finds what older ones cannot: quirk 92).
 
 ## Open: Ys VI, ranked
