@@ -14,6 +14,8 @@ CC=${RHOST_CC:-i686-w64-mingw32-gcc}
 LDF=(-mwindows -Wl,--image-base,0x100000 -Wl,--large-address-aware -Wl,--disable-dynamicbase -static-libgcc)
 # -frounding-math: gcc folds no inexact constant operation (retail runs them at 24-bit precision; docs/findings/constant-folding.md).
 # It still folds what is exact in 64 bits: tools/ci/x87_fold_check.py finds those.
+# the products' resource: the originals' manifest level (tools/standalone/product.manifest)
+product_rc() { i686-w64-mingw32-windres -I "$ROOT/tools/standalone" -o "$1" "$ROOT/tools/standalone/product.rc"; }
 PORT_FLAGS=(-std=gnu11 -O2 -march=i686 -mfpmath=387 -frounding-math -DDIORAMA_RHOST)
 mkdir -p "$B"
 # d3dx9_43.dll is DELAY-loaded: a static import maps it before main() can reserve rhost's fixed ranges,
@@ -61,8 +63,9 @@ if [ "$ED" = ysf ]; then   # Felghana: the core + tools/rhost/ysf/hooks.c + the 
     printf '%s\n' "${HOST_SRC[@]}" rh_product | xargs -P "$J" -I{} bash -c 'o=$1/host_$(echo "$2" | tr / _).o; shift 2; "$@" -c -o "$o" "'"$H"'/{}.c"' _ "$P" {} \
         $CC "${HFLAGS[@]}" -DRH_PRODUCT
     $CC -c -o "$P/sa_spec.o" "$P/sa_spec.c"
+    product_rc "$P/res.o"
     X=$B/diorama-standalone-felghana.exe
-    $CC "${LDF[@]}" -Wl,--gc-sections -o "$X" "$P/host_rhost.o" $(ls "$P"/host_*.o | grep -v '/host_rhost.o') "$P/sa_spec.o" \
+    $CC "${LDF[@]}" -Wl,--gc-sections -o "$X" "$P/host_rhost.o" $(ls "$P"/host_*.o | grep -v '/host_rhost.o') "$P/sa_spec.o" "$P/res.o" \
         $(ls "$B"/o/port_*.o) "$B/o/rva.o" "$DLIB" "$DLIB9" -luser32 -lgdi32 -lwinmm -lole32 -luuid -lshell32 -lws2_32
     HOLE=$(i686-w64-mingw32-nm "$X" | awk '$3=="_g_retail_hole"{print $1}')
     if (( 0x$HOLE > 0x400000 )); then echo "$X: .text/.data reach past 0x400000 (hole at 0x$HOLE): retail cannot map" >&2; exit 1; fi
@@ -101,7 +104,8 @@ printf '%s\n' "${HOST_SRC[@]}" rh_product | xargs -P "$(nproc)" -I{} \
     $CC "${HFLAGS[@]}" -DRH_PRODUCT -c -o "$B/product/{}.o" "$H/{}.c"
 PROD_OBJS=(); for f in "${HOST_SRC[@]}" rh_product; do PROD_OBJS+=("$B/product/$f.o"); done
 $CC -c -o "$B/product/sa_spec.o" "$B/sa_spec.c"
-$CC "${LDF[@]}" -o "$B/diorama-standalone.exe" "${PROD_OBJS[@]}" "$B/product/sa_spec.o" "${PORT_OBJS[@]}" "$DLIB" "$DLIB9" "${LIBS[@]}"
+product_rc "$B/product/res.o"
+$CC "${LDF[@]}" -o "$B/diorama-standalone.exe" "${PROD_OBJS[@]}" "$B/product/sa_spec.o" "$B/product/res.o" "${PORT_OBJS[@]}" "$DLIB" "$DLIB9" "${LIBS[@]}"
 for x in rhost.exe diorama-standalone.exe; do   # the retail hole: everything before .bss must end below 0x400000
     HOLE=$(i686-w64-mingw32-nm "$B/$x" | awk '$3=="_g_retail_hole"{print $1}')
     if (( 0x$HOLE > 0x400000 )); then echo "$x: .text/.data reach past 0x400000 (hole at 0x$HOLE): retail cannot map" >&2; exit 1; fi
