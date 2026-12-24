@@ -92,6 +92,12 @@
 4b3e40	20a218e0:1@004b3fdc a0>3 	host	Felghana: 0x20a218e0 is a free 0x1c0 block at the call: the byte is the low one of the link of rh_heap.c's free list (0x20a21aa0 made 0x20a21a03), the next block comes misaligned over a live one
 471bb0	:4@00471c(?:ea|f0) \S+>ffffffff	value-range	Felghana: the vector to the player (+0x6f0 / +0x6f8, a difference of two places) made a NaN: its length and the tests on it are unordered
 47bc80	005c5648:4@0047c45e \S+>(?!0 |1 |2 )[0-9a-f]+ 	retail-ub	Felghana: the difficulty (0..2) past its table 0x55a220
-466f40	005c5648:4@004(?:67640|6871e) \S+>(?!0 |1 |2 )[0-9a-f]+ 	retail-ub	Felghana: the difficulty (0..2) past its tables 0x55c1e0 / 0x55c20c
+466f40	005c5648:4@\S+ \S+>(?!0 |1 |2 )[0-9a-f]+ 	retail-ub	Felghana: the difficulty (0..2) past its tables 0x55c1e0 .. 0x55c20c
 4c3f80	:4@004c47bd \S+>fffffffe 	value-range	Felghana: the picked item -2 (written: -1 none, else a row): the list is read before its start
 52af00	00605b30:4@\S+ \S+>(?![0-4] )[0-9a-f]+ 	retail-ub	Felghana: the light count (0..4; Ys VI 0x5e6298) past the shader tables; the call through what lies there also changes a host table: last-boss dies 8,000 frames later at _f_Release + 1
+44ddc0	:4@0044d(?:ef[05b]|f0[17]) \S+>ffffffff	value-range	Felghana: the vector to the player (+0x6f0 / +0x6f8) made a NaN, as in 0x471bb0
+435e80	005c5698:4@\S+ \S+>ffff	retail-ub	Felghana: the blows of a combo by level (0..3; only capped above): the table read before its start
+435e80	005c5cac:4@\S+ \S+>(?!0 |1 |2 )[0-9a-f]+ 	retail-ub	Felghana: the bracelet's charge level (0..2) past its table of limits
+4d2ac0	(?:00590984:4@004d2aec|58ff[0-9a-f]+:4@004d2af1) \S+>(?![1-5] )[0-9a-f]+ 	retail-ub	Felghana: the shop window's state 0 or past 5 (written: 1..5): its rectangle is what lay on retail's stack
+4dee10	:1@004dee30 \S+>5c 	retail-ub	Felghana: a text that ends in a lone backslash: retail reads on past its copy, its dead stack
+406180	0057ef6[4-9a-f]:1@	retail-ub	Felghana: the name ends in half a two-byte character: the ini reader (0x50bec5) steps over its end, on into its dead stack
