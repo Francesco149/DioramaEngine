@@ -764,10 +764,11 @@ class Vars:
 class Movie:
     """every key level since boot: ops (frame, "m", mask) = from frame on, exactly mask's keys are held; + the start
     save as a trace "savefile" ref: "@fresh", "@scenario:NAME" (the profile NAME ends with), or a local path (a
-    FALCOM\\ys6_win tree); + ini overrides the start scenario carried"""
+    FALCOM\\ys6_win tree); + ini overrides and pokes ({"frame", "poke"}: the event menu's switch) the start scenario carried"""
 
-    def __init__(self, ref="@fresh", ops=None, frame=0, ini=None, patch=None):
+    def __init__(self, ref="@fresh", ops=None, frame=0, ini=None, patch=None, pokes=None):
         self.ref, self.ops, self.frame, self.ini = ref or "@fresh", ops or [], frame, ini or {}
+        self.pokes = pokes or []   # [(frame, "VA=V")]: all of the start scenario's, never cut (a session applies each at its frame)
         self.patch = patch or {}   # {"ys6_NN.nacci": {field: value}}: the start save's fields rewritten (rhost save_patch)
 
     def save_dir(self):
@@ -785,7 +786,7 @@ class Movie:
         for o in filter(None, kv.get("ops", "").split(",")):
             f, v = o[1:].split(":")
             ops.append((int(f), "m", int(v, 16)))
-        return Movie(like.ref, ops, int(kv["frame"]), like.ini, like.patch)
+        return Movie(like.ref, ops, int(kv["frame"]), like.ini, like.patch, like.pokes)
 
     @staticmethod
     def load(path):
@@ -803,6 +804,8 @@ class Movie:
                 mv.ini = d["ini"]
             elif "save_patch" in d:
                 mv.patch = d["save_patch"]
+            elif "frame" in d and "poke" in d:
+                mv.pokes.append((int(d["frame"]), d["poke"]))
             elif "frame" in d and "keys" in d:
                 m = keys_mask(d["keys"])
                 if not mv.ops or mv.ops[-1][2] != m:
@@ -824,6 +827,8 @@ class Movie:
             if self.patch:
                 f.write(json.dumps({"save_patch": self.patch}) + "\n")
             f.write(f"# rhost trace (rd movie{': ' + comment if comment else ''}): DIK levels per Present, from boot\n")
+            for fr, v in self.pokes:
+                f.write(json.dumps({"frame": fr, "poke": v}) + "\n")
             for fr, k, v in self.ops:
                 if fr > self.frame:
                     break
@@ -833,7 +838,7 @@ class Movie:
         os.replace(path + ".tmp", path)
 
     def truncated(self, frame):
-        return Movie(self.ref, [o for o in self.ops if o[0] <= frame], min(frame, self.frame), self.ini, self.patch)
+        return Movie(self.ref, [o for o in self.ops if o[0] <= frame], min(frame, self.frame), self.ini, self.patch, self.pokes)
 
     @staticmethod
     def levels(ops, upto):
@@ -2354,7 +2359,7 @@ def resolve_start(src):
         return (mv.truncated(fr) if fr is not None else mv), None, None
     tr = os.path.join(RH.SCEN, name, "trace.jsonl")
     if os.path.exists(tr):
-        return Movie(scenario_ref(name), [], 0, RH.trace_header(tr)["ini"], RH.trace_header(tr)["save_patch"]), tr, fr
+        return Movie(scenario_ref(name), [], 0, RH.trace_header(tr)["ini"], RH.trace_header(tr)["save_patch"], Movie.load(tr).pokes), tr, fr
     raise SystemExit(f"--from {src!r}: no such run or scenario")
 
 
@@ -2386,6 +2391,10 @@ def cmd_new(a):
     r.movie = mv
     t0 = time.time()
     if trace:
+        lost = sorted({k for l in open(trace) if l.startswith("{") for k in ("pad", "mouse", "blur", "post", "fps") if k in json.loads(l)})
+        if lost:   # the movie holds keys and pokes only: a session rebuilt from it, and a filed copy, would play something else
+            r.meta["lost"] = lost
+            print(f"[note: {a.src} has {', '.join(lost)} events the movie does not carry: this run cannot be filed]")
         h = spawn_live(a.run + "-new", mv, r.host, r.sha, src_trace=trace, limit=limit)
         try:
             r.live = Live(h["port"])
@@ -3921,7 +3930,7 @@ def cmd_undo(a):
     tail = os.path.join(r.dir, u["tail"]) if u.get("tail") else None
     movie = Movie.load(tail) if tail and os.path.exists(tail) else None
     if movie:
-        movie.ref, movie.ini, movie.patch = r.movie.ref, r.movie.ini, r.movie.patch
+        movie.ref, movie.ini, movie.patch, movie.pokes = r.movie.ref, r.movie.ini, r.movie.patch, r.movie.pokes
     if u["frame"] > r.movie.frame and not movie:
         raise SystemExit(f"the undo copy of the movie is gone ({u.get('tail')}): cannot return to f{u['frame']}")
     r.attach(cached_only=True)
@@ -4801,6 +4810,8 @@ def cmd_file(a):
     r = Run(a.run, lock=False)
     if r.meta.get("poked"):
         raise SystemExit("this run was POKED: its movie does not reproduce its state — not filed")
+    if r.meta.get("lost"):
+        raise SystemExit(f"the start scenario's {', '.join(r.meta['lost'])} events are not in this run's movie — not filed")
     if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9._-]*", a.name) or a.name == "_saves":
         raise SystemExit(f"bad scenario name {a.name!r}")
     d = os.path.join(RH.SCEN, a.name)
