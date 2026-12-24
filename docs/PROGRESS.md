@@ -3,6 +3,16 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-12-24 — Felghana: Garland, the long fights, real Windows
+- Story: legs 39..43 (Chester 2, Dularn, the Dark Shrine, Garland = boss 14 of 15; save No.54, Lv 48). Galbalan in work (run `g2`, then `g4`: `game-ysf/README.md` §Handover).
+- 736 long fights (`tools/drive/longfight.py`: every boss and monster room of both games, every difficulty): no port error; then bosses held near defeat, a sky room, a whole Boss Rush with Berhardt
+  (`tools/drive/bossrush.py`): eight plays filed, hybrid = standalone = pure.
+- The product on Windows 11 beside the original (`tools/standalone/winlive.py`; `plans/standalone.md` "On real Windows"): the same. Fixed: no manifest = writes redirected to VirtualStore; both products
+  now carry the originals' `asInvoker` (f378991).
+- Release check: the record was refused twice. (1) It wanted `complete=1`: seven plays end by retail's own exit (585690d). (2) NOT PROVEN: FOLDERID_SavedGames, 16 bytes, stood in both products since 473027d
+  (f3babb1: read from the exe). A rehearsal with `--no-record` shows neither.
+- 09:50: the machine (maximus) ran out of memory through other projects' jobs; the session and the player were killed, nothing lost (a run is its movie: `g2` replayed to the same state).
+
 ## 2026-12-23 — `tools/rhost/README.md` split
 - By task: `README.md` (use), `SCENARIOS.md`, `HOOKS.md`, `INTERNALS.md`; the per-function table → `docs/findings/rhost-hook-evidence.md`. The dated
   results that stood between them, as written then (2026-10-14/15; the standalone failed at once on 2026-11-28, `0x4fc75b`, and passed 24/24
