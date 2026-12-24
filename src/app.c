@@ -62,7 +62,7 @@ static int32_t window_create(void)
     wc.hInstance = g_hinst;
     wc.hIcon = LoadImageA(g_hinst, MAKEINTRESOURCEA(0x65), IMAGE_ICON, 0, 0, 0);
     wc.hCursor = LoadImageA(g_hinst, MAKEINTRESOURCEA(0x7F00), IMAGE_CURSOR, 0, 0, 0);
-    wc.hbrBackground = GetStockObject(BLACK_BRUSH);
+    wc.hbrBackground = GetStockObject(NULL_BRUSH);
     wc.lpszClassName = "Falcom";
     wc.hIconSm = LoadImageA(g_hinst, MAKEINTRESOURCEA(0x65), IMAGE_ICON, 16, 16, 0);
     if (!RegisterClassExA(&wc)) return (int32_t)0x80004005;

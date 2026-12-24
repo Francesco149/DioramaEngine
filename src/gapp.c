@@ -75,7 +75,7 @@ int32_t engine_ini(cini *f)
     return C->get_windowed(f, "Windowed", g_gapp.windowed);
 }
 
-/* FUN_00408f40 / YSF_00405df0: the class (CS 0, the procedure, icon / cursor / small icon, BLACK_BRUSH, "Falcom"; failed: E_FAIL); windowed:
+/* FUN_00408f40 / YSF_00405df0: the class (CS 0, the procedure, icon / cursor / small icon, stock object 5 = NULL_BRUSH, "Falcom"; failed: E_FAIL); windowed:
  * the ini's position (default CW_USEDEFAULT) and backbuffer size (default 640 × 480) — WS_CAPTION | WS_SYSMENU |
  * WS_MINIMIZEBOX, or WS_POPUP at 0, 0 when the desktop fits in it (signed) — adjusted, visible; fullscreen: a visible popup the
  * active window's screen size, the cursor hidden. No window: E_FAIL. The client filled black (a solid brush) */
@@ -90,7 +90,7 @@ int32_t app_window(cini *f)
     wc.hInstance = hi;
     wc.hIcon = (HICON)C->w_image(hi, MAKEINTRESOURCEA(0x65), IMAGE_ICON, 0, 0, 0);
     wc.hCursor = (HCURSOR)C->w_image(hi, MAKEINTRESOURCEA(0x7f00), IMAGE_CURSOR, 0, 0, 0);
-    wc.hbrBackground = (HBRUSH)C->w_stock(BLACK_BRUSH);
+    wc.hbrBackground = (HBRUSH)C->w_stock(NULL_BRUSH);   /* 5: an erase paints nothing (BLACK_BRUSH here until 2026-12-24: a window capture came out black) */
     wc.lpszClassName = "Falcom";
     wc.hIconSm = (HICON)C->w_image(hi, MAKEINTRESOURCEA(0x65), IMAGE_ICON, 16, 16, 0);
     if (!C->w_register(&wc)) return (int32_t)0x80004005;

@@ -38,7 +38,7 @@ typedef struct gapp_calls {
     /* 0x408f40 (cdecl; sub esp 68h, 4 pushes; the imports by register) */
     HANDLE (WINAPI *w_image)(HINSTANCE i, LPCSTR n, UINT t, int cx, int cy, UINT f);   /* 0x408f82 0x408f99 0x408fc6 →
                                            * [0x52b364] LoadImageA (icon 0x65, cursor 0x7F00, small icon 16 × 16) */
-    HGDIOBJ (WINAPI *w_stock)(int i);                     /* 0x408fa1 → [0x52b060] GetStockObject (BLACK_BRUSH) */
+    HGDIOBJ (WINAPI *w_stock)(int i);                     /* 0x408fa1 → [0x52b060] GetStockObject (5, NULL_BRUSH) */
     ATOM (WINAPI *w_register)(const WNDCLASSEXA *c);      /* 0x408fd1 → [0x52b38c] RegisterClassExA */
     HWND (WINAPI *w_active)(void);                        /* 0x408ff2 → [0x52b388] GetActiveWindow */
     HDC (WINAPI *w_dc)(HWND h);                           /* 0x408ffb / 0x409197 → [0x52b384] GetDC */
