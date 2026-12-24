@@ -42,6 +42,7 @@ just before the nightly is due (> 24 h; `rhost.py corpus --check --standalone`, 
 
 ## Unclear, check
 - PrintWindow on our window during a movie = black, and black on the screen until the movie ends; the original's is not (`tools/standalone/README.md`; Felghana; which capture programs see it: unknown).
+  Read 2026-12-24: the movie = a texture + Present in both (`src/gmovie.c`), nothing of ours differs. Next test: ours under the original's file name (Windows' shims and the drivers' profiles go by it; it ran as `<sha>.exe`).
 - rhost flake 2026-11-28 "sound pool reservation failed" (apphelp.dll mapped inside the pool): no recorded fix.
 
 ## Decisions in force
