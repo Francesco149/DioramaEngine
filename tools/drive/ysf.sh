@@ -419,3 +419,23 @@ up() {
         --apply-best --actions "${a[@]}" ".*30" ".*60" 2>&1 | grep -E "found:|PENDING|bad expression|WARN|rror" | cut -c1-110
     ./rd eval $r map px py pz hp mp | sed 's/ *(0x.*//;s/.*= //' | tr '\n' ' '; echo " <- map px py pz hp mp"
 }
+# lev R N LEVEL    the Dark Shrine's level farm: map 214's two M850 (Lv 48) by its stair to 224, N rounds of kill both (kl1, no damage) → 224 →
+#                  back (they stand again; the combo outlives the doors: x 2 EXP), until LEVEL. A kill's EXP halves per level above theirs
+lev() {
+    local r=$1 n=$2 want=$3 i k m p l=0
+    for ((i = 0; i < n; i++)); do
+        [ "$(mapof $r)" = 224 ] && FIGHT=0 to $r 214 >/dev/null
+        [ "$(mapof $r)" = 214 ] || { echo "lev: in map $(mapof $r)"; return 1; }
+        m=$(./rd eval $r hp | sed 's/.*= //;s/ .*//')
+        ./rd play $r "1*2 .*4" >/dev/null
+        ((l)) || way $r 214 0 ${LEVZ:-96} $m 25 >/dev/null
+        for k in 1 2 3 4 5 6; do
+            p=$(./rd map $r actors | awk '$3 == 171 && /M850/ { for (j = 1; j <= NF; j++) if ($j ~ /\)$/) { if ($(j + 1) > 0) print $2; break } }' | head -1)
+            [ -n "$p" ] || break
+            LOSS=$((k > 3 ? 60 : 0)) SETTLE=0 kl1 $r 0x$p 60 | tail -1
+        done
+        ./rd eval $r level exp hp "u32(0x5c5d0c)" frame | sed 's/ *(0x.*//;s/.*= //' | tr '\n' ' '; echo "<- $i $(date +%T) level exp hp combo frame"
+        [ "$(./rd eval $r "level >= $want" | sed 's/.*= //;s/ .*//')" = 1 ] && break
+        FIGHT=0 to $r 224 | tail -1
+    done
+}
