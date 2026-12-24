@@ -16,23 +16,23 @@ become the corpus the hybrid (and later the standalone) is gated on.
 
 **State 2026-12-24** (narrative: `PROGRESS.md`; counts: `STATUS.md`).
 - **Ys VI:** campaign played to the ending by agents (legs 1–19). Standalone ready, the product runs live; `corpus --check --standalone`
-  166/166 PASS on the farm, proof PROVEN (2026-12-24, `tools/ci/standalone_gate.json`; `tools/rhost/ys6_win.ini` settings). Coverage 88.78 % of game bytes (`STATUS.md`). The farm (ampere, wine) gives
+  166/166 PASS on the farm (172 plays since), proof PROVEN (2026-12-24, `tools/ci/standalone_gate.json`; `tools/rhost/ys6_win.ini` settings). Coverage 88.78 % of game bytes (`STATUS.md`). The farm (ampere, wine) gives
   the box's hashes (`findings/headless-devices.md` §5): box = real-device samples and new recordings only.
 - **Felghana** (`plans/felghana.md`): F0, F1, F3–F5 done: 2021 / 2103 game functions, 98.45 % of bytes (`port-ledger-ysf.md`); hybrid = pure on all
-  122 plays, standalone too, its product in the nightly since 2026-12-24 (113/113, PROVEN); every row of the developers' menus too (118 + 139 scenes, the ending: `tools/drive/evmenu.py`). Story at leg-43 (boss 14 of 15, before Galbalan). Porting notes: `plans/ysf-porting.md` §7.
+  124 plays, standalone too, its product in the nightly since 2026-12-24 (113/113, PROVEN); every row of the developers' menus too (118 + 139 scenes, the ending: `tools/drive/evmenu.py`). Story at leg-44 (Lv 51, before Galbalan = boss 15 of 15; `tools/drive/beam.py`). Porting notes: `plans/ysf-porting.md` §7.
 **Release gate** (Ys VI): `tools/ci/standalone_gate.json` goes stale with every merge touching `src/`, `tools/rhost/`, `tests/scenarios/`: record it once a day,
 just before the nightly is due (> 24 h; `rhost.py corpus --check --standalone`, ~10 min at `-j 8`), commit it alone.
 
 ## Open: Felghana
 1. Release: `diorama-standalone-felghana.exe` ships with the nightly when both records are fresh (record both on the day, `plans/standalone.md`). Tried on real Windows 2026-12-24 (`winlive.py`: = the original). Open: a real pad.
-2. ★ Story after leg-43 to the ending (`game-ysf/README.md` §Handover).
-3. Unproven: 210,484 function bytes no filed play enters, 127,005 of them not compared by altered calls either (`game-ysf/unrun.md`: each group with its reason; most cannot be reached). Next: `yxx_pic_draw` (2.2 KB), `yscript_start`, `mot_step`,
+2. ★ Story after leg-44 to the ending (`game-ysf/README.md` §Handover).
+3. Unproven: 210,484 function bytes no filed play enters, 127,005 of them not compared by altered calls either (`game-ysf/unrun.md`: each group with its reason; most cannot be reached). Next: `yxx_pic_draw`'s `v_10*` (the mayor's study after Galbalan: the ending's leg enters it),
    `ym_book_fill` (a save with the book's entries), boss 3's effect 86 made again, boss 5's blast killing Adol.
 4. After every merge: the hybrid of all ported functions on **all** filed scenarios (a new leg finds what older ones cannot: quirk 92).
 
 ## Open: Ys VI, ranked
-1. Basic blocks (`rhost/blocks.py`, `findings/unrun-blocks.md`): 4,506 of 31,380 never run, 1,254 compared by altered calls, 607 read, **693 open** (9 KB);
-   `perturb.py --open` on more plays; `nightmare-leg-17a` died in `rs_flush`. Never-run functions: 114 (14.1 KB), none open
+1. Basic blocks (`rhost/blocks.py`, `findings/unrun-blocks.md`): **223 open** (3.2 KB; 693 on 2026-12-23), the rest run, compared or with its reason; left: `rs_mesh_material`, `0x4de6e0`, the font's `&lt;` markup,
+   the bosses' textures after a reset, `rs_flush`, `script_run`; three aspect-ratio branches; why `tmp-p1-w-title-modes` ends in another state under block coverage. Never-run functions: 114 (14.1 KB), none open
    (`findings/unreached.md`; `tools/formats/reach.py --check`).
 2. Box flakes, cause unknown: two on 2026-11-29 under load (standalone menus-wide state; hybrid leg-06-quatera d3d, perhaps since fixed); box RAM clean since
    2026-11-30. A d3d flake keeps nothing: next tool step = per-call hashes against a reference stream. Also a loss while fullscreen: Windows and wine give

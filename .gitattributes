@@ -3,3 +3,6 @@ docs/STATUS.md merge=ours
 docs/port-ledger.md merge=ours
 docs/port-ledger-ysf.md merge=ours
 docs/port-debt.md merge=ours
+# lists that several worktrees append to: both sides stay (order does not matter)
+site/plays.tsv merge=union
+site/quirks.tsv merge=union
