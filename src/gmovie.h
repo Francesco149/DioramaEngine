@@ -128,7 +128,7 @@ typedef struct gmovie_calls {            /* one per retail call site (rhost: ret
     ULONG (*dll_unk_release)(void *u);    /* 0x426757 → [vt+8] the class object (depth 0x28) */
     /* 0x426770 the open (thiscall, retn 8) */
     HRESULT (WINAPI *op_cci_mms)(REFCLSID c, LPUNKNOWN o, DWORD ctx, REFIID i, LPVOID *out);   /* 0x4267d7 → [0x52b46c]
-                                           * CoCreateInstance (CLSID_AMMultiMediaStream, NULL, CLSCTX_ALL 3; depth 0x35c) */
+                                           * CoCreateInstance (CLSID_AMMultiMediaStream, NULL, CLSCTX_INPROC 3; depth 0x35c) */
     HRESULT (*op_graph)(void *mms, void **g);        /* 0x426801 → [vt+0x34] GetFilterGraph (depth 0x350) */
     HRESULT (WINAPI *op_cci_graph)(REFCLSID c, LPUNKNOWN o, DWORD ctx, REFIID i, LPVOID *out);   /* 0x42681b → [0x52b46c]
                                            * CoCreateInstance (CLSID_FilterGraph, IID_IGraphBuilder; depth 0x35c) */

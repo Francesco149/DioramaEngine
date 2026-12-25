@@ -540,12 +540,12 @@ HRESULT mv_open(gmovie *m, const char *name, int32_t unused)
     const gmovie_refs *g = &g_gmovie;
     mv_release(m);                                                                        /* 0x4267b4 */
     void *mms = NULL;
-    HRESULT hr = c->op_cci_mms(g->clsid_mms, NULL, CLSCTX_ALL, g->iid_mms, &mms);
+    HRESULT hr = c->op_cci_mms(g->clsid_mms, NULL, CLSCTX_INPROC, g->iid_mms, &mms);
     if (hr < 0) return hr;
     m->mms = mms;
     void *unk = NULL, *graph = NULL, *src;
     c->op_graph(mms, &graph);
-    if (graph == NULL) c->op_cci_graph(g->clsid_graph, NULL, CLSCTX_ALL, g->iid_graph, &graph);
+    if (graph == NULL) c->op_cci_graph(g->clsid_graph, NULL, CLSCTX_INPROC, g->iid_graph, &graph);
     unk = NULL;                           /* (its Release when non-zero, 0x42682b, is unreachable) */
     if (mv_dll_object("release\\xvid.ax", g->clsid_xvid, &unk) >= 0) {                  /* 0x426840 */
         void *flt;
