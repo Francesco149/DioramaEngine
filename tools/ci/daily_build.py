@@ -15,6 +15,9 @@ What goes out: Ys VI always (its gate is the one above); Ys: The Oath in Felghan
 (standalone_ready --ed ysf; nightly.yml's tools/ci/nightly_felghana.sh decides again there). It never makes a build due nor holds one up;
 the log says which of the two.
 
+The age rule is only for the hook's automatic runs. A session with something worth shipping and fresh records releases at once with --force
+(owner 2026-12-25: on demand, never wait for the 24 h).
+
 Called by tools/git-hooks/post-commit in the background after every commit (flock; log .git/daily-build.log).
 Idempotent and cheap when nothing is due.
 

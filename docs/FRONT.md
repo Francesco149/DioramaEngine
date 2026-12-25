@@ -15,8 +15,8 @@ become the corpus the hybrid (and later the standalone) is gated on.
   the box's hashes (`findings/headless-devices.md` §5): box = real-device samples and new recordings only.
 - **Felghana** (`plans/felghana.md`): F0, F1, F3–F5 done: 2021 / 2103 game functions, 98.45 % of bytes (`port-ledger-ysf.md`); hybrid = pure on all
   128 plays, standalone too, its product in the nightly since 2026-12-24 (128/128, PROVEN); every row of the developers' menus too (118 + 139 scenes, the ending: `tools/drive/evmenu.py`). Story played to the end (leg-45: Galbalan, boss 15 of 15, by `tools/drive/beam.py`, the credits; leg-46: New Game on Inferno). Porting notes: `plans/ysf-porting.md` §7.
-**Release gate** (Ys VI): `tools/ci/standalone_gate.json` goes stale with every merge touching `src/`, `tools/rhost/`, `tests/scenarios/`: record it once a day,
-just before the nightly is due (> 24 h; `rhost.py corpus --check --standalone`, ~10 min at `-j 8`), commit it alone.
+**Release gate** (Ys VI): `tools/ci/standalone_gate.json` goes stale with every merge touching `src/`, `tools/rhost/`, `tests/scenarios/`: record it when there is something
+to ship (`rhost.py corpus --check --standalone`, ~10 min at `-j 8`), commit it alone, release at once (`daily_build.py --force`; never wait for the 24 h).
 
 ## Open: Felghana
 1. Release: `diorama-standalone-felghana.exe` ships with the nightly when both records are fresh (record both on the day, `plans/standalone.md`). Tried on real Windows 2026-12-24 (`winlive.py`: = the original). Open: a real pad.
