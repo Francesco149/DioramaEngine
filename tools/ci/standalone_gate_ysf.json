@@ -4,7 +4,7 @@
  "scenarios": 128,
  "proof": "PROVEN",
  "proof_note": "",
- "inputs": "598f13e1abb0378e782f914565b203f69a34e80b234c98ba2e5d515785fe593f",
- "commit": "e7dc5ff5c1940cd32c1407733211899825711187",
- "date": "2026-12-24 19:49 UTC"
+ "inputs": "6a2c0569311099b00e9244131c253b9627a7678494c7465cf4a2e4306794bf6d",
+ "commit": "cf0e78caff68e66f7562a0b38ed6ce5d435fc8b6",
+ "date": "2026-12-25 01:30 UTC"
 }
