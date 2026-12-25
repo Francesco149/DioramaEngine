@@ -1,0 +1,10 @@
+# apicmp.py: differences read and wanted. function <tab> regex on the arguments <tab> why
+VerSetConditionMask	.	the version test's masks are joined in another order (minor before major): the same mask 1801b goes to VerifyVersionInfoW
+LCMapStringW	^411 200 	retail's _strupr on an Ogg comment tag; the port upper-cases a-z itself (src/gaudio.c ga_ogg_tag: only LOOPSTART= / LOOPLENGTH= are looked for)
+MultiByteToWideChar	^3a4 [19] out ffffffff (out [0-9a-f]+|0 0)$	the same _strupr
+WideCharToMultiByte	^3a4 0 ptr [0-9a-f]+ (0 0|out [0-9a-f]+) 0 0$	the same _strupr
+RaiseException	^e06d7363 	retail's C++ throws; the port returns through its own paths
+RtlUnwind	.	the same throws
+SetLastError	.	retail's CRT (_getptd) puts back the error it saved, on the paths where retail throws or a file is missing
+DefWindowProcA	^hwnd d 100 	WM_GETTEXT: another process asks for the window's title, at its own moment
+CloseHandle	^[0-9a-f]{2,3}$	a real handle's number (the box's mutexes)

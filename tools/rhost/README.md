@@ -35,6 +35,7 @@ python3 tools/rhost/rhost.py crtcheck                    # the port's CRT math a
 python3 tools/rhost/rhost.py boot --extra "--watch-write 5da35c@0"   # who writes this address? (@0 = from entry)
 python3 tools/rhost/rhost.py boot --extra "--trap 4d8710"            # registers at an instruction
                                      # (both perturb retail: never compare state from these runs)
+python3 tools/rhost/apicmp.py run [--ed ysf] [--only RE]              # the calls into Windows (USER32, GDI32, DSound, DInput, movies, IDirect3D9) and their arguments, retail against the port
 python3 tools/farm/farm.py scen SCEN --real --shot-at 300,599        # pictures (--shot-every N; --draw-near: §Editions)
 ```
 `-j N` = runs at once (default 8 on the farm; it is shared). Every subcommand has `--help`. Results land in

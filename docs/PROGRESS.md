@@ -3,6 +3,13 @@
 Reverse-chronological, dated narrative. Append-only; never source current status from it
 (that is `FRONT.md` and the derived status files).
 
+## 2026-12-25 — the calls into Windows compared: three wrong constants
+- A window capture (PrintWindow) during a movie was black in ours only. Not the exe's name (the original renamed captures fine), windows and modules equal: the class background was BLACK_BRUSH (4), both originals
+  pass 5 = NULL_BRUSH. Fixed, tried on Windows 11 beside the originals in both games. The earlier note "black on the screen until the movie ends" was wrong: only the captured picture was.
+- No play could see it: the state hash and the D3D stream say nothing about what the game asks Windows for. New: `rhost --api-log` (`rh_api.c`: every distinct call through the import table, the fake DirectSound / DirectInput /
+  movie objects and IDirect3D9, with arguments) and `apicmp.py`. All 172 + 128 plays (imports, sound, input), 38 + 22 with movies and IDirect3D9: two more of the kind, both without effect in play:
+  the mouse's DIPROPAXISMODE_ABS (retail 1 = REL; the game never reads the deltas) and the movie's CLSCTX_ALL (retail 3 = CLSCTX_INPROC).
+
 ## 2026-12-24 — Felghana played to its end; the long fights, real Windows
 - Story: legs 39..43 (Chester 2, Dularn, the Dark Shrine, Garland = boss 14 of 15; save No.54, Lv 48), leg-44 (Lv 51), **leg-45: Galbalan beaten and the ending**, leg-46 (New Game on Inferno from the
   cleared files); each hybrid = standalone = pure. Two players had lost the last fight by hand (5 h); `tools/drive/beam.py`, a beam search over savestates, won it in 70 min at a cost of 22 HP.

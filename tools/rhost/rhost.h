@@ -60,6 +60,7 @@ typedef struct {
     int serve, serve_port, serve_idle; uint32_t serve_until;   /* --serve PORT [--serve-idle S] [--serve-until F] (rh_serve.c) */
     const char *snap_test;           /* --snap-test A:B[:K] (rh_snap.c) */
     const char *coverage;
+    int api_log;                     /* --api-log: the calls into Windows and their arguments → api.txt (rh_api.c) */
     int live;                   /* the product (-DRH_PRODUCT, rh_product.c): the real platform — real clock, input, sound,
                                  * files, threads' sleeps, CPUID, window messages; none of the determinism layers installed */
     int standalone;             /* --standalone: retail's DATA only (code INT3 + entry thunks into the hooks); rh_sa.c */
@@ -103,6 +104,14 @@ extern rh_opts_t O;
 extern volatile uint32_t g_frame;      /* Presents completed */
 extern FILE *g_log;
 void rh_log(const char *fmt, ...);
+#ifdef RH_PRODUCT
+#define rh_api_inner(f) (f)
+#define rh_api_vtbl(i, v, a, n) ((void)0)
+#define rh_api_table(i, v, a, n) ((void)0)
+#else
+void rh_api_install(void), rh_api_dump(void), *rh_api_inner(void *f), rh_api_vtbl(const char *iface, void **vt, const char *args, const char *names),
+     rh_api_table(const char *iface, void **vt, const uint8_t *nargs, int n);
+#endif
 void rh_cpu_pin(void), rh_cpu_probe(void);   /* rh_cpu.c: instructions that differ between CPU vendors */
 /* rh_locale.c: the reference machine's GetLocaleInfo answers */
 extern uint32_t g_locale_miss;

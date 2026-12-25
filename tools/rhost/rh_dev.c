@@ -702,7 +702,7 @@ static void build_vtables(void)
 void *rh_dev_d3d_create(UINT sdk)
 {
     (void)sdk;
-    if (!g_vt[0][0]) build_vtables();
+    if (!g_vt[0][0]) { build_vtables(); rh_api_table("d3d", g_vt[K_D3D], D3DTAB_ARGS[K_D3D], 17); }
     if (!g_d3d) { g_d3d = dev_alloc(sizeof *g_d3d); obj_init(&g_d3d->h, K_D3D); }
     else f_AddRef(&g_d3d->h);
     return g_d3d;

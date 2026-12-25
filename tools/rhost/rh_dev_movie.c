@@ -178,6 +178,7 @@ static void build(void)
     S(MK_DD, 6, dd_CreateSurface); S(MK_SURF, 25, s_Lock); S(MK_SURF, 32, s_Unlock);
     S(MK_SAMPLE, 6, smp_Update); S(MK_SAMPLE, 7, smp_CompletionStatus);
 #undef S
+    for (int k = 0; k < MK_N; k++) rh_api_table(MKNAME[k], g_mvt[k], SLOTARGS[k], 40);
 }
 /* CLSID_AMMultiMediaStream {49C47CE5-9BA4-11D0-8212-00C04FC32C45} / CLSID_FilterGraph {E436EBB3-524F-11CE-9F53-0020AF0BA770}:
  * read from retail's .rdata (src/retail_data.h's rule: no retail bytes in our binaries) */

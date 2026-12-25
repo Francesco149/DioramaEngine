@@ -79,6 +79,8 @@ hash. Runs on the farm (default) or, `--target win`, on Windows through the `de-
 - **D3DX9 math is a CPU-dispatched system DLL** (`d3dx9_43.dll`, DirectX redist — not a
   game asset): the port imports the same functions rather than re-implementing them
   (openrecet measured its D3DX8 twin differing Intel vs AMD).
+- **Calls into Windows** are in neither the state hash nor the D3D stream: after touching one, `python3 tools/rhost/apicmp.py run [--ed ysf] --only RE` (retail's calls and
+  arguments against the port's; harmless ones: `api_known.tsv`). Pass the number retail pushes and check its name (`BLACK_BRUSH` stood for 5 = `NULL_BRUSH`).
 - **Rendering:** ground truth = retail's D3D9 call stream on identical state, not
   ys-rendering's interpretation and not screenshots by eye.
 - **Full port, not MVP:** shortcuts are tagged `PORT-DEBT(tag, …)` with a row in

@@ -536,6 +536,13 @@ void rh_dinput_install(void)
     g_kbd = rh_fixed_alloc(sizeof *g_kbd); g_kbd->vtbl = g_dev_vt; g_kbd->refs = 1; g_kbd->kind = 1;
     g_mouse = rh_fixed_alloc(sizeof *g_mouse); g_mouse->vtbl = g_dev_vt; g_mouse->refs = 1; g_mouse->kind = 2;
     g_di = rh_fixed_alloc(sizeof *g_di); g_di->vtbl = g_di_vt; g_di->refs = 1;
+    static const char kDev[] = "31124331135223423454322421555442", kDevN[] = "QueryInterface AddRef Release GetCapabilities EnumObjects GetProperty SetProperty Acquire Unacquire GetDeviceState GetDeviceData "
+        "SetDataFormat SetEventNotification SetCooperativeLevel GetObjectInfo GetDeviceInfo RunControlPanel Initialize CreateEffect EnumEffects GetEffectInfo GetForceFeedbackState SendForceFeedbackCommand "
+        "EnumCreatedEffectObjects Escape Poll SendDeviceData EnumEffectsInFile WriteEffectToFile BuildActionMap SetActionMap GetImageInfo";
+    rh_api_vtbl("IDirectInput8", g_di_vt, "31145233465", "QueryInterface AddRef Release CreateDevice EnumDevices GetDeviceStatus RunControlPanel Initialize FindDevice EnumDevicesBySemantics ConfigureDevices");
+    rh_api_vtbl("IDirectInputDevice8", g_dev_vt, kDev, kDevN);
+    rh_api_vtbl("IDirectInputDevice8", g_pad_vt, kDev, kDevN);
+    rh_api_vtbl("IDirectInputEffect", g_fx_vt, "3114233312112", "QueryInterface AddRef Release Initialize GetEffectGuid GetParameters SetParameters Start Stop GetEffectStatus Download Unload Escape");
     iat_override("DirectInput8Create", my_DirectInput8Create);
     iat_override("GetAsyncKeyState", my_GetAsyncKeyState);
     iat_override("GetKeyboardState", my_GetKeyboardState);

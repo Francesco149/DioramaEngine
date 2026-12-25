@@ -1059,6 +1059,9 @@ static void finish(const char *why)
     rh_trace_finish();
     rh_files_finish();
     cov_dump();
+#ifndef RH_PRODUCT
+    rh_api_dump();
+#endif
     rh_sa_report();
     rh_hooks_report();
 #ifndef RH_PRODUCT
@@ -1233,6 +1236,7 @@ static void parse(int argc, char **argv)
             }
         }
         else if (!strcmp(a, "--coverage")) O.coverage = ARG();
+        else if (!strcmp(a, "--api-log")) O.api_log = 1;
         else if (!strcmp(a, "--standalone")) O.standalone = 1;
         else if (!strcmp(a, "--standalone-survey")) O.survey = 1;
         else if (!strcmp(a, "--funcs")) O.funcs = ARG();
@@ -1549,6 +1553,9 @@ int main(int argc, char **argv)
     rh_d3d_install(rh_boundary);
     rh_d3dpx_install();
     rh_movie_install();
+#ifndef RH_PRODUCT
+    rh_api_install();                                 /* after every override, before the port's binds and the stack switch around them */
+#endif
     if (O.standalone) cpuid_install(1);   /* the stub page's room only (see cpuid_install) */
     if (!O.standalone) {   /* (these patch retail's code: the standalone maps none) */
         cpuid_install(0);

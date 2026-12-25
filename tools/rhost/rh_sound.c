@@ -305,6 +305,10 @@ static HRESULT WINAPI my_DirectSoundCreate8(LPCGUID g, ds_t **out, void *outer)
 void rh_sound_install(void)
 {
     g_dsb_vt = DSB_VT; g_3db_vt = D3B_VT; g_lis_vt = LIS_VT;
+    rh_api_vtbl("IDirectSound8", DS_VT, "311423312222", "QueryInterface AddRef Release CreateSoundBuffer GetCaps DuplicateSoundBuffer SetCooperativeLevel Compact GetSpeakerConfig SetSpeakerConfig Initialize VerifyCertification");
+    rh_api_vtbl("IDirectSoundBuffer8", DSB_VT, "311234222238422222151445", "QueryInterface AddRef Release GetCaps GetCurrentPosition GetFormat GetVolume GetPan GetFrequency GetStatus Initialize Lock Play SetCurrentPosition SetFormat SetVolume SetPan SetFrequency Stop Unlock Restore SetFX AcquireResources GetObjectInPath");
+    rh_api_vtbl("IDirectSound3DBuffer", D3B_VT, "311232222222345333355", "QueryInterface AddRef Release GetAllParameters GetConeAngles GetConeOrientation GetConeOutsideVolume GetMaxDistance GetMinDistance GetMode GetPosition GetVelocity SetAllParameters SetConeAngles SetConeOrientation SetConeOutsideVolume SetMaxDistance SetMinDistance SetMode SetPosition SetVelocity");
+    rh_api_vtbl("IDirectSound3DListener", LIS_VT, "311222322233385351", "QueryInterface AddRef Release GetAllParameters GetDistanceFactor GetDopplerFactor GetOrientation GetPosition GetRolloffFactor GetVelocity SetAllParameters SetDistanceFactor SetDopplerFactor SetOrientation SetPosition SetRolloffFactor SetVelocity CommitDeferredSettings");
     g_ds = rh_fixed_alloc(sizeof *g_ds); g_ds->vtbl = DS_VT; g_ds->refs = 1;
     if (!iat_override_ord("DSOUND.dll", 2, my_DirectSoundEnumerateA)) rh_fatal("rh_sound: DSOUND!2 not imported");
     if (!iat_override_ord("DSOUND.dll", 11, my_DirectSoundCreate8)) rh_fatal("rh_sound: DSOUND!11 not imported");

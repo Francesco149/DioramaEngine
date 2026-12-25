@@ -153,6 +153,8 @@ static void *thunk(uint32_t target)
     return s;
 }
 
+/* the caller behind a return address seen under a thunk (rh_api.c) */
+uint32_t rh_scrub_caller(uint32_t ret) { return ret == (uint32_t)(uintptr_t)g_post && g_depth && g_depth <= 64 ? g_ret[g_depth - 1] : ret; }
 static int is_thunk(void *p) { uint32_t v = (uint32_t)(uintptr_t)p; return v >= CODE_LO && v < CODE_LO + 0x40000; }
 
 /* wrap every IAT slot (after all overrides are installed) */
@@ -176,7 +178,7 @@ void rh_scrub_iat(void)
                 g_thunk_name = nb[g_ncensus];
             }
             int skip = 0;
-            for (int i = 0; rh_scrub_skip[i]; i++) if (rh_scrub_skip[i] == f) skip = 1;
+            for (int i = 0; rh_scrub_skip[i]; i++) if (rh_scrub_skip[i] == rh_api_inner(f)) skip = 1;
             if (skip || is_thunk(f)) continue;
             iat->u1.Function = (uint32_t)(uintptr_t)thunk((uint32_t)(uintptr_t)f);
             n++;
